@@ -1459,12 +1459,13 @@
 
       const totalWeight = activeVec.reduce((a, b) => a + b, 0);
       if (totalWeight <= 0.001) {
+        const wasEmpty = spectral.isEmpty;
         spectral.isEmpty = true;
-        const blank = [0.97, 0.0, 0.0];
+        const blank = [0.99, 0.0, 0.0];
         for (let i = 0; i < 8; i++) {
           spectral.coreOklab[i] = blank;
-          spectral.lightOklab[i] = [0.99, 0.0, 0.0];
-          spectral.deepOklab[i] = [0.92, 0.0, 0.0];
+          spectral.lightOklab[i] = [1.0, 0.0, 0.0];
+          spectral.deepOklab[i] = [0.95, 0.0, 0.0];
           spectral.polesHex[i] = '#FFFFFF';
           spectral.weights[i] = i === 0 ? 1.0 : 0.0;
           spectral.bounds[i] = 1.0;
@@ -1473,6 +1474,7 @@
         spectral.familyBreakdown = [];
         spectral.signatureCode = 'AURA·0000';
         spectral.poeticName = 'Essência em Branco';
+        if (!wasEmpty && typeof setTheme === 'function') setTheme('dark', false);
         return;
       }
       spectral.isEmpty = false;
@@ -2044,24 +2046,23 @@
           float g = (hash12(gl_FragCoord.xy + fract(uTime * 11.3)) - 0.5) * (0.026 * uGrain);
           orbRgb = clamp(orbRgb + g, 0.0, 1.0);
 
-          // Pure transparent crystal/white-vapor state when NO notes or perfumes are selected (uEmpty -> 1.0)
-          float rim = pow(1.0 - z, 3.0);
-          float hairline = smoothstep(0.955, 0.996, rSafe) * (1.0 - smoothstep(0.996, 1.004, r));
-          float softMist = 0.5 + 0.5 * snoise(vec3(pIn * 1.15, uTime * 0.14));
-          vec3 emptyRgbLight = mix(vec3(0.985, 0.988, 0.994), vec3(0.76, 0.78, 0.82), rim * 0.55 + hairline * 0.55);
-          vec3 emptyRgbDark  = mix(vec3(0.92, 0.94, 0.98), vec3(1.0), rim * 0.6 + hairline * 0.7);
-          vec3 emptyRgb = mix(emptyRgbLight, emptyRgbDark, uDarkMode);
-          float emptyAlphaLight = clamp(0.10 + softMist * 0.10 + rim * 0.36 + hairline * 0.34, 0.0, 0.82);
-          float emptyAlphaDark  = clamp(0.05 + softMist * 0.08 + rim * 0.34 + hairline * 0.42, 0.0, 0.82);
-          float emptyAlpha = mix(emptyAlphaLight, emptyAlphaDark, uDarkMode) * orbMask;
+          // Pure luminous white mist sphere when NO notes or perfumes are selected (uEmpty -> 1.0)
+          float rim = pow(1.0 - z, 2.4);
+          float softMist = 0.5 + 0.5 * snoise(vec3(pIn * 1.10, uTime * 0.14));
+          float mist2 = 0.5 + 0.5 * snoise(vec3(pIn * 1.85 + vec2(3.1, -2.4), uTime * 0.18));
+          vec3 whiteVapor = mix(vec3(0.94, 0.95, 0.97), vec3(1.0, 1.0, 1.0), clamp(0.45 + softMist * 0.35 + mist2 * 0.15 + rim * 0.25, 0.0, 1.0));
+          float emptyAlpha = clamp(0.84 + softMist * 0.12 + rim * 0.16, 0.0, 1.0) * orbMask;
 
           vec3 activeRgb = mix(haloRgb, orbRgb, orbMask);
           float activeAlpha = max(haloAlpha * (1.0 - uEmpty), orbMask);
 
-          finalRgb = mix(activeRgb, emptyRgb, uEmpty);
+          finalRgb = mix(activeRgb, whiteVapor, uEmpty);
           finalAlpha = mix(activeAlpha, emptyAlpha, uEmpty);
         } else {
-          finalAlpha = haloAlpha * (1.0 - uEmpty);
+          float odE = max(0.0, r - 0.99);
+          float eHalo = exp(-odE * 11.5) * 0.14 * edgeWindow * uDarkMode;
+          finalRgb = mix(haloRgb, vec3(1.0), uEmpty);
+          finalAlpha = mix(haloAlpha, eHalo, uEmpty);
         }
 
         gl_FragColor = vec4(finalRgb * finalAlpha, finalAlpha);
@@ -2871,8 +2872,9 @@
       state.selectedPerfumes.clear();
       FAMILIES.forEach(f => state.manualAccords[f.id] = 0);
       state.activeNotes.clear();
+      setTheme('dark');
       renderFamilySliders(); renderNotesGrid(); onCompositionChanged(true);
-      showToast('Composição limpa');
+      showToast('Composição zerada · Modo Noir');
     });
 
     document.getElementById('btnPresetRef').addEventListener('click', () => {

@@ -423,16 +423,18 @@
 
       const total = Object.values(raw).reduce((a, b) => a + b, 0);
       if (total <= 0.01) {
+        const wasEmpty = target.isEmpty;
         target.isEmpty = true;
         target.breakdown = [];
         target.vol = 0.72;
         for (let i = 0; i < 8; i++) {
-          target.core[i] = [0.97, 0, 0];
-          target.light[i] = [0.99, 0, 0];
-          target.deep[i] = [0.92, 0, 0];
+          target.core[i] = [0.99, 0, 0];
+          target.light[i] = [1.0, 0, 0];
+          target.deep[i] = [0.95, 0, 0];
           target.weights[i] = i === 0 ? 1.0 : 0.0;
           target.bounds[i] = 1.0;
         }
+        if (!wasEmpty) setTheme('dark');
         updateTruthUI();
         return;
       }
@@ -618,21 +620,23 @@
           vec3 lL = lab; lL.x = clamp(lL.x + (diff - 0.5)*0.024, 0.14, 0.95);
           vec3 lD = lab; lD.x = clamp(lD.x + (diff - 0.5)*0.028, 0.12, 0.93);
           vec3 oRgb = linearToSrgb(oklabToLinear(mix(lL, lD, uDark)));
-          // Transparent white/crystal sphere when NO perfume or note is selected (uEmpty -> 1.0)
-          float rim = pow(1.0 - z, 3.0);
-          float hairline = smoothstep(0.955, 0.996, rs) * (1.0 - smoothstep(0.996, 1.004, r));
-          float softMist = 0.5 + 0.5 * snoise(vec3(pIn * 1.15, uTime * 0.14));
-          vec3 eRgbL = mix(vec3(0.985, 0.988, 0.994), vec3(0.76, 0.78, 0.82), rim * 0.55 + hairline * 0.55);
-          vec3 eRgbD = mix(vec3(0.92, 0.94, 0.98), vec3(1.0), rim * 0.6 + hairline * 0.7);
-          vec3 eRgb = mix(eRgbL, eRgbD, uDark);
-          float eA = mix(clamp(0.10 + softMist * 0.10 + rim * 0.36 + hairline * 0.34, 0.0, 0.82),
-                         clamp(0.05 + softMist * 0.08 + rim * 0.34 + hairline * 0.42, 0.0, 0.82), uDark) * mask;
+          // Pure luminous white mist sphere when NO perfume or note is selected (uEmpty -> 1.0)
+          float rim = pow(1.0 - z, 2.4);
+          float softMist = 0.5 + 0.5 * snoise(vec3(pIn * 1.10, uTime * 0.14));
+          float mist2 = 0.5 + 0.5 * snoise(vec3(pIn * 1.85 + vec2(3.1, -2.4), uTime * 0.18));
+          vec3 whiteVapor = mix(vec3(0.94, 0.95, 0.97), vec3(1.0, 1.0, 1.0), clamp(0.45 + softMist * 0.35 + mist2 * 0.15 + rim * 0.25, 0.0, 1.0));
+          // Subtle silky translucency inside the pure white sphere on black background (never dark gray!)
+          float eA = clamp(0.84 + softMist * 0.12 + rim * 0.16, 0.0, 1.0) * mask;
           vec3 actRgb = mix(hRgb, oRgb, mask);
           float actA = max(hA * (1.0 - uEmpty), mask);
-          rgb = mix(actRgb, eRgb, uEmpty);
+          rgb = mix(actRgb, whiteVapor, uEmpty);
           a = mix(actA, eA, uEmpty);
         } else {
-          a = hA * (1.0 - uEmpty);
+          // Ultra-soft white whisper halo on dark when empty
+          float odE = max(0.0, r - 0.99);
+          float eHalo = exp(-odE * 11.5) * 0.14 * win * uDark;
+          rgb = mix(hRgb, vec3(1.0), uEmpty);
+          a = mix(hA, eHalo, uEmpty);
         }
         gl_FragColor = vec4(rgb * a, a);
       }
@@ -785,12 +789,14 @@
       });
     }
 
-    document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => {
-      state.theme = b.dataset.themeSet;
-      document.documentElement.setAttribute('data-theme', state.theme);
-      document.getElementById('btnLight').classList.toggle('active', state.theme === 'light');
-      document.getElementById('btnDark').classList.toggle('active', state.theme === 'dark');
-    }));
+    function setTheme(t) {
+      state.theme = t;
+      document.documentElement.setAttribute('data-theme', t);
+      document.getElementById('btnLight').classList.toggle('active', t === 'light');
+      document.getElementById('btnDark').classList.toggle('active', t === 'dark');
+    }
+
+    document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
 
     document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
       document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
@@ -800,6 +806,7 @@
     document.getElementById('searchInput').addEventListener('input', renderPerfumes);
     document.getElementById('btnClear').addEventListener('click', () => {
       state.selectedPerfumes.clear(); FAMILIES.forEach(f => state.accords[f.id] = 0);
+      setTheme('dark');
       renderSliders(); renderPerfumes(); recompute();
     });
     document.getElementById('btnRandom').addEventListener('click', () => {
