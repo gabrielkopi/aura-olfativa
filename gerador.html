@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AURA — Gerador de Esferas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAFAFA;
+      --bg-panel: rgba(255, 255, 255, 0.88);
+      --bg-card: rgba(255, 255, 255, 0.78);
+      --bg-card-hover: rgba(242, 242, 245, 0.96);
+      --bg-input: rgba(18, 18, 22, 0.04);
+      --ink: #141417;
+      --ink-secondary: rgba(20, 20, 23, 0.64);
+      --ink-tertiary: rgba(20, 20, 23, 0.42);
+      --border: rgba(20, 20, 23, 0.09);
+      --border-strong: rgba(20, 20, 23, 0.18);
+      --accent: #141417;
+      --accent-ink: #FAFAFA;
+      --pill-bg: rgba(20, 20, 23, 0.05);
+      --slider-track: rgba(20, 20, 23, 0.12);
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #070709;
+      --bg-panel: rgba(12, 12, 16, 0.88);
+      --bg-card: rgba(255, 255, 255, 0.04);
+      --bg-card-hover: rgba(255, 255, 255, 0.08);
+      --bg-input: rgba(255, 255, 255, 0.06);
+      --ink: #F3F2EE;
+      --ink-secondary: rgba(243, 242, 238, 0.64);
+      --ink-tertiary: rgba(243, 242, 238, 0.40);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.20);
+      --accent: #F3F2EE;
+      --accent-ink: #070709;
+      --pill-bg: rgba(255, 255, 255, 0.07);
+      --slider-track: rgba(255, 255, 255, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%; width: 100%; overflow: hidden;
+      background: var(--bg); color: var(--ink); font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.7s var(--ease), color 0.5s var(--ease);
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 400px;
+      height: 100vh; width: 100vw;
+      transition: grid-template-columns 0.55s var(--ease);
+    }
+    body.display-mode .shell { grid-template-columns: minmax(0, 1fr) 0px; }
+
+    /* LEFT: CLEAN DISPLAY STAGE FOR CAMERA SCANNING */
+    .stage {
+      position: relative;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 28px;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+
+    .brand { display: flex; flex-direction: column; gap: 2px; user-select: none; }
+    .brand-title { font-family: var(--serif); font-size: 18px; letter-spacing: 0.2em; text-transform: uppercase; line-height: 1; }
+    .brand-sub { font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-tertiary); }
+
+    .controls { display: flex; align-items: center; gap: 7px; }
+
+    .theme-switch {
+      display: inline-flex; padding: 3px; border-radius: 999px;
+      background: var(--pill-bg); border: 1px solid var(--border);
+    }
+    .theme-btn {
+      border: none; background: transparent; color: var(--ink-secondary);
+      font-family: var(--sans); font-size: 11px; font-weight: 500;
+      padding: 6px 12px; border-radius: 999px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .theme-btn.active { background: var(--accent); color: var(--accent-ink); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid currentColor; }
+    .dot.l { background: #FFF; border-color: rgba(0,0,0,0.25); }
+    .dot.d { background: #0B0B0E; border-color: rgba(255,255,255,0.45); }
+
+    .btn {
+      height: 33px; padding: 0 13px; border-radius: 999px;
+      border: 1px solid var(--border-strong); background: var(--bg-card);
+      color: var(--ink); font-family: var(--sans); font-size: 11px; font-weight: 500;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.22s var(--ease);
+    }
+    .btn:hover { background: var(--bg-card-hover); transform: translateY(-1px); }
+    .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    /* ORB */
+    .orb-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+    .orb-box {
+      width: min(64vh, 540px, 84vw);
+      height: min(64vh, 540px, 84vw);
+      position: relative;
+      transition: width 0.55s var(--ease), height 0.55s var(--ease);
+    }
+    body.display-mode .orb-box {
+      width: min(74vh, 620px, 88vw);
+      height: min(74vh, 620px, 88vw);
+    }
+    #auraCanvas {
+      width: 100%; height: 100%; display: block; pointer-events: none;
+    }
+
+    /* GROUND TRUTH FOOTER (so you can compare what the camera reads!) */
+    .truth-footer {
+      display: flex; flex-direction: column; align-items: center; gap: 9px;
+      max-width: 600px; width: 100%; z-index: 10;
+    }
+    .truth-title {
+      font-family: var(--serif); font-size: clamp(20px, 2.3vw, 27px);
+      font-style: italic; font-weight: 400; text-align: center;
+    }
+    .truth-bar {
+      width: min(320px, 80%); height: 4px; border-radius: 999px;
+      overflow: hidden; display: flex; background: var(--border);
+    }
+    .truth-seg { height: 100%; transition: width 0.5s var(--ease); }
+    .truth-chips {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+    }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--bg-card);
+      font-size: 10.5px; color: var(--ink-secondary);
+    }
+    .chip-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .chip-pct { font-family: var(--mono); font-size: 10px; color: var(--ink); }
+
+    body.display-mode .brand { opacity: 0.35; }
+    body.display-mode .truth-chips { opacity: 0.75; }
+
+    /* RIGHT SIDEBAR */
+    .panel {
+      height: 100vh;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: opacity 0.45s var(--ease), transform 0.55s var(--ease);
+    }
+    body.display-mode .panel { opacity: 0; transform: translateX(40px); pointer-events: none; }
+
+    .panel-head {
+      padding: 18px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 11px; flex-shrink: 0;
+    }
+    .panel-row { display: flex; justify-content: space-between; align-items: center; }
+    .panel-title { font-family: var(--serif); font-size: 20px; font-weight: 500; }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px;
+      border-radius: 10px; background: var(--pill-bg); border: 1px solid var(--border);
+    }
+    .tab {
+      border: none; background: transparent; color: var(--ink-secondary);
+      font-family: var(--sans); font-size: 11px; font-weight: 500;
+      padding: 7px 4px; border-radius: 7px; cursor: pointer;
+    }
+    .tab.active { background: var(--accent); color: var(--accent-ink); }
+
+    .panel-body {
+      flex: 1; overflow-y: auto; padding: 14px 20px 26px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .pane { display: none; flex-direction: column; gap: 10px; }
+    .pane.active { display: flex; }
+
+    .kicker {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--ink-tertiary);
+    }
+
+    /* Presets Grid */
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .preset-btn {
+      padding: 10px 11px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--ink); text-align: left;
+      cursor: pointer; display: flex; align-items: center; gap: 9px;
+      transition: all 0.2s;
+    }
+    .preset-btn:hover { background: var(--bg-card-hover); border-color: var(--border-strong); transform: translateY(-1px); }
+    .mini-orb { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(128,128,128,0.2); }
+    .preset-meta { display: flex; flex-direction: column; min-width: 0; }
+    .preset-name { font-size: 11.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .preset-sub { font-size: 9.5px; color: var(--ink-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Family Sliders */
+    .fam-row {
+      padding: 9px 11px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--bg-card); display: flex; flex-direction: column; gap: 6px;
+    }
+    .fam-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .fam-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .fam-swatch { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .fam-name { font-size: 12px; font-weight: 500; }
+    .fam-val { font-family: var(--mono); font-size: 10.5px; color: var(--ink-secondary); }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 3px;
+      border-radius: 999px; background: var(--slider-track); outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 13px; height: 13px; border-radius: 50%;
+      background: var(--ink); border: 2px solid var(--bg);
+    }
+
+    /* Perfume List */
+    .search {
+      width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-input); color: var(--ink); font-family: var(--sans); font-size: 12px; outline: none;
+    }
+    .perfume-card {
+      width: 100%; text-align: left; padding: 9px 11px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--bg-card); cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .perfume-card.selected { border-color: var(--ink); background: var(--bg-card-hover); }
+    .p-house { font-size: 9px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-tertiary); }
+    .p-name { font-family: var(--serif); font-size: 16px; font-weight: 500; color: var(--ink); }
+    .p-tag { font-size: 9.5px; color: var(--ink-secondary); }
+
+    .mobile-btn { display: none; }
+
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      .stage { padding: 16px 16px 76px; }
+      .orb-box { width: min(56vh, 380px, 84vw); height: min(56vh, 380px, 84vw); }
+      .panel {
+        position: fixed; inset: auto 0 0 0; height: 74vh; z-index: 30;
+        border-left: none; border-top: 1px solid var(--border-strong);
+        border-radius: 22px 22px 0 0; transform: translateY(102%);
+      }
+      body.mobile-open .panel { transform: translateY(0); }
+      .mobile-btn {
+        display: inline-flex; position: fixed; bottom: 16px; left: 50%;
+        transform: translateX(-50%); z-index: 35; padding: 11px 22px;
+        border-radius: 999px; border: none; background: var(--accent); color: var(--accent-ink);
+        font-family: var(--sans); font-size: 12px; font-weight: 500; cursor: pointer;
+      }
+      body.mobile-open .mobile-btn { bottom: calc(74vh + 10px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <main class="stage">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-title">Aura · Gerador</span>
+          <span class="brand-sub">Exibir Esfera para Câmera</span>
+        </div>
+
+        <div class="controls">
+          <div class="theme-switch">
+            <button class="theme-btn active" id="btnLight" data-theme-set="light"><span class="dot l"></span> Claro</button>
+            <button class="theme-btn" id="btnDark" data-theme-set="dark"><span class="dot d"></span> Noir</button>
+          </div>
+          <button class="btn" id="btnSavePng">Salvar PNG</button>
+          <button class="btn primary" id="btnDisplayMode">Tela Limpa</button>
+        </div>
+      </header>
+
+      <section class="orb-wrap">
+        <div class="orb-box">
+          <canvas id="auraCanvas"></canvas>
+        </div>
+      </section>
+
+      <footer class="truth-footer">
+        <div class="truth-title" id="truthTitle">Gabarito Real da Esfera</div>
+        <div class="truth-bar" id="truthBar"></div>
+        <div class="truth-chips" id="truthChips"></div>
+      </footer>
+    </main>
+
+    <aside class="panel">
+      <div class="panel-head">
+        <div class="panel-row">
+          <span class="panel-title">Gerar Esfera</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" id="btnRandom" style="height:28px;padding:0 10px;">Aleatória</button>
+            <button class="btn" id="btnClear" style="height:28px;padding:0 10px;">Zerar</button>
+          </div>
+        </div>
+        <div class="tabs">
+          <button class="tab active" data-tab="presets">Testes Rápidos</button>
+          <button class="tab" data-tab="accords">15 Famílias</button>
+          <button class="tab" data-tab="perfumes">Perfumes</button>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <div class="pane active" id="pane-presets">
+          <span class="kicker">Clique para testar a leitura no outro celular</span>
+          <div class="preset-grid" id="presetGrid"></div>
+          <p style="font-size:11px;line-height:1.5;color:var(--ink-secondary);margin-top:4px;">
+            Dica: toque em <strong>Tela Limpa</strong> no topo para deixar somente a esfera no fundo branco ou preto e aponte o <strong>leitor.html</strong> no celular para esta tela.
+          </p>
+        </div>
+
+        <div class="pane" id="pane-accords">
+          <span class="kicker">Ajuste exato de área (0–100%)</span>
+          <div id="famList" style="display:flex;flex-direction:column;gap:7px;"></div>
+        </div>
+
+        <div class="pane" id="pane-perfumes">
+          <input type="text" id="searchInput" class="search" placeholder="Buscar perfume ou casa…" />
+          <div id="perfumeList" style="display:flex;flex-direction:column;gap:7px;"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <button class="mobile-btn" id="mobileBtn">Escolher Esfera</button>
+
+  <script>
+    /* =========================================================================
+       PALETA ISO-MATIZ OKLCH (IDÊNTICA AO LEITOR.HTML)
+    ========================================================================= */
+    const FAMILIES = [
+      { id: 'citrus',      idx: 0,  name: 'Cítricos',               short: 'Cítrico',          colors: ['#FFE038', '#FFF28C', '#EBBE14'], vol: 1.28 },
+      { id: 'green',       idx: 1,  name: 'Verdes & Botânicos',     short: 'Verde',            colors: ['#2AD68B', '#7CF2BC', '#13A868'], vol: 1.15 },
+      { id: 'aquatic',     idx: 2,  name: 'Aquáticos & Aquosos',    short: 'Aquático',         colors: ['#5EE6FF', '#B5F6FF', '#22C2E6'], vol: 1.22 },
+      { id: 'aromatic',    idx: 3,  name: 'Aromáticos & Fougère',   short: 'Aromático',        colors: ['#6F86FA', '#ABB9FF', '#4961D6'], vol: 1.10 },
+      { id: 'musk',        idx: 4,  name: 'Almiscarados & Pele',    short: 'Almíscar',         colors: ['#DCE1EA', '#F4F6FA', '#B4BDCB'], vol: 0.88 },
+      { id: 'whiteFloral', idx: 5,  name: 'Florais Brancos',        short: 'Floral Branco',    colors: ['#FFF5DE', '#FFFCF2', '#E5D5B5'], vol: 0.96 },
+      { id: 'roseFloral',  idx: 6,  name: 'Florais Rosados & Íris', short: 'Floral Rosa',      colors: ['#F478B6', '#FFC0E0', '#CF468B'], vol: 0.94 },
+      { id: 'fruity',      idx: 7,  name: 'Frutados & Suculentos',  short: 'Frutado',          colors: ['#FF8266', '#FFC0AE', '#E05144'], vol: 1.06 },
+      { id: 'freshSpice',  idx: 8,  name: 'Especiados Frescos',     short: 'Especiado Fresco', colors: ['#FF9C38', '#FFCA82', '#DB7416'], vol: 1.04 },
+      { id: 'warmSpice',   idx: 9,  name: 'Especiados Quentes',     short: 'Especiado Quente', colors: ['#DC382C', '#F4766A', '#A81F1A'], vol: 0.82 },
+      { id: 'amber',       idx: 10, name: 'Âmbar & Orientais',      short: 'Âmbar',            colors: ['#E8961E', '#FFCA6B', '#B8690A'], vol: 0.76 },
+      { id: 'gourmand',    idx: 11, name: 'Gourmand & Baunilha',    short: 'Baunilha',         colors: ['#E8C688', '#FAE7BE', '#BD9757'], vol: 0.78 },
+      { id: 'woody',       idx: 12, name: 'Amadeirados Nobres',     short: 'Amadeirado',       colors: ['#B57E4F', '#D9AE84', '#85552E'], vol: 0.72 },
+      { id: 'oud',         idx: 13, name: 'Oud & Resinas Místicas', short: 'Oud & Incenso',    colors: ['#5E3A78', '#8F6AA8', '#3B2050'], vol: 0.62 },
+      { id: 'leather',     idx: 14, name: 'Couro & Defumados',      short: 'Couro & Fumaça',   colors: ['#6E3A2A', '#9A6352', '#472117'], vol: 0.65 }
+    ];
+    const FAMILY_MAP = Object.fromEntries(FAMILIES.map(f => [f.id, f]));
+
+    const PERFUMES = [
+      { id: 'acqua-di-gio', name: 'Acqua di Giò', house: 'Giorgio Armani', accords: { aquatic: 0.50, citrus: 0.30, aromatic: 0.14, musk: 0.06 } },
+      { id: 'pacific-chill', name: 'Pacific Chill', house: 'Louis Vuitton', accords: { citrus: 0.38, green: 0.30, aquatic: 0.22, fruity: 0.10 } },
+      { id: 'light-blue', name: 'Light Blue', house: 'Dolce & Gabbana', accords: { citrus: 0.52, aquatic: 0.26, green: 0.14, musk: 0.08 } },
+      { id: 'silver-mountain', name: 'Silver Mountain Water', house: 'Creed', accords: { aquatic: 0.42, green: 0.30, citrus: 0.18, musk: 0.10 } },
+      { id: 'bergamote-22', name: 'Bergamote 22', house: 'Le Labo', accords: { citrus: 0.66, woody: 0.18, whiteFloral: 0.16 } },
+      { id: 'neroli-portofino', name: 'Neroli Portofino', house: 'Tom Ford', accords: { citrus: 0.56, whiteFloral: 0.28, aromatic: 0.16 } },
+      { id: 'wood-sage', name: 'Wood Sage & Sea Salt', house: 'Jo Malone', accords: { aquatic: 0.48, aromatic: 0.30, musk: 0.22 } },
+      { id: 'philosykos', name: 'Philosykos', house: 'Diptyque', accords: { green: 0.68, woody: 0.24, fruity: 0.08 } },
+      { id: 'bleu-chanel', name: 'Bleu de Chanel', house: 'Chanel', accords: { citrus: 0.28, aromatic: 0.26, woody: 0.26, oud: 0.20 } },
+      { id: 'delina', name: 'Delina', house: 'Parfums de Marly', accords: { roseFloral: 0.58, fruity: 0.28, musk: 0.14 } },
+      { id: 'do-son', name: 'Do Son', house: 'Diptyque', accords: { whiteFloral: 0.62, aquatic: 0.22, musk: 0.16 } },
+      { id: 'blanche', name: 'Blanche', house: 'Byredo', accords: { musk: 0.62, whiteFloral: 0.26, roseFloral: 0.12 } },
+      { id: 'baccarat-rouge', name: 'Baccarat Rouge 540', house: 'MFK', accords: { amber: 0.40, warmSpice: 0.30, gourmand: 0.20, woody: 0.10 } },
+      { id: 'santal-33', name: 'Santal 33', house: 'Le Labo', accords: { woody: 0.58, freshSpice: 0.22, leather: 0.20 } },
+      { id: 'oud-wood', name: 'Oud Wood', house: 'Tom Ford', accords: { oud: 0.52, woody: 0.34, amber: 0.14 } },
+      { id: 'tobacco-vanille', name: 'Tobacco Vanille', house: 'Tom Ford', accords: { leather: 0.42, gourmand: 0.38, warmSpice: 0.20 } },
+      { id: 'lost-cherry', name: 'Lost Cherry', house: 'Tom Ford', accords: { fruity: 0.52, gourmand: 0.26, warmSpice: 0.22 } },
+      { id: 'naxos', name: 'XJ 1861 Naxos', house: 'Xerjoff', accords: { gourmand: 0.40, leather: 0.24, aromatic: 0.20, citrus: 0.16 } },
+      { id: 'aventus', name: 'Aventus', house: 'Creed', accords: { fruity: 0.38, leather: 0.28, citrus: 0.20, woody: 0.14 } },
+      { id: 'bossa', name: 'Bossa', house: 'Granado', accords: { citrus: 0.40, aquatic: 0.36, whiteFloral: 0.24 } },
+      { id: 'essencial-oud', name: 'Essencial Oud', house: 'Natura', accords: { oud: 0.48, woody: 0.32, gourmand: 0.20 } }
+    ];
+    const PERFUME_MAP = Object.fromEntries(PERFUMES.map(p => [p.id, p]));
+
+    const QUICK_PRESETS = [
+      { name: '100% Aquático', sub: 'Azul clarinho puro', map: { aquatic: 100 } },
+      { name: '100% Cítrico', sub: 'Amarelo solar puro', map: { citrus: 100 } },
+      { name: '50% Aquát. + 50% Cítr.', sub: 'Teste clássico 2 cores', map: { aquatic: 50, citrus: 50 } },
+      { name: '100% Verde', sub: 'Botânico esmeralda', map: { green: 100 } },
+      { name: 'Aquático + Verde', sub: 'Vizinhos olfativos', map: { aquatic: 60, green: 40 } },
+      { name: '100% Floral Rosa', sub: 'Rosa pétala puro', map: { roseFloral: 100 } },
+      { name: 'Rosa + Baunilha', sub: 'Floral doce', map: { roseFloral: 55, gourmand: 45 } },
+      { name: 'Oud + Couro', sub: 'Índigo & tabaco escuro', map: { oud: 55, leather: 45 } },
+      { name: 'Âmbar + Açafrão', sub: 'Ouro & carmesim', map: { amber: 55, warmSpice: 45 } },
+      { name: 'Lavanda Aromática', sub: 'Azul lavanda puro', map: { aromatic: 100 } }
+    ];
+
+    /* =========================================================================
+       OKLAB CONVERSIONS
+    ========================================================================= */
+    function srgbToLinear(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+    function hexToOklab(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      const r = srgbToLinear((n >> 16) / 255), g = srgbToLinear(((n >> 8) & 255) / 255), b = srgbToLinear((n & 255) / 255);
+      const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+      const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+      const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+      return [
+        0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+        1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+        0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
+      ];
+    }
+
+    function miniGrad(map) {
+      const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+      const c1 = FAMILY_MAP[entries[0][0]].colors[0];
+      const c2 = FAMILY_MAP[(entries[1] || entries[0])[0]].colors[0];
+      const c3 = FAMILY_MAP[entries[0][0]].colors[1];
+      return `radial-gradient(circle at 30% 28%, ${c3} 0%, ${c1} 55%, ${c2} 100%)`;
+    }
+
+    /* =========================================================================
+       STATE & SPECTRAL TARGET (CONSERVED AREA)
+    ========================================================================= */
+    const state = {
+      theme: 'light',
+      accords: Object.fromEntries(FAMILIES.map(f => [f.id, 0])),
+      selectedPerfumes: new Set()
+    };
+
+    const target = {
+      core: Array.from({ length: 8 }, () => [0.85, -0.1, -0.05]),
+      light: Array.from({ length: 8 }, () => [0.92, -0.05, -0.03]),
+      deep: Array.from({ length: 8 }, () => [0.75, -0.11, -0.06]),
+      weights: new Float32Array(8),
+      bounds: new Float32Array(8),
+      vol: 1.15,
+      breakdown: []
+    };
+
+    function recompute() {
+      const raw = Object.fromEntries(FAMILIES.map(f => [f.id, state.accords[f.id] || 0]));
+      state.selectedPerfumes.forEach(pid => {
+        const p = PERFUME_MAP[pid];
+        if (!p) return;
+        Object.entries(p.accords).forEach(([fid, w]) => { raw[fid] += w * 100; });
+      });
+
+      const total = Object.values(raw).reduce((a, b) => a + b, 0);
+      if (total <= 0.01) raw.aquatic = 100;
+
+      const normSum = Object.values(raw).reduce((a, b) => a + b, 0) || 1;
+      const byW = FAMILIES
+        .map(f => ({ f, w: raw[f.id] / normSum }))
+        .filter(x => x.w > 0.005)
+        .sort((a, b) => b.w - a.w);
+
+      target.breakdown = byW;
+      target.vol = byW.reduce((acc, x) => acc + x.f.vol * x.w, 0);
+
+      const top8 = byW.slice(0, 8);
+      const sTop = top8.reduce((a, x) => a + x.w, 0) || 1;
+      const wheel = [...top8].sort((a, b) => a.f.idx - b.f.idx);
+
+      let accum = 0;
+      for (let i = 0; i < 8; i++) {
+        if (i < wheel.length) {
+          const item = wheel[i];
+          const w = item.w / sTop;
+          target.core[i] = hexToOklab(item.f.colors[0]);
+          target.light[i] = hexToOklab(item.f.colors[1]);
+          target.deep[i] = hexToOklab(item.f.colors[2]);
+          target.weights[i] = w;
+          accum += w;
+          target.bounds[i] = i === wheel.length - 1 ? 1.0 : Math.min(1.0, accum);
+        } else {
+          const last = Math.max(0, wheel.length - 1);
+          target.core[i] = target.core[last];
+          target.light[i] = target.light[last];
+          target.deep[i] = target.deep[last];
+          target.weights[i] = 0;
+          target.bounds[i] = 1.0;
+        }
+      }
+      updateTruthUI();
+    }
+
+    function updateTruthUI() {
+      const top = target.breakdown.slice(0, 2).map(x => x.f.short).join(' & ');
+      document.getElementById('truthTitle').textContent = top || 'Aquático';
+
+      const bar = document.getElementById('truthBar');
+      const chips = document.getElementById('truthChips');
+      bar.innerHTML = '';
+      chips.innerHTML = '';
+      target.breakdown.slice(0, 5).forEach(x => {
+        const seg = document.createElement('div');
+        seg.className = 'truth-seg';
+        seg.style.width = `${(x.w * 100).toFixed(2)}%`;
+        seg.style.background = x.f.colors[0];
+        bar.appendChild(seg);
+
+        const c = document.createElement('span');
+        c.className = 'chip';
+        c.innerHTML = `<span class="chip-dot" style="background:${x.f.colors[0]}"></span><span>${x.f.short}</span><span class="chip-pct">${Math.round(x.w * 100)}%</span>`;
+        chips.appendChild(c);
+      });
+    }
+
+    /* =========================================================================
+       WEBGL SHADER (INCOMPRESSIBLE CURL FLOW + ZERO BLACK EDGE)
+    ========================================================================= */
+    const canvas = document.getElementById('auraCanvas');
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
+    let prog = null, u = {};
+
+    const VS = `attribute vec2 aPos; void main(){ gl_Position = vec4(aPos,0.0,1.0); }`;
+    const FS = `
+      precision highp float;
+      uniform vec2 uRes;
+      uniform float uTime, uDark;
+      uniform vec3 uCore[8], uLight[8], uDeep[8];
+      uniform float uBounds[8], uWeights[8];
+
+      vec4 permute(vec4 x){ return mod(((x*34.0)+1.0)*x, 289.0); }
+      vec4 taylorInvSqrt(vec4 r){ return 1.79284291400159 - 0.85373472095314*r; }
+      float snoise(vec3 v){
+        const vec2 C=vec2(1.0/6.0,1.0/3.0); const vec4 D=vec4(0.0,0.5,1.0,2.0);
+        vec3 i=floor(v+dot(v,C.yyy)), x0=v-i+dot(i,C.xxx);
+        vec3 g=step(x0.yzx,x0.xyz), l=1.0-g, i1=min(g.xyz,l.zxy), i2=max(g.xyz,l.zxy);
+        vec3 x1=x0-i1+C.xxx, x2=x0-i2+C.yyy, x3=x0-D.yyy;
+        i=mod(i,289.0);
+        vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
+        float n_=1.0/7.0; vec3 ns=n_*D.wyz-D.xzx;
+        vec4 j=p-49.0*floor(p*ns.z*ns.z), x_=floor(j*ns.z), y_=floor(j-7.0*x_);
+        vec4 x=x_*ns.x+ns.yyyy, y=y_*ns.x+ns.yyyy, h=1.0-abs(x)-abs(y);
+        vec4 b0=vec4(x.xy,y.xy), b1=vec4(x.zw,y.zw);
+        vec4 s0=floor(b0)*2.0+1.0, s1=floor(b1)*2.0+1.0, sh=-step(h,vec4(0.0));
+        vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy, a1=b1.xzyw+s1.xzyw*sh.zzww;
+        vec3 p0=vec3(a0.xy,h.x), p1=vec3(a0.zw,h.y), p2=vec3(a1.xy,h.z), p3=vec3(a1.zw,h.w);
+        vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+        p0*=norm.x; p1*=norm.y; p2*=norm.z; p3*=norm.w;
+        vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0); m=m*m;
+        return 42.0*dot(m*m, vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+      }
+
+      vec3 oklabToLinear(vec3 c){
+        float l_=c.x+0.3963377774*c.y+0.2158037573*c.z;
+        float m_=c.x-0.1055613458*c.y-0.0638541728*c.z;
+        float s_=c.x-0.0894841775*c.y-1.2914855480*c.z;
+        float l=l_*l_*l_, m=m_*m_*m_, s=s_*s_*s_;
+        return vec3(4.0767416621*l-3.3077115913*m+0.2309699292*s, -1.2684380046*l+2.6097574011*m-0.3413193965*s, -0.0041960863*l-0.7034186147*m+1.7076147010*s);
+      }
+      vec3 linearToSrgb(vec3 c){
+        c=clamp(c,0.0,1.0);
+        return mix(12.92*c, 1.055*pow(c,vec3(1.0/2.4))-0.055, step(vec3(0.0031308),c));
+      }
+
+      float psi(vec2 p, float t){
+        float env = max(0.0, 1.0 - dot(p,p)); env *= env;
+        return env * (snoise(vec3(p*0.78, t*0.10))*0.44 + snoise(vec3(p*1.38+vec2(4.1,-2.9), t*0.14+5.7))*0.13);
+      }
+      vec2 curlV(vec2 p, float t){
+        float e = 0.014;
+        return vec2((psi(p+vec2(0.0,e),t)-psi(p-vec2(0.0,e),t))/(2.0*e), -(psi(p+vec2(e,0.0),t)-psi(p-vec2(e,0.0),t))/(2.0*e));
+      }
+      vec2 advect(vec2 p, float t){
+        float dt = 0.23;
+        for(int s=0; s<2; s++){
+          float ts = t + float(s)*0.28;
+          vec2 v1 = curlV(p, ts);
+          vec2 v2 = curlV(p + v1*(0.5*dt), ts);
+          p += v2 * dt;
+          float r = length(p); if(r>0.9985) p *= (0.9985/r);
+        }
+        return p;
+      }
+
+      vec3 sampleAura(vec2 p, float t, out float veil){
+        vec2 q = advect(p, t);
+        float ang = -0.58 + t * 0.055;
+        vec2 pr = vec2(q.x*cos(ang)-q.y*sin(ang), q.x*sin(ang)+q.y*cos(ang));
+        float x = clamp(pr.x, -0.9998, 0.9998);
+        float ch = sqrt(max(0.0004, 1.0 - x*x));
+        float uu = (x*ch + asin(x) + 1.57079632) / 3.14159265;
+        float yn = clamp(pr.y / max(0.22, ch), -1.0, 1.0);
+        veil = snoise(vec3(q*1.15, t*0.09+2.1));
+        float sp = clamp(0.5 + yn*0.34 + veil*0.14, 0.0, 1.0);
+        float blur = 0.092;
+        vec3 sumLab = vec3(0.0); float sumW = 0.0; float cPrev = 0.0;
+        for(int i=0; i<8; i++){
+          float cCurr = uBounds[i];
+          float isAct = step(0.0005, uWeights[i]);
+          float lf = (i==0 || cPrev<=0.0005) ? 1.0 : smoothstep(cPrev-blur, cPrev+blur, uu);
+          float rf = (i==7 || cCurr>=0.9990) ? 0.0 : smoothstep(cCurr-blur, cCurr+blur, uu);
+          float sw = max(0.0, lf - rf) * isAct;
+          vec3 col = sp < 0.5 ? mix(uDeep[i], uCore[i], sp*2.0) : mix(uCore[i], uLight[i], (sp-0.5)*2.0);
+          sumLab += col * sw; sumW += sw; cPrev = cCurr;
+        }
+        return sumLab / max(sumW, 0.0001);
+      }
+
+      void main(){
+        vec2 uv = (gl_FragCoord.xy - 0.5*uRes) / min(uRes.x, uRes.y);
+        float orbR = 0.36;
+        vec2 p = uv / orbR;
+        float r = length(p);
+        float aa = 1.5 / (min(uRes.x, uRes.y) * orbR);
+        float mask = 1.0 - smoothstep(1.0-aa, 1.0+aa, r);
+        float win = smoothstep(1.36, 1.0, r); win *= win;
+
+        vec3 hRgb = vec3(0.0); float hA = 0.0;
+        if(r < 1.37){
+          float hv; vec3 hLab = sampleAura(p/max(r,1.0)*0.96, uTime*0.9, hv);
+          hRgb = linearToSrgb(oklabToLinear(hLab));
+          float od = max(0.0, r - 0.97);
+          hA = mix(exp(-od*7.5)*0.13, exp(-od*4.6)*0.36, uDark) * win * (1.0 - mask);
+        }
+        vec3 rgb = hRgb; float a = hA;
+        if(r < 1.0 + aa*2.0){
+          float rs = min(r, 0.9999);
+          vec2 pIn = p * (rs / max(r, 0.0001));
+          float z = sqrt(max(0.0, 1.0 - rs*rs));
+          float veil; vec3 lab = sampleAura(pIn, uTime, veil);
+          lab.x += veil * 0.015;
+          float diff = clamp(dot(vec3(pIn, z), normalize(vec3(0.50, 0.56, 0.66))), 0.0, 1.0);
+          vec3 lL = lab; lL.x = clamp(lL.x + diff*0.044 - (1.0-diff)*0.024, 0.14, 0.985);
+          vec3 lD = lab; lD.x = clamp(lD.x*0.97 + exp(-rs*rs*0.8)*0.065 - (1.0-diff)*0.036, 0.10, 0.96);
+          vec3 oRgb = linearToSrgb(oklabToLinear(mix(lL, lD, uDark)));
+          rgb = mix(hRgb, oRgb, mask); a = max(hA, mask);
+        }
+        gl_FragColor = vec4(rgb * a, a);
+      }
+    `;
+
+    function setupGL() {
+      if (!gl) return;
+      const comp = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return sh; };
+      prog = gl.createProgram();
+      gl.attachShader(prog, comp(gl.VERTEX_SHADER, VS));
+      gl.attachShader(prog, comp(gl.FRAGMENT_SHADER, FS));
+      gl.linkProgram(prog);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, 'aPos');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      gl.useProgram(prog);
+      u = {
+        uRes: gl.getUniformLocation(prog, 'uRes'),
+        uTime: gl.getUniformLocation(prog, 'uTime'),
+        uDark: gl.getUniformLocation(prog, 'uDark'),
+        uCore: gl.getUniformLocation(prog, 'uCore'),
+        uLight: gl.getUniformLocation(prog, 'uLight'),
+        uDeep: gl.getUniformLocation(prog, 'uDeep'),
+        uBounds: gl.getUniformLocation(prog, 'uBounds'),
+        uWeights: gl.getUniformLocation(prog, 'uWeights')
+      };
+    }
+
+    const anim = {
+      time: 6.0, last: 0, dark: 0, vol: 1.15,
+      core: new Float32Array(24), light: new Float32Array(24), deep: new Float32Array(24),
+      bounds: new Float32Array(8), weights: new Float32Array(8)
+    };
+
+    function seedImmediate() {
+      for (let i = 0; i < 8; i++) {
+        for (let k = 0; k < 3; k++) {
+          anim.core[i*3+k] = target.core[i][k];
+          anim.light[i*3+k] = target.light[i][k];
+          anim.deep[i*3+k] = target.deep[i][k];
+        }
+        anim.bounds[i] = target.bounds[i];
+        anim.weights[i] = target.weights[i];
+      }
+    }
+
+    function loop(ts) {
+      if (!anim.last) anim.last = ts;
+      const dt = Math.min(0.05, Math.max(0.001, (ts - anim.last) / 1000));
+      anim.last = ts;
+      const kL = 1 - Math.exp(-dt * 2.8);
+      anim.vol += (target.vol - anim.vol) * kL;
+      anim.time += dt * 0.45 * anim.vol;
+      anim.dark += ((state.theme === 'dark' ? 1 : 0) - anim.dark) * (1 - Math.exp(-dt * 3.5));
+
+      for (let i = 0; i < 8; i++) {
+        for (let k = 0; k < 3; k++) {
+          anim.core[i*3+k]  += (target.core[i][k]  - anim.core[i*3+k])  * kL;
+          anim.light[i*3+k] += (target.light[i][k] - anim.light[i*3+k]) * kL;
+          anim.deep[i*3+k]  += (target.deep[i][k]  - anim.deep[i*3+k])  * kL;
+        }
+        anim.bounds[i]  += (target.bounds[i]  - anim.bounds[i])  * kL;
+        anim.weights[i] += (target.weights[i] - anim.weights[i]) * kL;
+      }
+
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(2, Math.round(rect.width * dpr)), h = Math.max(2, Math.round(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      if (gl && prog) {
+        gl.viewport(0, 0, w, h);
+        gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(prog);
+        gl.uniform2f(u.uRes, w, h);
+        gl.uniform1f(u.uTime, anim.time);
+        gl.uniform1f(u.uDark, anim.dark);
+        gl.uniform3fv(u.uCore, anim.core);
+        gl.uniform3fv(u.uLight, anim.light);
+        gl.uniform3fv(u.uDeep, anim.deep);
+        gl.uniform1fv(u.uBounds, anim.bounds);
+        gl.uniform1fv(u.uWeights, anim.weights);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    /* =========================================================================
+       UI BUILDERS
+    ========================================================================= */
+    function renderPresets() {
+      const grid = document.getElementById('presetGrid');
+      grid.innerHTML = '';
+      QUICK_PRESETS.forEach(p => {
+        const b = document.createElement('button');
+        b.className = 'preset-btn';
+        b.innerHTML = `<span class="mini-orb" style="background:${miniGrad(p.map)}"></span><span class="preset-meta"><span class="preset-name">${p.name}</span><span class="preset-sub">${p.sub}</span></span>`;
+        b.addEventListener('click', () => {
+          state.selectedPerfumes.clear();
+          FAMILIES.forEach(f => state.accords[f.id] = p.map[f.id] || 0);
+          renderSliders(); renderPerfumes(); recompute();
+        });
+        grid.appendChild(b);
+      });
+    }
+
+    function renderSliders() {
+      const list = document.getElementById('famList');
+      list.innerHTML = '';
+      FAMILIES.forEach(f => {
+        const val = state.accords[f.id] || 0;
+        const row = document.createElement('div');
+        row.className = 'fam-row';
+        row.innerHTML = `
+          <div class="fam-top">
+            <div class="fam-left"><span class="fam-swatch" style="background:${f.colors[0]}"></span><span class="fam-name">${f.name}</span></div>
+            <span class="fam-val" id="fv-${f.id}">${val}%</span>
+          </div>
+          <input type="range" min="0" max="100" step="1" value="${val}" data-fam="${f.id}" />
+        `;
+        row.querySelector('input').addEventListener('input', e => {
+          const v = parseInt(e.target.value, 10);
+          state.accords[f.id] = v;
+          row.querySelector(`#fv-${f.id}`).textContent = `${v}%`;
+          recompute();
+        });
+        list.appendChild(row);
+      });
+    }
+
+    function renderPerfumes() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const list = document.getElementById('perfumeList');
+      list.innerHTML = '';
+      PERFUMES.filter(p => !q || `${p.name} ${p.house}`.toLowerCase().includes(q)).forEach(p => {
+        const on = state.selectedPerfumes.has(p.id);
+        const c = document.createElement('button');
+        c.className = `perfume-card ${on ? 'selected' : ''}`;
+        c.innerHTML = `
+          <div><div class="p-house">${p.house}</div><div class="p-name">${p.name}</div></div>
+          <div style="display:flex;align-items:center;gap:8px;"><span class="p-tag">${on ? 'Ativo ✓' : '+'}</span><span class="mini-orb" style="background:${miniGrad(p.accords)}"></span></div>
+        `;
+        c.addEventListener('click', () => {
+          if (on) state.selectedPerfumes.delete(p.id); else state.selectedPerfumes.add(p.id);
+          renderPerfumes(); recompute();
+        });
+        list.appendChild(c);
+      });
+    }
+
+    // Events
+    document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => {
+      state.theme = b.dataset.themeSet;
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('btnLight').classList.toggle('active', state.theme === 'light');
+      document.getElementById('btnDark').classList.toggle('active', state.theme === 'dark');
+    }));
+
+    document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
+      document.querySelectorAll('.pane').forEach(x => x.classList.toggle('active', x.id === `pane-${b.dataset.tab}`));
+    }));
+
+    document.getElementById('searchInput').addEventListener('input', renderPerfumes);
+
+    document.getElementById('btnClear').addEventListener('click', () => {
+      state.selectedPerfumes.clear();
+      FAMILIES.forEach(f => state.accords[f.id] = 0);
+      renderSliders(); renderPerfumes(); recompute();
+    });
+
+    document.getElementById('btnRandom').addEventListener('click', () => {
+      state.selectedPerfumes.clear();
+      FAMILIES.forEach(f => state.accords[f.id] = 0);
+      const shuffled = [...FAMILIES].sort(() => Math.random() - 0.5).slice(0, 1 + Math.floor(Math.random() * 3));
+      shuffled.forEach(f => state.accords[f.id] = 25 + Math.floor(Math.random() * 75));
+      renderSliders(); renderPerfumes(); recompute();
+    });
+
+    const btnDisplay = document.getElementById('btnDisplayMode');
+    btnDisplay.addEventListener('click', () => {
+      const clean = document.body.classList.toggle('display-mode');
+      btnDisplay.textContent = clean ? 'Editar Esfera' : 'Tela Limpa';
+    });
+
+    document.getElementById('btnSavePng').addEventListener('click', () => {
+      const out = document.createElement('canvas');
+      out.width = 1000; out.height = 1000;
+      const c = out.getContext('2d');
+      c.fillStyle = state.theme === 'dark' ? '#070709' : '#FAFAFA';
+      c.fillRect(0, 0, 1000, 1000);
+      c.drawImage(canvas, 0, 0, 1000, 1000);
+      const a = document.createElement('a');
+      a.download = `esfera-aura-${state.theme}.png`;
+      a.href = out.toDataURL('image/png');
+      a.click();
+    });
+
+    const mobileBtn = document.getElementById('mobileBtn');
+    mobileBtn.addEventListener('click', () => {
+      const o = document.body.classList.toggle('mobile-open');
+      mobileBtn.textContent = o ? 'Ver Esfera' : 'Escolher Esfera';
+    });
+
+    // Bootstrap with 50% Aquatic + 50% Citrus
+    setupGL();
+    state.accords.aquatic = 50;
+    state.accords.citrus = 50;
+    recompute();
+    seedImmediate();
+    renderPresets();
+    renderSliders();
+    renderPerfumes();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

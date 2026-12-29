@@ -1,0 +1,3007 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURA OLFATIVA — Atelier Cromático & Visão Olfativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAFAFA;
+      --bg-elevated: rgba(255, 255, 255, 0.78);
+      --bg-panel: rgba(255, 255, 255, 0.86);
+      --bg-card: rgba(255, 255, 255, 0.76);
+      --bg-card-hover: rgba(244, 244, 246, 0.94);
+      --bg-input: rgba(18, 18, 22, 0.035);
+      --ink: #141417;
+      --ink-secondary: rgba(20, 20, 23, 0.64);
+      --ink-tertiary: rgba(20, 20, 23, 0.42);
+      --border: rgba(20, 20, 23, 0.085);
+      --border-strong: rgba(20, 20, 23, 0.17);
+      --accent: #141417;
+      --accent-ink: #FAFAFA;
+      --pill-bg: rgba(20, 20, 23, 0.048);
+      --curve-stroke: rgba(20, 20, 23, 0.032);
+      --curve-fill: rgba(20, 20, 23, 0.018);
+      --shadow-soft: 0 24px 60px -20px rgba(0, 0, 0, 0.10);
+      --slider-track: rgba(20, 20, 23, 0.11);
+      --scrollbar: rgba(20, 20, 23, 0.15);
+      --modal-backdrop: rgba(245, 245, 247, 0.84);
+      --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #070709;
+      --bg-elevated: rgba(16, 16, 20, 0.78);
+      --bg-panel: rgba(12, 12, 16, 0.84);
+      --bg-card: rgba(255, 255, 255, 0.038);
+      --bg-card-hover: rgba(255, 255, 255, 0.072);
+      --bg-input: rgba(255, 255, 255, 0.055);
+      --ink: #F3F2EE;
+      --ink-secondary: rgba(243, 242, 238, 0.64);
+      --ink-tertiary: rgba(243, 242, 238, 0.40);
+      --border: rgba(255, 255, 255, 0.088);
+      --border-strong: rgba(255, 255, 255, 0.19);
+      --accent: #F3F2EE;
+      --accent-ink: #070709;
+      --pill-bg: rgba(255, 255, 255, 0.065);
+      --curve-stroke: rgba(255, 255, 255, 0.035);
+      --curve-fill: rgba(255, 255, 255, 0.014);
+      --shadow-soft: 0 24px 70px -18px rgba(0, 0, 0, 0.68);
+      --slider-track: rgba(255, 255, 255, 0.15);
+      --scrollbar: rgba(255, 255, 255, 0.17);
+      --modal-backdrop: rgba(6, 6, 9, 0.86);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 0.85s var(--ease), color 0.65s var(--ease);
+    }
+
+    .bg-ribbons {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-ribbons svg { width: 100%; height: 100%; display: block; }
+    .bg-ribbons path.ribbon-fill { fill: var(--curve-fill); transition: fill 0.85s var(--ease); }
+    .bg-ribbons path.ribbon-line { fill: none; stroke: var(--curve-stroke); stroke-width: 1; transition: stroke 0.85s var(--ease); }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 432px;
+      height: 100vh;
+      width: 100vw;
+      transition: grid-template-columns 0.65s var(--ease);
+    }
+    body.zen-mode .app-shell { grid-template-columns: minmax(0, 1fr) 0px; }
+
+    /* LEFT STAGE */
+    .stage {
+      position: relative;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      height: 100vh;
+      padding: 24px 32px 24px;
+      overflow: hidden;
+    }
+
+    .topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+
+    .brand { display: flex; flex-direction: column; gap: 2px; user-select: none; }
+    .brand-title {
+      font-family: var(--serif); font-size: 19px; font-weight: 400;
+      letter-spacing: 0.20em; text-transform: uppercase; line-height: 1; white-space: nowrap;
+    }
+    .brand-sub {
+      font-size: 9.5px; font-weight: 400; letter-spacing: 0.21em;
+      text-transform: uppercase; color: var(--ink-tertiary); white-space: nowrap;
+    }
+
+    .stage-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+    .theme-switch {
+      display: inline-flex; align-items: center; padding: 3px; border-radius: 999px;
+      background: var(--pill-bg); border: 1px solid var(--border);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+
+    .theme-btn {
+      border: none; background: transparent; color: var(--ink-secondary);
+      font-family: var(--sans); font-size: 11px; font-weight: 500; letter-spacing: 0.05em;
+      padding: 6px 12px; border-radius: 999px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: color 0.3s var(--ease), background 0.3s var(--ease);
+    }
+    .theme-btn.active { background: var(--accent); color: var(--accent-ink); }
+    .theme-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; border: 1px solid currentColor; }
+    .theme-dot.light { background: #FFFFFF; border-color: rgba(0,0,0,0.25); }
+    .theme-dot.dark { background: #0B0B0E; border-color: rgba(255,255,255,0.45); }
+
+    .icon-btn {
+      height: 34px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--bg-elevated);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      color: var(--ink-secondary); font-family: var(--sans); font-size: 11px;
+      font-weight: 500; letter-spacing: 0.03em; display: inline-flex; align-items: center;
+      gap: 6px; cursor: pointer; transition: all 0.25s var(--ease);
+    }
+    .icon-btn:hover { color: var(--ink); border-color: var(--border-strong); transform: translateY(-1px); }
+    .icon-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .icon-btn svg {
+      width: 14px; height: 14px; stroke: currentColor; fill: none;
+      stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    /* ORB STAGE */
+    .orb-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .orb-canvas-wrap {
+      position: relative;
+      width: min(64vh, 580px, 78vw);
+      height: min(64vh, 580px, 78vw);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.7s var(--ease), height 0.7s var(--ease);
+    }
+    body.zen-mode .orb-canvas-wrap {
+      width: min(74vh, 670px, 86vw);
+      height: min(74vh, 670px, 86vw);
+    }
+
+    #auraCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* Floating status pill when adapting to or moving away from a scanned bubble */
+    .stage-pill {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 11px;
+      color: var(--ink);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
+      z-index: 12;
+      white-space: nowrap;
+    }
+    .stage-pill.visible { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+    .pulse-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #22C58B;
+      box-shadow: 0 0 0 0 rgba(34, 197, 139, 0.55); animation: pulseRing 2.1s infinite;
+    }
+    .pulse-dot.repel {
+      background: #E05E3E;
+      box-shadow: 0 0 0 0 rgba(224, 94, 62, 0.55);
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 139, 0.5); }
+      70% { box-shadow: 0 0 0 7px rgba(34, 197, 139, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 139, 0); }
+    }
+    .stage-pill button {
+      border: none; background: var(--pill-bg); color: var(--ink-secondary);
+      font-size: 10px; padding: 2px 8px; border-radius: 999px; cursor: pointer;
+    }
+    .stage-pill button:hover { color: var(--ink); }
+
+    /* Signature Footer */
+    .signature-footer {
+      width: 100%; max-width: 640px; display: flex; flex-direction: column;
+      align-items: center; gap: 11px; z-index: 10; transition: opacity 0.55s var(--ease);
+    }
+    body.zen-mode .signature-footer { opacity: 0.82; }
+    body.zen-mode .signature-meta-row,
+    body.zen-mode .spectrum-chips { opacity: 0; pointer-events: none; transform: translateY(8px); }
+
+    .poetic-block { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .poetic-name {
+      font-family: var(--serif); font-size: clamp(22px, 2.4vw, 30px); font-weight: 400;
+      font-style: italic; letter-spacing: 0.02em; color: var(--ink); line-height: 1.12;
+    }
+    .signature-meta-row {
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+      gap: 9px; font-size: 11px; color: var(--ink-secondary); letter-spacing: 0.03em;
+      transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+    }
+    .sig-code {
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em;
+      padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--pill-bg); color: var(--ink-secondary);
+    }
+    .meta-sep { opacity: 0.35; }
+
+    .dna-bar-wrap {
+      width: min(360px, 82%); height: 4px; border-radius: 999px;
+      overflow: hidden; display: flex; background: var(--border);
+    }
+    .dna-segment { height: 100%; transition: width 0.65s var(--ease), background-color 0.65s var(--ease); }
+
+    .spectrum-chips {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 580px;
+      transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+    }
+    .spec-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--bg-elevated);
+      backdrop-filter: blur(8px); font-size: 10.5px; color: var(--ink-secondary);
+    }
+    .spec-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(128,128,128,0.2); }
+    .spec-pct { font-family: var(--mono); font-size: 10px; color: var(--ink-tertiary); }
+
+    body.zen-mode .brand { opacity: 0.45; }
+
+    /* RIGHT SIDEBAR */
+    .atelier {
+      position: relative; height: 100vh; background: var(--bg-panel);
+      backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+      border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden;
+      transition: opacity 0.5s var(--ease), transform 0.65s var(--ease), background-color 0.85s var(--ease), border-color 0.65s var(--ease);
+    }
+    body.zen-mode .atelier { opacity: 0; transform: translateX(48px); pointer-events: none; }
+
+    .atelier-header {
+      padding: 20px 22px 13px; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 12px; flex-shrink: 0;
+    }
+    .atelier-top-row { display: flex; align-items: baseline; justify-content: space-between; }
+    .atelier-title { font-family: var(--serif); font-size: 20px; font-weight: 500; letter-spacing: 0.04em; }
+    .atelier-actions { display: flex; align-items: center; gap: 4px; }
+
+    .mini-action {
+      border: none; background: transparent; color: var(--ink-secondary);
+      font-family: var(--sans); font-size: 11px; font-weight: 500;
+      padding: 5px 9px; border-radius: 999px; cursor: pointer;
+    }
+    .mini-action:hover { background: var(--pill-bg); color: var(--ink); }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 3px;
+      border-radius: 10px; background: var(--pill-bg); border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: none; background: transparent; color: var(--ink-secondary);
+      font-family: var(--sans); font-size: 11px; font-weight: 500; padding: 7px 4px;
+      border-radius: 7px; cursor: pointer; transition: all 0.22s var(--ease); white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--accent); color: var(--accent-ink); }
+
+    .selected-tray {
+      padding: 11px 22px; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 7px; flex-shrink: 0;
+      max-height: 146px; overflow-y: auto;
+    }
+    .selected-tray.empty { display: none; }
+    .tray-label-row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-tertiary);
+    }
+    .selected-list { display: flex; flex-direction: column; gap: 5px; }
+    .sel-item {
+      display: grid; grid-template-columns: 10px 1fr 72px 20px; align-items: center;
+      gap: 8px; padding: 5px 8px; border-radius: 8px; background: var(--bg-card);
+      border: 1px solid var(--border); font-size: 11.5px;
+    }
+    .sel-swatch { width: 9px; height: 9px; border-radius: 50%; }
+    .sel-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: var(--ink); }
+    .sel-name small { font-weight: 400; color: var(--ink-tertiary); margin-left: 4px; font-size: 10px; }
+    .sel-remove {
+      border: none; background: transparent; color: var(--ink-tertiary); cursor: pointer;
+      font-size: 14px; line-height: 1; display: flex; align-items: center; justify-content: center;
+      border-radius: 4px; height: 20px; width: 20px;
+    }
+    .sel-remove:hover { color: var(--ink); background: var(--pill-bg); }
+
+    .atelier-body {
+      flex: 1; overflow-y: auto; padding: 15px 22px 28px; display: flex; flex-direction: column; gap: 13px;
+      scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent;
+    }
+    .atelier-body::-webkit-scrollbar, .selected-tray::-webkit-scrollbar { width: 5px; }
+    .atelier-body::-webkit-scrollbar-thumb, .selected-tray::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 99px; }
+
+    .tab-pane { display: none; flex-direction: column; gap: 13px; }
+    .tab-pane.active { display: flex; }
+
+    .search-box { position: relative; display: flex; align-items: center; }
+    .search-box svg {
+      position: absolute; left: 12px; width: 14px; height: 14px;
+      stroke: var(--ink-tertiary); fill: none; stroke-width: 1.7; pointer-events: none;
+    }
+    .search-input {
+      width: 100%; padding: 9px 12px 9px 35px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-input);
+      color: var(--ink); font-family: var(--sans); font-size: 12px; outline: none;
+    }
+    .search-input::placeholder { color: var(--ink-tertiary); }
+    .search-input:focus { border-color: var(--border-strong); }
+
+    .filter-pills {
+      display: flex; gap: 5px; overflow-x: auto; padding: 0 18px 2px 0; scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+      mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    }
+    .filter-pills::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      flex-shrink: 0; border: 1px solid var(--border); background: transparent;
+      color: var(--ink-secondary); font-family: var(--sans); font-size: 10.5px;
+      font-weight: 500; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    }
+    .filter-pill:hover { border-color: var(--border-strong); color: var(--ink); }
+    .filter-pill.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    .perfume-list { display: flex; flex-direction: column; gap: 7px; }
+    .perfume-card {
+      width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg-card); cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 11px;
+      transition: all 0.24s var(--ease);
+    }
+    .perfume-card:hover { background: var(--bg-card-hover); border-color: var(--border-strong); transform: translateY(-1px); }
+    .perfume-card.selected { border-color: var(--ink); background: var(--bg-card-hover); box-shadow: inset 0 0 0 1px var(--border); }
+    .perfume-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .perfume-house { font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-tertiary); }
+    .perfume-name { font-family: var(--serif); font-size: 16.5px; font-weight: 500; color: var(--ink); line-height: 1.15; }
+    .perfume-notes-preview { font-size: 10.5px; color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .perfume-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+    .mini-orb { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(128,128,128,0.16); }
+    .check-badge { font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-tertiary); }
+    .perfume-card.selected .check-badge { color: var(--ink); font-weight: 600; }
+
+    .section-kicker {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--ink-tertiary); display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .family-list { display: flex; flex-direction: column; gap: 7px; }
+    .family-row {
+      padding: 9px 11px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--bg-card); display: flex; flex-direction: column; gap: 6px;
+    }
+    .family-row.active-family { border-color: var(--border-strong); }
+    .family-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .family-label { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .family-swatch { width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(128,128,128,0.2); }
+    .family-title-wrap { display: flex; flex-direction: column; min-width: 0; }
+    .family-name { font-size: 12px; font-weight: 500; color: var(--ink); line-height: 1.2; }
+    .family-desc { font-size: 10px; color: var(--ink-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .family-val { font-family: var(--mono); font-size: 10.5px; color: var(--ink-secondary); min-width: 34px; text-align: right; }
+
+    .notes-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .note-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--bg-card);
+      color: var(--ink-secondary); font-family: var(--sans); font-size: 11px; cursor: pointer;
+    }
+    .note-pill:hover { border-color: var(--border-strong); color: var(--ink); }
+    .note-pill.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .note-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 3px;
+      border-radius: 999px; background: var(--slider-track); outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 13px; height: 13px; border-radius: 50%;
+      background: var(--ink); border: 2px solid var(--bg); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      transition: transform 0.16s var(--ease);
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.18); }
+    input[type="range"]::-moz-range-thumb {
+      width: 13px; height: 13px; border-radius: 50%; background: var(--ink); border: 2px solid var(--bg);
+    }
+
+    .control-card {
+      padding: 13px 14px; border-radius: 13px; border: 1px solid var(--border);
+      background: var(--bg-card); display: flex; flex-direction: column; gap: 10px;
+    }
+    .control-row { display: flex; flex-direction: column; gap: 6px; }
+    .control-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--ink); }
+    .control-head span:last-child { font-family: var(--mono); font-size: 10.5px; color: var(--ink-tertiary); }
+    .card-desc { font-size: 11px; line-height: 1.5; color: var(--ink-secondary); }
+
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .primary-btn, .secondary-btn {
+      padding: 9px 12px; border-radius: 10px; font-family: var(--sans); font-size: 11.5px;
+      font-weight: 500; letter-spacing: 0.02em; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: opacity 0.22s, background 0.22s, transform 0.22s var(--ease);
+    }
+    .primary-btn { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
+    .primary-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .secondary-btn { border: 1px solid var(--border-strong); background: transparent; color: var(--ink); }
+    .secondary-btn:hover { background: var(--pill-bg); transform: translateY(-1px); }
+    .primary-btn svg, .secondary-btn svg {
+      width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.7;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    /* CONNECT / MATCH PANEL */
+    .sample-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+    .sample-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--bg-input);
+      color: var(--ink-secondary); font-size: 10.5px; cursor: pointer; transition: all 0.2s;
+    }
+    .sample-pill:hover { border-color: var(--border-strong); color: var(--ink); }
+
+    .match-panel { display: none; flex-direction: column; gap: 12px; }
+    .match-panel.active { display: flex; }
+
+    .duo-compare {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+      padding: 12px; border-radius: 13px; border: 1px solid var(--border); background: var(--bg-card);
+    }
+    .duo-side { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-width: 0; }
+    .duo-orb {
+      width: 44px; height: 44px; border-radius: 50%;
+      box-shadow: inset 0 0 0 1px rgba(128,128,128,0.18), 0 6px 18px -6px rgba(0,0,0,0.2);
+    }
+    .duo-label { font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-tertiary); }
+    .duo-sub { font-size: 10.5px; color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+    .duo-score { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .duo-pct { font-family: var(--serif); font-size: 28px; font-weight: 500; line-height: 1; color: var(--ink); }
+    .duo-score-lbl { font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-tertiary); }
+
+    .decode-badge {
+      display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--pill-bg); font-size: 10.5px; color: var(--ink-secondary);
+    }
+    .decode-badge strong { color: var(--ink); font-weight: 500; }
+
+    .wheel-card {
+      padding: 12px 14px; border-radius: 13px; border: 1px solid var(--border);
+      background: var(--bg-card); display: flex; flex-direction: column; gap: 10px;
+    }
+    .wheel-wrap { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center; }
+    #olfactoryWheelSvg { width: 112px; height: 112px; display: block; }
+    .wheel-explanation { font-size: 11px; line-height: 1.48; color: var(--ink-secondary); }
+    .wheel-explanation strong { color: var(--ink); font-weight: 500; }
+
+    /* Bipolar Direction Mode Pills (Afastar / Neutro / Aproximar) */
+    .dir-presets {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    }
+    .dir-btn {
+      border: 1px solid var(--border); background: var(--bg-input); color: var(--ink-secondary);
+      font-family: var(--sans); font-size: 10.5px; font-weight: 500;
+      padding: 6px 6px; border-radius: 8px; cursor: pointer; transition: all 0.2s;
+    }
+    .dir-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+    .dir-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    .blend-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--ink-tertiary); }
+
+    .rec-list { display: flex; flex-direction: column; gap: 7px; }
+    .rec-card {
+      padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg-card); display: flex; flex-direction: column; gap: 6px;
+    }
+    .rec-card:hover { border-color: var(--border-strong); }
+    .rec-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .rec-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .rec-title-block { min-width: 0; }
+    .rec-name { font-family: var(--serif); font-size: 16px; font-weight: 500; color: var(--ink); line-height: 1.1; }
+    .rec-house { font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-tertiary); }
+    .rec-match {
+      font-family: var(--mono); font-size: 10.5px; font-weight: 500;
+      padding: 3px 8px; border-radius: 999px; background: var(--pill-bg); color: var(--ink); flex-shrink: 0;
+    }
+    .rec-reason { font-size: 10.5px; color: var(--ink-secondary); line-height: 1.4; }
+    .rec-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 1px; }
+    .rec-tag { font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-tertiary); }
+    .rec-add-btn {
+      border: 1px solid var(--border-strong); background: transparent; color: var(--ink);
+      font-size: 10.5px; font-weight: 500; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    }
+    .rec-add-btn:hover, .rec-add-btn.added { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    .swatch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .swatch-card {
+      display: flex; flex-direction: column; gap: 4px; padding: 6px;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--bg-card);
+    }
+    .swatch-color { height: 26px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(128,128,128,0.14); }
+    .swatch-hex { font-family: var(--mono); font-size: 9px; color: var(--ink-secondary); text-align: center; }
+    .swatch-pct { font-size: 9px; color: var(--ink-tertiary); text-align: center; }
+
+    .pyramid-card {
+      padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg-card); display: flex; flex-direction: column; gap: 8px;
+    }
+    .pyr-row { display: grid; grid-template-columns: 60px 1fr; gap: 8px; align-items: baseline; font-size: 11.5px; }
+    .pyr-tier { font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-tertiary); }
+    .pyr-notes { color: var(--ink-secondary); line-height: 1.4; }
+
+    .invariance-badge {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--pill-bg); font-size: 10.5px; color: var(--ink-secondary);
+    }
+    .invariance-badge code { font-family: var(--mono); color: var(--ink); font-size: 10px; }
+
+    /* CAMERA SCANNER MODAL (PURE COLOR VISION — NO DOTS!) */
+    .scanner-modal {
+      position: fixed; inset: 0; z-index: 80; background: var(--modal-backdrop);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .scanner-modal.open { display: flex; }
+
+    .scanner-sheet {
+      width: min(400px, 94vw); background: var(--bg-panel); border: 1px solid var(--border-strong);
+      border-radius: 28px; padding: 26px 24px 22px; display: flex; flex-direction: column;
+      align-items: center; gap: 16px; box-shadow: var(--shadow-soft); position: relative; text-align: center;
+    }
+    .scanner-close {
+      position: absolute; top: 16px; right: 16px; width: 30px; height: 30px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--pill-bg); color: var(--ink-secondary);
+      font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .scanner-close:hover { color: var(--ink); }
+    .scanner-title { font-family: var(--serif); font-size: 24px; font-weight: 500; }
+    .scanner-sub { font-size: 11.5px; color: var(--ink-secondary); line-height: 1.45; max-width: 310px; }
+
+    .camera-ring-wrap {
+      position: relative; width: 240px; height: 240px; border-radius: 50%; padding: 4px;
+      background: linear-gradient(135deg, #3AE6FF, #FFE047, #F48AB8);
+      box-shadow: 0 12px 36px -10px rgba(0, 0, 0, 0.25);
+    }
+    .camera-circle {
+      position: relative; width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
+      background: #0A0A0E; display: flex; align-items: center; justify-content: center;
+    }
+    #scannerVideo { width: 100%; height: 100%; object-fit: cover; }
+    .camera-reticle {
+      position: absolute; inset: 14px; border-radius: 50%;
+      border: 1.5px dashed rgba(255, 255, 255, 0.55); pointer-events: none;
+      animation: slowSpin 24s linear infinite;
+    }
+    @keyframes slowSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .scanner-status { font-size: 11px; color: var(--ink-secondary); min-height: 16px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; top: 74px; left: 50%; transform: translateX(-50%) translateY(-12px);
+      background: var(--accent); color: var(--accent-ink); padding: 9px 18px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 500; opacity: 0; pointer-events: none; z-index: 100;
+      transition: opacity 0.32s var(--ease), transform 0.32s var(--ease); box-shadow: var(--shadow-soft);
+      max-width: 90vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .mobile-drawer-toggle { display: none; }
+
+    @media (max-width: 1280px) {
+      .icon-btn span { display: none; }
+      .icon-btn { width: 34px; padding: 0; justify-content: center; }
+    }
+
+    @media (max-width: 980px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .stage { padding: 18px 18px 82px; }
+      .orb-canvas-wrap { width: min(54vh, 410px, 84vw); height: min(54vh, 410px, 84vw); }
+      .atelier {
+        position: fixed; inset: auto 0 0 0; height: 78vh;
+        border-left: none; border-top: 1px solid var(--border-strong);
+        border-radius: 22px 22px 0 0; transform: translateY(102%); z-index: 30;
+        box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.25);
+      }
+      body.mobile-panel-open .atelier { transform: translateY(0); }
+      .mobile-drawer-toggle {
+        display: inline-flex; position: fixed; bottom: 18px; left: 50%;
+        transform: translateX(-50%); z-index: 35; padding: 11px 22px;
+        border-radius: 999px; border: 1px solid var(--border-strong);
+        background: var(--accent); color: var(--accent-ink);
+        font-family: var(--sans); font-size: 12px; font-weight: 500; cursor: pointer;
+        box-shadow: var(--shadow-soft);
+      }
+      body.mobile-panel-open .mobile-drawer-toggle { bottom: calc(78vh + 10px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-ribbons" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <path class="ribbon-fill" d="M-120,420 C60,520 175,695 130,960 L-120,960 Z" />
+      <path class="ribbon-line" d="M-120,420 C60,520 175,695 130,960" />
+      <path class="ribbon-fill" d="M1360,-40 C1270,220 1310,490 1245,940 L1520,940 L1520,-40 Z" />
+      <path class="ribbon-line" d="M1360,-40 C1270,220 1310,490 1245,940" />
+    </svg>
+  </div>
+
+  <div class="app-shell">
+    <!-- MAIN STAGE -->
+    <main class="stage">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-title">Aura Olfativa</span>
+          <span class="brand-sub">Atelier Cromático · Visão Olfativa</span>
+        </div>
+
+        <div class="stage-controls">
+          <div class="theme-switch" role="group" aria-label="Alternar fundo">
+            <button class="theme-btn active" id="btnLight" data-theme-set="light" title="Fundo Branco Galeria">
+              <span class="theme-dot light"></span> Claro
+            </button>
+            <button class="theme-btn" id="btnDark" data-theme-set="dark" title="Fundo Preto Noir">
+              <span class="theme-dot dark"></span> Noir
+            </button>
+          </div>
+
+          <button class="icon-btn" id="btnScanTop" title="Ler outra bolha pela câmera ou foto">
+            <svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            <span>Ler Bolha</span>
+          </button>
+
+          <button class="icon-btn" id="btnRandomStage" title="Gerar alquimia aleatória">
+            <svg viewBox="0 0 24 24"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+            <span>Inspirar</span>
+          </button>
+
+          <button class="icon-btn" id="btnZen" title="Modo Galeria (Tecla H)">
+            <svg viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+            <span id="zenLabel">Galeria</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="orb-stage">
+        <div class="stage-pill" id="stagePill">
+          <span class="pulse-dot" id="stagePillDot"></span>
+          <span id="stagePillText">Aproximação ativa</span>
+          <button type="button" id="stagePillAction">Voltar à minha aura</button>
+        </div>
+
+        <div class="orb-canvas-wrap">
+          <canvas id="auraCanvas" aria-label="Esfera cromática viva com conservação matemática de área"></canvas>
+        </div>
+      </section>
+
+      <footer class="signature-footer">
+        <div class="poetic-block">
+          <h1 class="poetic-name" id="poeticName">Azul Glacial & Brilho Cítrico</h1>
+          <div class="signature-meta-row">
+            <span class="sig-code" id="sigCode">AURA·0000</span>
+            <span class="meta-sep">·</span>
+            <span id="sigSummary">2 fragrâncias · área invariante</span>
+            <span class="meta-sep">·</span>
+            <span>Área Conservada (∇·v = 0)</span>
+          </div>
+        </div>
+        <div class="dna-bar-wrap" id="dnaBar" aria-label="Proporção cromática invariante"></div>
+        <div class="spectrum-chips" id="spectrumChips"></div>
+      </footer>
+    </main>
+
+    <!-- ATELIER SIDEBAR -->
+    <aside class="atelier" aria-label="Curadoria e Visão Olfativa">
+      <div class="atelier-header">
+        <div class="atelier-top-row">
+          <h2 class="atelier-title">Composição</h2>
+          <div class="atelier-actions">
+            <button class="mini-action" id="btnPresetRef" title="Restaurar aura inicial">Original</button>
+            <button class="mini-action" id="btnClear" title="Limpar todas as seleções">Limpar</button>
+          </div>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="perfumes" role="tab" aria-selected="true">Perfumes</button>
+          <button class="tab-btn" data-tab="accords" role="tab" aria-selected="false">Notas</button>
+          <button class="tab-btn" data-tab="connect" role="tab" aria-selected="false">Ler Bolha</button>
+          <button class="tab-btn" data-tab="atmosphere" role="tab" aria-selected="false">Atmosfera</button>
+        </div>
+      </div>
+
+      <!-- Active Perfumes Tray -->
+      <div class="selected-tray" id="selectedTray">
+        <div class="tray-label-row">
+          <span>Sua Seleção (<span id="selCount">0</span>)</span>
+          <span>Intensidade</span>
+        </div>
+        <div class="selected-list" id="selectedList"></div>
+      </div>
+
+      <div class="atelier-body">
+        <!-- TAB 1: PERFUMES -->
+        <div class="tab-pane active" id="tab-perfumes">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="perfumeSearch" class="search-input" placeholder="Buscar perfume, casa ou nota (ex: cítrico, oud, Dior...)" autocomplete="off" />
+          </div>
+          <div class="filter-pills" id="familyFilters"></div>
+          <div class="perfume-list" id="perfumeList"></div>
+        </div>
+
+        <!-- TAB 2: ACCORDS & NOTES -->
+        <div class="tab-pane" id="tab-accords">
+          <div class="section-kicker">
+            <span>Famílias Olfativas (Área Exata)</span>
+            <button class="mini-action" id="btnZeroAccords">Zerar ajustes</button>
+          </div>
+          <div class="family-list" id="familySliders"></div>
+
+          <div class="section-kicker" style="margin-top: 6px;">
+            <span>Notas Finas de Precisão</span>
+            <span id="activeNotesCount" style="font-family:var(--mono);font-size:10px;">0 ativas</span>
+          </div>
+          <div class="notes-grid" id="notesGrid"></div>
+        </div>
+
+        <!-- TAB 3: LER BOLHA (PURE COLOR VISION — ZERO DOTS) -->
+        <div class="tab-pane" id="tab-connect">
+          <div class="section-kicker"><span>Leitura Pura por Cor (Sem Dots)</span></div>
+          <div class="control-card">
+            <p class="card-desc">Aponte a câmera para qualquer bolha pura ou envie uma foto. O motor detecta o círculo por <strong>Kåsa Fit</strong>, calibra o balanço de branco pelo fundo e decodifica as notas no espaço perceptual <strong>Oklab/Oklch</strong> — aproveitando a conservação exata de área.</p>
+            <div class="action-grid">
+              <button type="button" class="primary-btn" id="btnOpenCamera">
+                <svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                <span>Abrir Câmera</span>
+              </button>
+              <button type="button" class="secondary-btn" id="btnUploadPhoto">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <span>Ler Foto / Print</span>
+              </button>
+              <input type="file" id="photoFileInput" accept="image/*" hidden />
+            </div>
+
+            <div class="action-grid">
+              <button type="button" class="secondary-btn" id="btnSelfVerify">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Ler Esta Bolha</span>
+              </button>
+              <button type="button" class="secondary-btn" id="btnSaveCleanPng">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Salvar Bolha PNG</span>
+              </button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:2px;">
+              <span style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-tertiary);">Simular leitura de outra bolha (teste rápido)</span>
+              <div class="sample-pills">
+                <button type="button" class="sample-pill" data-sim="citrusOnly"><span class="note-dot" style="background:#FFD836"></span>100% Cítrico</button>
+                <button type="button" class="sample-pill" data-sim="aquaticOnly"><span class="note-dot" style="background:#3AE6FF"></span>100% Aquático</button>
+                <button type="button" class="sample-pill" data-sim="greenBotanical"><span class="note-dot" style="background:#24D48C"></span>Verde Botânico</button>
+                <button type="button" class="sample-pill" data-sim="leatherOud"><span class="note-dot" style="background:#783E27"></span>Couro & Oud</button>
+                <button type="button" class="sample-pill" data-sim="roseVanilla"><span class="note-dot" style="background:#F47FB3"></span>Rosa & Baunilha</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- MATCHING / APPROACHING OR REPELLING PANEL -->
+          <div class="match-panel" id="matchPanel">
+            <div class="section-kicker">
+              <span>Afinidade & Direção Olfativa</span>
+              <button class="mini-action" id="btnCloseMatch">Encerrar</button>
+            </div>
+
+            <div class="decode-badge" id="decodeBadge">
+              <span id="decodeMethodText">Visão Espectral Oklab/Oklch</span>
+              <strong id="decodeCalibration">Calibrado</strong>
+            </div>
+
+            <div class="duo-compare">
+              <div class="duo-side">
+                <div class="duo-orb" id="myMiniOrb"></div>
+                <span class="duo-label">Sua Aura</span>
+                <span class="duo-sub" id="myTopFam">—</span>
+              </div>
+              <div class="duo-score">
+                <span class="duo-pct" id="affinityScore">80%</span>
+                <span class="duo-score-lbl">Afinidade</span>
+              </div>
+              <div class="duo-side">
+                <div class="duo-orb" id="otherMiniOrb"></div>
+                <span class="duo-label" id="otherLabel">Bolha Lida</span>
+                <span class="duo-sub" id="otherTopFam">—</span>
+              </div>
+            </div>
+
+            <div class="wheel-card">
+              <div class="wheel-wrap">
+                <svg id="olfactoryWheelSvg" viewBox="0 0 120 120" aria-label="Mapa na Roda Olfativa"></svg>
+                <div class="wheel-explanation" id="wheelExplanation">
+                  Calculando proximidade semântica na Roda Olfativa…
+                </div>
+              </div>
+            </div>
+
+            <div class="control-card">
+              <div class="control-head">
+                <span>Adaptar Minha Bolha</span>
+                <span id="valBlend">+50% Aproximar</span>
+              </div>
+              <div class="dir-presets">
+                <button type="button" class="dir-btn" data-dir="-75">← Afastar</button>
+                <button type="button" class="dir-btn" data-dir="0">Minha Aura</button>
+                <button type="button" class="dir-btn active" data-dir="50">Aproximar →</button>
+              </div>
+              <input type="range" id="ctrlBlend" min="-100" max="100" step="1" value="50" aria-label="Afastar ou aproximar da bolha lida" />
+              <div class="blend-labels">
+                <span>−100% Afastar</span>
+                <span>0% Neutro</span>
+                <span>+100% Igualar</span>
+              </div>
+            </div>
+
+            <div class="section-kicker">
+              <span id="recSectionTitle">Perfumes Indicados para Aproximar</span>
+            </div>
+            <div class="rec-list" id="recList"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: ATMOSPHERE & EXPORT -->
+        <div class="tab-pane" id="tab-atmosphere">
+          <div class="section-kicker"><span>Invariância de Área em Tempo Real</span></div>
+          <div class="invariance-badge">
+            <span>Fluxo Curl-Noise Incompressível</span>
+            <code>det(J) = 1.000 · área fixa</code>
+          </div>
+
+          <div class="section-kicker"><span>Pirâmide da Sua Aura</span></div>
+          <div class="pyramid-card">
+            <div class="pyr-row"><span class="pyr-tier">Topo</span><span class="pyr-notes" id="pyrTop">—</span></div>
+            <div class="pyr-row"><span class="pyr-tier">Coração</span><span class="pyr-notes" id="pyrHeart">—</span></div>
+            <div class="pyr-row"><span class="pyr-tier">Fundo</span><span class="pyr-notes" id="pyrBase">—</span></div>
+          </div>
+
+          <div class="section-kicker"><span>Dinâmica da Névoa</span></div>
+          <div class="control-card">
+            <div class="control-row">
+              <div class="control-head"><span>Fluidez da Fumaça</span><span id="valSpeed">0.46×</span></div>
+              <input type="range" id="ctrlSpeed" min="0.10" max="1.40" step="0.04" value="0.46" />
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Ondulação da Névoa</span><span id="valSmoke">58%</span></div>
+              <input type="range" id="ctrlSmoke" min="0.10" max="1.00" step="0.02" value="0.58" />
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Suavidade das Bordas</span><span id="valSpread">48%</span></div>
+              <input type="range" id="ctrlSpread" min="0.12" max="1.00" step="0.02" value="0.48" />
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Luminosidade Etérea</span><span id="valGlow">50%</span></div>
+              <input type="range" id="ctrlGlow" min="0.00" max="1.00" step="0.02" value="0.50" />
+            </div>
+            <div class="control-row">
+              <div class="control-head"><span>Granulação Editorial</span><span id="valGrain">26%</span></div>
+              <input type="range" id="ctrlGrain" min="0.00" max="0.60" step="0.02" value="0.16" />
+            </div>
+          </div>
+
+          <div class="section-kicker"><span>Espectro Ativo (Roda Olfativa · Oklab)</span></div>
+          <div class="swatch-grid" id="swatchGrid"></div>
+
+          <div class="action-grid" style="margin-top: 2px;">
+            <button class="primary-btn" id="btnExportPng">Exportar PNG HD</button>
+            <button class="secondary-btn" id="btnCopyLink">Copiar Fórmula</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- PURE COLOR CAMERA SCANNER MODAL -->
+  <div class="scanner-modal" id="scannerModal" role="dialog" aria-modal="true" aria-labelledby="scannerTitle">
+    <div class="scanner-sheet">
+      <button type="button" class="scanner-close" id="btnCloseScanner" aria-label="Fechar câmera">×</button>
+      <h3 class="scanner-title" id="scannerTitle">Enquadre a Bolha</h3>
+      <p class="scanner-sub">Centralize a esfera de outro aparelho dentro do círculo. O app calibra o branco da tela e lê as notas puramente pelas cores, sem nenhum código visual.</p>
+      <div class="camera-ring-wrap">
+        <div class="camera-circle">
+          <video id="scannerVideo" autoplay playsinline muted></video>
+          <div class="camera-reticle"></div>
+        </div>
+      </div>
+      <div class="scanner-status" id="scannerStatus">Iniciando câmera…</div>
+      <div class="action-grid" style="width:100%;">
+        <button type="button" class="primary-btn" id="btnCaptureNow">Capturar & Ler Cor</button>
+        <button type="button" class="secondary-btn" id="btnScannerUpload">Escolher Foto</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="mobile-drawer-toggle" id="mobileToggle">Compor Aura</button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       1. TAXONOMIA OLFATIVA & RODA OLFATIVA REAL (15 FAMÍLIAS ORDENADAS)
+    ========================================================================= */
+    const FAMILIES = [
+      {
+        id: 'citrus', idx: 0, name: 'Cítricos', short: 'Cítrico',
+        desc: 'Bergamota, limão siciliano, yuzu, mandarina',
+        colors: ['#FFE038', '#FFF28C', '#EBBE14'],
+        volatility: 1.28, wheelAngle: 0, vec: [0.95, 0.10, 0.92],
+        poeticNoun: ['Luz Hespéride', 'Orvalho Solar', 'Brilho Cítrico'],
+        poeticAdj: ['Solar', 'Hespéride', 'Luminoso']
+      },
+      {
+        id: 'green', idx: 1, name: 'Verdes & Botânicos', short: 'Verde',
+        desc: 'Folha de figo, chá verde, gálbano, menta, vetiver verde',
+        colors: ['#2AD68B', '#7CF2BC', '#13A868'],
+        volatility: 1.15, wheelAngle: 24, vec: [0.92, -0.35, 0.72],
+        poeticNoun: ['Jardim de Orvalho', 'Folha Viva', 'Névoa Botânica'],
+        poeticAdj: ['Botânico', 'Esmeralda', 'Verde-Água']
+      },
+      {
+        id: 'aquatic', idx: 2, name: 'Aquáticos & Aquosos', short: 'Aquático',
+        desc: 'Água cristalina, brisa marinha, chuva, calone, sal',
+        colors: ['#5EE6FF', '#B5F6FF', '#22C2E6'],
+        volatility: 1.22, wheelAngle: 48, vec: [1.00, -0.15, 0.95],
+        poeticNoun: ['Azul Glacial', 'Brisa Marinha', 'Água Pura'],
+        poeticAdj: ['Aquoso', 'Cristalino', 'Oceânico']
+      },
+      {
+        id: 'aromatic', idx: 3, name: 'Aromáticos & Fougère', short: 'Aromático',
+        desc: 'Lavanda francesa, sálvia, alecrim, zimbro, cipreste',
+        colors: ['#6F86FA', '#ABB9FF', '#4961D6'],
+        volatility: 1.10, wheelAngle: 72, vec: [0.74, -0.45, 0.48],
+        poeticNoun: ['Bruma de Lavanda', 'Ar Alpino', 'Vento Aromático'],
+        poeticAdj: ['Aromático', 'Etéreo', 'Fougère']
+      },
+      {
+        id: 'musk', idx: 4, name: 'Almiscarados & Pele', short: 'Almíscar',
+        desc: 'Almíscar branco, cashmeran, aldeídos, ambreta, linho',
+        colors: ['#DCE1EA', '#F4F6FA', '#B4BDCB'],
+        volatility: 0.88, wheelAngle: 96, vec: [0.42, 0.20, 0.75],
+        poeticNoun: ['Pele de Seda', 'Névoa Opalina', 'Algodão Lunar'],
+        poeticAdj: ['Almiscarado', 'Opalino', 'Minimalista']
+      },
+      {
+        id: 'whiteFloral', idx: 5, name: 'Florais Brancos', short: 'Floral Branco',
+        desc: 'Jasmim sambac, flor de laranjeira, tuberosa, lírio',
+        colors: ['#FFF5DE', '#FFFCF2', '#E5D5B5'],
+        volatility: 0.96, wheelAngle: 120, vec: [0.22, 0.78, 0.68],
+        poeticNoun: ['Véu de Jasmim', 'Pétala Lunar', 'Luz de Marfim'],
+        poeticAdj: ['Nacarado', 'Translúcido', 'Floral Branco']
+      },
+      {
+        id: 'roseFloral', idx: 6, name: 'Florais Rosados & Íris', short: 'Floral Rosa',
+        desc: 'Rosa damascena, peônia, íris pallida, violeta',
+        colors: ['#F478B6', '#FFC0E0', '#CF468B'],
+        volatility: 0.94, wheelAngle: 144, vec: [0.10, 0.88, 0.42],
+        poeticNoun: ['Pétala de Rosa', 'Seda de Peônia', 'Íris Velada'],
+        poeticAdj: ['Rosado', 'Aveludado', 'Florido']
+      },
+      {
+        id: 'fruity', idx: 7, name: 'Frutados & Suculentos', short: 'Frutado',
+        desc: 'Pêssego branco, lichia, figo, cassis, cereja, pera',
+        colors: ['#FF8266', '#FFC0AE', '#E05144'],
+        volatility: 1.06, wheelAngle: 168, vec: [0.45, 0.85, 0.56],
+        poeticNoun: ['Néctar de Pêssego', 'Polpa de Verão', 'Rubi Frutado'],
+        poeticAdj: ['Suculento', 'Coral', 'Frutado']
+      },
+      {
+        id: 'freshSpice', idx: 8, name: 'Especiados Frescos', short: 'Especiado Fresco',
+        desc: 'Cardamomo, pimenta rosa, gengibre, elemi',
+        colors: ['#FF9C38', '#FFCA82', '#DB7416'],
+        volatility: 1.04, wheelAngle: 192, vec: [0.35, -0.10, 0.25],
+        poeticNoun: ['Centelha de Gengibre', 'Vibração Especiada', 'Pimenta Clara'],
+        poeticAdj: ['Vibrante', 'Especiado', 'Cintilante']
+      },
+      {
+        id: 'warmSpice', idx: 9, name: 'Especiados Quentes', short: 'Especiado Quente',
+        desc: 'Açafrão, canela do Ceilão, cravo, noz-moscada',
+        colors: ['#DC382C', '#F4766A', '#A81F1A'],
+        volatility: 0.82, wheelAngle: 216, vec: [-0.55, 0.15, -0.42],
+        poeticNoun: ['Chama de Açafrão', 'Brasa Especiada', 'Carmesim Quente'],
+        poeticAdj: ['Ardente', 'Rubi', 'Incandescente']
+      },
+      {
+        id: 'amber', idx: 10, name: 'Âmbar & Orientais', short: 'Âmbar',
+        desc: 'Âmbar dourado, ambroxan, fava tonka, benjoim',
+        colors: ['#E8961E', '#FFCA6B', '#B8690A'],
+        volatility: 0.76, wheelAngle: 240, vec: [-0.60, 0.62, -0.35],
+        poeticNoun: ['Ouro Líquido', 'Âmbar Radiante', 'Crepúsculo Dourado'],
+        poeticAdj: ['Ambarado', 'Dourado', 'Envolvente']
+      },
+      {
+        id: 'gourmand', idx: 11, name: 'Gourmand & Baunilha', short: 'Baunilha',
+        desc: 'Baunilha de Madagascar, caramelo, mel, café, pralinê',
+        colors: ['#E8C688', '#FAE7BE', '#BD9757'],
+        volatility: 0.78, wheelAngle: 264, vec: [-0.45, 0.95, -0.15],
+        poeticNoun: ['Creme de Baunilha', 'Néctar Dourado', 'Mel Velado'],
+        poeticAdj: ['Cremoso', 'Aconchegante', 'Gourmand']
+      },
+      {
+        id: 'woody', idx: 12, name: 'Amadeirados Nobres', short: 'Amadeirado',
+        desc: 'Sândalo de Mysore, cedro, vetiver, patchouli, guaiaco',
+        colors: ['#B57E4F', '#D9AE84', '#85552E'],
+        volatility: 0.72, wheelAngle: 288, vec: [-0.48, -0.58, -0.45],
+        poeticNoun: ['Sândalo Sereno', 'Cedro Esculpido', 'Bosque Silencioso'],
+        poeticAdj: ['Amadeirado', 'Seco', 'Nobre']
+      },
+      {
+        id: 'oud', idx: 13, name: 'Oud & Resinas Místicas', short: 'Oud & Incenso',
+        desc: 'Oud, olíbano, mirra, ládano, incenso sagrado',
+        colors: ['#5E3A78', '#8F6AA8', '#3B2050'],
+        volatility: 0.62, wheelAngle: 312, vec: [-0.90, -0.35, -0.90],
+        poeticNoun: ['Fumaça Sagrada', 'Oud Imperial', 'Incenso Noturno'],
+        poeticAdj: ['Místico', 'Resinoso', 'Profundo']
+      },
+      {
+        id: 'leather', idx: 14, name: 'Couro & Defumados', short: 'Couro & Fumaça',
+        desc: 'Couro toscano, tabaco, bétula defumada, camurça',
+        colors: ['#6E3A2A', '#9A6352', '#472117'],
+        volatility: 0.65, wheelAngle: 336, vec: [-0.92, -0.78, -0.92],
+        poeticNoun: ['Tabaco & Sombra', 'Couro Fumê', 'Veludo Noturno'],
+        poeticAdj: ['Defumado', 'Nocturno', 'Intenso']
+      }
+    ];
+
+    const FAMILY_MAP = Object.fromEntries(FAMILIES.map(f => [f.id, f]));
+    const N_FAM = FAMILIES.length;
+
+    /* =========================================================================
+       2. MATRIZ DE PROXIMIDADE OLFATIVA REAL (15 x 15) & SOFT-COSINE
+    ========================================================================= */
+    const OLFACTORY_AFFINITY = (() => {
+      const M = Array.from({ length: N_FAM }, () => new Float32Array(N_FAM));
+      for (let i = 0; i < N_FAM; i++) {
+        for (let j = 0; j < N_FAM; j++) {
+          if (i === j) { M[i][j] = 1.0; continue; }
+          const a = FAMILIES[i], b = FAMILIES[j];
+          const dSem = Math.hypot(a.vec[0] - b.vec[0], a.vec[1] - b.vec[1], a.vec[2] - b.vec[2]);
+          const semSim = Math.exp(-(dSem * dSem) / 1.55);
+          let dAng = Math.abs(a.wheelAngle - b.wheelAngle);
+          if (dAng > 180) dAng = 360 - dAng;
+          const wheelSim = Math.exp(-(dAng * dAng) / (68 * 68));
+          M[i][j] = Math.min(0.92, Math.max(0.03, semSim * 0.72 + wheelSim * 0.28));
+        }
+      }
+      const pairs = [
+        ['aquatic', 'green', 0.82], ['aquatic', 'citrus', 0.80], ['citrus', 'green', 0.84],
+        ['aquatic', 'aromatic', 0.74], ['aquatic', 'musk', 0.62], ['aquatic', 'leather', 0.06],
+        ['aquatic', 'oud', 0.05], ['citrus', 'leather', 0.12], ['citrus', 'oud', 0.09],
+        ['citrus', 'fruity', 0.72], ['citrus', 'whiteFloral', 0.66], ['citrus', 'freshSpice', 0.68],
+        ['green', 'woody', 0.56], ['green', 'aromatic', 0.78], ['whiteFloral', 'roseFloral', 0.84],
+        ['roseFloral', 'fruity', 0.78], ['amber', 'gourmand', 0.85], ['amber', 'warmSpice', 0.82],
+        ['amber', 'oud', 0.76], ['woody', 'oud', 0.82], ['woody', 'leather', 0.78],
+        ['oud', 'leather', 0.86], ['gourmand', 'roseFloral', 0.58]
+      ];
+      pairs.forEach(([id1, id2, val]) => {
+        const i = FAMILY_MAP[id1].idx, j = FAMILY_MAP[id2].idx;
+        M[i][j] = val; M[j][i] = val;
+      });
+      return M;
+    })();
+
+    function olfactorySimilarity(vecA, vecB) {
+      let ab = 0, aa = 0, bb = 0;
+      for (let i = 0; i < N_FAM; i++) {
+        const ai = vecA[i], bi = vecB[i];
+        if (ai === 0 && bi === 0) continue;
+        const row = OLFACTORY_AFFINITY[i];
+        for (let j = 0; j < N_FAM; j++) {
+          const s = row[j];
+          ab += ai * s * vecB[j];
+          aa += ai * s * vecA[j];
+          bb += bi * s * vecB[j];
+        }
+      }
+      if (aa <= 1e-8 || bb <= 1e-8) return 0;
+      return Math.max(0, Math.min(1, ab / Math.sqrt(aa * bb)));
+    }
+
+    function normalizeVec15(vec) {
+      let sum = 0;
+      for (let i = 0; i < N_FAM; i++) sum += Math.max(0, vec[i]);
+      const out = new Float32Array(N_FAM);
+      if (sum <= 1e-8) return out;
+      for (let i = 0; i < N_FAM; i++) out[i] = Math.max(0, vec[i]) / sum;
+      return out;
+    }
+
+    // Semantic Repulsion Vector: pushes user's aura away from `otherVec` and its olfactory neighbors!
+    function computeRepulsionVec15(myVec, otherVec, beta) {
+      // r = S * otherVec (propagated olfactory proximity to the rejected bubble)
+      const r = new Float32Array(N_FAM);
+      let rMax = 0;
+      for (let i = 0; i < N_FAM; i++) {
+        let sum = 0;
+        for (let j = 0; j < N_FAM; j++) sum += OLFACTORY_AFFINITY[i][j] * otherVec[j];
+        r[i] = sum;
+        if (sum > rMax) rMax = sum;
+      }
+      if (rMax > 1e-6) {
+        for (let i = 0; i < N_FAM; i++) r[i] /= rMax;
+      }
+
+      const mySum = myVec.reduce((a, x) => a + x, 0);
+      const out = new Float32Array(N_FAM);
+      for (let i = 0; i < N_FAM; i++) {
+        const distFactor = Math.max(0, 1 - r[i]);
+        // Keep user's own distant notes intact while suppressing notes close to the rejected bubble,
+        // and gracefully introducing harmonious counter-notes proportional to repulsion beta
+        const base = mySum > 0 ? myVec[i] : 0.06;
+        const counterBoost = 0.24 * beta * Math.pow(distFactor, 2.4);
+        const suppress = Math.exp(-3.4 * beta * r[i]);
+        out[i] = (base + counterBoost) * suppress;
+      }
+      // Keep clean sparse top signature (prune negligible < 2.5% dust)
+      const norm = normalizeVec15(out);
+      for (let i = 0; i < N_FAM; i++) {
+        if (norm[i] < 0.025) norm[i] = 0;
+      }
+      return normalizeVec15(norm);
+    }
+
+    function perfumeToVec15(p) {
+      const v = new Float32Array(N_FAM);
+      Object.entries(p.accords).forEach(([fid, w]) => {
+        const f = FAMILY_MAP[fid];
+        if (f) v[f.idx] = w;
+      });
+      return normalizeVec15(v);
+    }
+
+    /* =========================================================================
+       3. 46 NOTAS FINAS + 48 PERFUMES ICÔNICOS
+    ========================================================================= */
+    const FINE_NOTES = [
+      { id: 'bergamot', name: 'Bergamota', family: 'citrus', tier: 'top', color: '#FFE45E' },
+      { id: 'sicilianLemon', name: 'Limão Siciliano', family: 'citrus', tier: 'top', color: '#F6F754' },
+      { id: 'yuzu', name: 'Yuzu', family: 'citrus', tier: 'top', color: '#E8FA66' },
+      { id: 'grapefruit', name: 'Toranja Rosa', family: 'citrus', tier: 'top', color: '#FF9E6D' },
+      { id: 'mandarin', name: 'Mandarina', family: 'citrus', tier: 'top', color: '#FFB338' },
+      { id: 'neroli', name: 'Néroli', family: 'citrus', tier: 'top', color: '#FFF099' },
+      { id: 'seaBreeze', name: 'Brisa Marinha', family: 'aquatic', tier: 'top', color: '#5AE4FF' },
+      { id: 'rainwater', name: 'Água de Chuva', family: 'aquatic', tier: 'top', color: '#BDF3FF' },
+      { id: 'seaSalt', name: 'Sal Marinho', family: 'aquatic', tier: 'heart', color: '#8AE9FA' },
+      { id: 'blueLotus', name: 'Lótus Aquático', family: 'aquatic', tier: 'heart', color: '#45D0F5' },
+      { id: 'deepOcean', name: 'Oceano Profundo', family: 'aquatic', tier: 'base', color: '#1EBEE3' },
+      { id: 'figLeaf', name: 'Folha de Figo', family: 'green', tier: 'top', color: '#4AD67D' },
+      { id: 'matcha', name: 'Chá Verde', family: 'green', tier: 'heart', color: '#5AE0A5' },
+      { id: 'mint', name: 'Hortelã Fresca', family: 'green', tier: 'top', color: '#38F0C2' },
+      { id: 'galbanum', name: 'Gálbano', family: 'green', tier: 'top', color: '#1EB36F' },
+      { id: 'lavender', name: 'Lavanda Francesa', family: 'aromatic', tier: 'heart', color: '#949EFA' },
+      { id: 'sage', name: 'Sálvia', family: 'aromatic', tier: 'heart', color: '#70B5AD' },
+      { id: 'juniper', name: 'Zimbro', family: 'aromatic', tier: 'top', color: '#5A84E8' },
+      { id: 'jasmine', name: 'Jasmim Sambac', family: 'whiteFloral', tier: 'heart', color: '#FFF7DF' },
+      { id: 'orangeBlossom', name: 'Flor de Laranjeira', family: 'whiteFloral', tier: 'heart', color: '#FFECD0' },
+      { id: 'tuberose', name: 'Tuberosa', family: 'whiteFloral', tier: 'heart', color: '#FCE8EE' },
+      { id: 'lilyValley', name: 'Lírio-do-Vale', family: 'whiteFloral', tier: 'heart', color: '#EDFBF5' },
+      { id: 'damaskRose', name: 'Rosa Damascena', family: 'roseFloral', tier: 'heart', color: '#F26499' },
+      { id: 'peony', name: 'Peônia', family: 'roseFloral', tier: 'heart', color: '#FFB4D4' },
+      { id: 'iris', name: 'Íris Pallida', family: 'roseFloral', tier: 'heart', color: '#C2ADFA' },
+      { id: 'whitePeach', name: 'Pêssego Branco', family: 'fruity', tier: 'top', color: '#FFC08F' },
+      { id: 'blackCherry', name: 'Cereja Negra', family: 'fruity', tier: 'heart', color: '#B81B46' },
+      { id: 'cassis', name: 'Cassis', family: 'fruity', tier: 'top', color: '#9A48DC' },
+      { id: 'pineapple', name: 'Abacaxi', family: 'fruity', tier: 'top', color: '#FFDE4D' },
+      { id: 'cardamom', name: 'Cardamomo', family: 'freshSpice', tier: 'top', color: '#B0C76E' },
+      { id: 'pinkPepper', name: 'Pimenta Rosa', family: 'freshSpice', tier: 'top', color: '#F56A93' },
+      { id: 'ginger', name: 'Gengibre', family: 'freshSpice', tier: 'top', color: '#FFBA45' },
+      { id: 'saffron', name: 'Açafrão', family: 'warmSpice', tier: 'top', color: '#E03B2A' },
+      { id: 'cinnamon', name: 'Canela', family: 'warmSpice', tier: 'heart', color: '#B84721' },
+      { id: 'sandalwood', name: 'Sândalo', family: 'woody', tier: 'base', color: '#D19766' },
+      { id: 'cedar', name: 'Cedro do Atlas', family: 'woody', tier: 'base', color: '#9C653D' },
+      { id: 'vetiver', name: 'Vetiver', family: 'woody', tier: 'base', color: '#6B8255' },
+      { id: 'oudWood', name: 'Oud', family: 'oud', tier: 'base', color: '#5E3A78' },
+      { id: 'incense', name: 'Incenso Olíbano', family: 'oud', tier: 'base', color: '#565187' },
+      { id: 'ambergris', name: 'Ambroxan', family: 'amber', tier: 'base', color: '#D9C2A0' },
+      { id: 'goldenAmber', name: 'Âmbar Dourado', family: 'amber', tier: 'base', color: '#F29E20' },
+      { id: 'vanilla', name: 'Baunilha', family: 'gourmand', tier: 'base', color: '#FBE088' },
+      { id: 'honey', name: 'Mel', family: 'gourmand', tier: 'heart', color: '#E8A322' },
+      { id: 'whiteMusk', name: 'Almíscar Branco', family: 'musk', tier: 'base', color: '#EAEFF5' },
+      { id: 'leather', name: 'Couro Toscano', family: 'leather', tier: 'base', color: '#6E3422' },
+      { id: 'tobacco', name: 'Tabaco em Folha', family: 'leather', tier: 'base', color: '#8A4B24' }
+    ];
+    const NOTE_MAP = Object.fromEntries(FINE_NOTES.map(n => [n.id, n]));
+
+    const PERFUMES = [
+      { id: 'acqua-di-gio', name: 'Acqua di Giò', house: 'Giorgio Armani', accords: { aquatic: 0.44, citrus: 0.28, aromatic: 0.14, musk: 0.08, woody: 0.06 }, notes: ['seaBreeze', 'bergamot', 'sicilianLemon', 'jasmine', 'whiteMusk', 'cedar'], top: ['Lima', 'Limão', 'Bergamota', 'Notas Marinhas'], heart: ['Calone', 'Alecrim', 'Jasmim', 'Coentro'], base: ['Almíscar Branco', 'Cedro', 'Musgo de Carvalho'] },
+      { id: 'pacific-chill', name: 'Pacific Chill', house: 'Louis Vuitton', accords: { citrus: 0.36, green: 0.28, aquatic: 0.22, fruity: 0.14 }, notes: ['sicilianLemon', 'mint', 'seaBreeze', 'whitePeach', 'figLeaf'], top: ['Cidra', 'Laranja', 'Hortelã', 'Limão'], heart: ['Damasco', 'Manjericão', 'Rosa de Maio'], base: ['Figo', 'Tâmara', 'Ambreta'] },
+      { id: 'imagination', name: 'Imagination', house: 'Louis Vuitton', accords: { citrus: 0.40, freshSpice: 0.20, aquatic: 0.14, amber: 0.16, green: 0.10 }, notes: ['bergamot', 'neroli', 'ginger', 'matcha', 'ambergris'], top: ['Cidra', 'Bergamota da Calábria', 'Laranja Siciliana'], heart: ['Néroli da Tunísia', 'Gengibre', 'Canela'], base: ['Chá Preto', 'Ambroxan', 'Olíbano'] },
+      { id: 'light-blue', name: 'Light Blue', house: 'Dolce & Gabbana', accords: { citrus: 0.48, aquatic: 0.20, green: 0.14, woody: 0.10, musk: 0.08 }, notes: ['sicilianLemon', 'rainwater', 'cedar', 'whiteMusk'], top: ['Limão Siciliano', 'Maçã Verde', 'Cedro'], heart: ['Bambu', 'Jasmim', 'Rosa Branca'], base: ['Cedro', 'Almíscar', 'Âmbar'] },
+      { id: 'silver-mountain-water', name: 'Silver Mountain Water', house: 'Creed', accords: { aquatic: 0.36, green: 0.26, citrus: 0.18, musk: 0.12, fruity: 0.08 }, notes: ['rainwater', 'matcha', 'bergamot', 'cassis', 'whiteMusk'], top: ['Bergamota', 'Mandarina'], heart: ['Chá Verde', 'Groselha Negra', 'Água Alpina'], base: ['Almíscar', 'Sândalo', 'Petitgrain'] },
+      { id: 'wood-sage-sea-salt', name: 'Wood Sage & Sea Salt', house: 'Jo Malone', accords: { aquatic: 0.42, aromatic: 0.26, musk: 0.16, citrus: 0.10, woody: 0.06 }, notes: ['seaSalt', 'sage', 'grapefruit', 'whiteMusk'], top: ['Semente de Ambreta', 'Toranja'], heart: ['Sal Marinho', 'Algas'], base: ['Sálvia', 'Madeiras Flutuantes'] },
+      { id: 'bvlgari-aqva', name: 'Aqva Pour Homme', house: 'Bvlgari', accords: { aquatic: 0.56, citrus: 0.20, aromatic: 0.12, amber: 0.12 }, notes: ['deepOcean', 'seaBreeze', 'mandarin', 'ambergris'], top: ['Mandarina', 'Petitgrain', 'Laranja'], heart: ['Algas Marinhas', 'Lavanda', 'Flor de Algodão'], base: ['Âmbar Mineral', 'Cedro', 'Sálvia'] },
+      { id: 'neroli-portofino', name: 'Neroli Portofino', house: 'Tom Ford', accords: { citrus: 0.52, whiteFloral: 0.24, aromatic: 0.14, amber: 0.10 }, notes: ['neroli', 'bergamot', 'sicilianLemon', 'orangeBlossom', 'lavender'], top: ['Bergamota', 'Mandarina', 'Limão', 'Lavanda'], heart: ['Néroli', 'Flor de Laranjeira', 'Jasmim'], base: ['Âmbar', 'Ambreta', 'Angélica'] },
+      { id: 'jardin-nil', name: 'Un Jardin sur le Nil', house: 'Hermès', accords: { green: 0.34, citrus: 0.28, aquatic: 0.24, fruity: 0.14 }, notes: ['grapefruit', 'blueLotus', 'figLeaf', 'incense'], top: ['Toranja', 'Manga Verde', 'Tomate'], heart: ['Lótus Aquático', 'Peônia', 'Junco'], base: ['Incenso', 'Íris', 'Almíscar'] },
+      { id: 'bossa', name: 'Bossa', house: 'Granado', accords: { citrus: 0.36, aquatic: 0.28, whiteFloral: 0.22, musk: 0.14 }, notes: ['sicilianLemon', 'seaSalt', 'seaBreeze', 'orangeBlossom', 'whiteMusk'], top: ['Limão', 'Mandarina', 'Petitgrain'], heart: ['Água de Coco', 'Frangipani', 'Notas Marinhas'], base: ['Almíscar', 'Cashmeran', 'Tiare'] },
+      { id: 'terre-dhermes', name: "Terre d'Hermès", house: 'Hermès', accords: { citrus: 0.34, woody: 0.36, freshSpice: 0.18, green: 0.12 }, notes: ['mandarin', 'grapefruit', 'vetiver', 'cedar', 'pinkPepper'], top: ['Laranja Amarga', 'Toranja'], heart: ['Pimenta', 'Sílex Mineral', 'Pelargônio'], base: ['Vetiver', 'Cedro', 'Patchouli', 'Benjoim'] },
+      { id: 'bergamote-22', name: 'Bergamote 22', house: 'Le Labo', accords: { citrus: 0.58, woody: 0.18, whiteFloral: 0.12, musk: 0.12 }, notes: ['bergamot', 'grapefruit', 'orangeBlossom', 'vetiver', 'whiteMusk'], top: ['Bergamota', 'Toranja', 'Petitgrain'], heart: ['Flor de Laranjeira', 'Noz-moscada'], base: ['Vetiver', 'Cedro', 'Âmbar', 'Almíscar'] },
+      { id: 'philosykos', name: 'Philosykos', house: 'Diptyque', accords: { green: 0.56, woody: 0.24, fruity: 0.12, whiteFloral: 0.08 }, notes: ['figLeaf', 'cedar', 'whitePeach'], top: ['Folha de Figo', 'Figo Verde'], heart: ['Seiva Verde', 'Coco Suave'], base: ['Madeira de Figueira', 'Cedro Branco'] },
+      { id: 'bleu-de-chanel', name: 'Bleu de Chanel', house: 'Chanel', accords: { citrus: 0.26, aromatic: 0.24, woody: 0.24, oud: 0.14, freshSpice: 0.12 }, notes: ['grapefruit', 'mint', 'ginger', 'incense', 'cedar', 'sandalwood'], top: ['Toranja', 'Limão', 'Hortelã', 'Pimenta Rosa'], heart: ['Gengibre', 'Noz-moscada', 'Jasmim'], base: ['Incenso', 'Sândalo', 'Cedro', 'Vetiver'] },
+      { id: 'sauvage', name: 'Sauvage', house: 'Dior', accords: { aromatic: 0.30, citrus: 0.26, amber: 0.24, freshSpice: 0.20 }, notes: ['bergamot', 'lavender', 'pinkPepper', 'ambergris'], top: ['Bergamota da Calábria', 'Pimenta'], heart: ['Lavanda', 'Pimenta de Sichuan', 'Elemi'], base: ['Ambroxan', 'Cedro', 'Ládano'] },
+      { id: 'gypsy-water', name: 'Gypsy Water', house: 'Byredo', accords: { aromatic: 0.26, citrus: 0.24, woody: 0.22, gourmand: 0.18, oud: 0.10 }, notes: ['juniper', 'sicilianLemon', 'incense', 'vanilla', 'sandalwood'], top: ['Zimbro', 'Limão', 'Bergamota', 'Pimenta'], heart: ['Agulhas de Pinho', 'Incenso', 'Raiz de Íris'], base: ['Baunilha', 'Sândalo', 'Âmbar'] },
+      { id: 'bal-dafrique', name: "Bal d'Afrique", house: 'Byredo', accords: { citrus: 0.32, woody: 0.24, whiteFloral: 0.18, amber: 0.14, musk: 0.12 }, notes: ['sicilianLemon', 'bergamot', 'vetiver', 'orangeBlossom', 'whiteMusk'], top: ['Limão Amalfi', 'Tagetes', 'Cassis', 'Bergamota'], heart: ['Violeta', 'Ciclame', 'Jasmim'], base: ['Vetiver', 'Âmbar', 'Almíscar', 'Cedro'] },
+      { id: 'green-irish-tweed', name: 'Green Irish Tweed', house: 'Creed', accords: { green: 0.44, aromatic: 0.24, roseFloral: 0.14, woody: 0.10, amber: 0.08 }, notes: ['galbanum', 'iris', 'sandalwood', 'ambergris'], top: ['Lúcia-Lima', 'Íris'], heart: ['Folha de Violeta'], base: ['Âmbar Cinzento', 'Sândalo de Mysore'] },
+      { id: 'matcha-26', name: 'Thé Matcha 26', house: 'Le Labo', accords: { green: 0.42, woody: 0.26, citrus: 0.16, fruity: 0.16 }, notes: ['matcha', 'figLeaf', 'cedar', 'vetiver', 'mandarin'], top: ['Chá Matcha', 'Laranja Amarga'], heart: ['Figo Cremoso'], base: ['Vetiver', 'Cedro'] },
+      { id: 'chanel-n5', name: 'Nº 5 Eau de Parfum', house: 'Chanel', accords: { whiteFloral: 0.38, musk: 0.24, roseFloral: 0.18, woody: 0.10, gourmand: 0.10 }, notes: ['jasmine', 'damaskRose', 'whiteMusk', 'sandalwood', 'vanilla'], top: ['Aldeídos', 'Ylang-Ylang', 'Néroli', 'Bergamota'], heart: ['Jasmim de Grasse', 'Rosa de Maio', 'Íris'], base: ['Sândalo', 'Baunilha', 'Vetiver', 'Âmbar'] },
+      { id: 'jadore', name: "J'adore", house: 'Dior', accords: { whiteFloral: 0.44, fruity: 0.22, roseFloral: 0.20, musk: 0.14 }, notes: ['jasmine', 'whitePeach', 'damaskRose', 'lilyValley', 'whiteMusk'], top: ['Pera', 'Melão', 'Magnólia', 'Pêssego'], heart: ['Jasmim', 'Lírio-do-Vale', 'Tuberosa', 'Rosa'], base: ['Almíscar', 'Baunilha', 'Cedro'] },
+      { id: 'do-son', name: 'Do Son', house: 'Diptyque', accords: { whiteFloral: 0.56, aquatic: 0.18, musk: 0.14, freshSpice: 0.12 }, notes: ['tuberose', 'orangeBlossom', 'jasmine', 'seaBreeze', 'pinkPepper'], top: ['Flor de Laranjeira', 'Rosa', 'Íris'], heart: ['Tuberosa', 'Brisa Marinha', 'Pimenta Rosa'], base: ['Almíscar Branco', 'Benjoim'] },
+      { id: 'delina', name: 'Delina', house: 'Parfums de Marly', accords: { roseFloral: 0.48, fruity: 0.26, musk: 0.14, oud: 0.06, woody: 0.06 }, notes: ['damaskRose', 'peony', 'whitePeach', 'whiteMusk', 'incense'], top: ['Lichia', 'Ruibarbo', 'Bergamota'], heart: ['Rosa Turca', 'Peônia', 'Almíscar', 'Baunilha'], base: ['Cashmeran', 'Incenso', 'Cedro'] },
+      { id: 'chloe-edp', name: 'Chloé Eau de Parfum', house: 'Chloé', accords: { roseFloral: 0.50, whiteFloral: 0.22, fruity: 0.14, gourmand: 0.08, woody: 0.06 }, notes: ['peony', 'damaskRose', 'lilyValley', 'honey', 'cedar'], top: ['Peônia', 'Lichia', 'Frésia'], heart: ['Rosa', 'Lírio-do-Vale', 'Magnólia'], base: ['Cedro da Virgínia', 'Âmbar', 'Mel'] },
+      { id: 'libre', name: 'Libre', house: 'Yves Saint Laurent', accords: { whiteFloral: 0.32, aromatic: 0.26, gourmand: 0.20, citrus: 0.12, amber: 0.10 }, notes: ['orangeBlossom', 'lavender', 'mandarin', 'vanilla', 'ambergris'], top: ['Lavanda', 'Mandarina', 'Cassis'], heart: ['Flor de Laranjeira', 'Jasmim'], base: ['Baunilha de Madagascar', 'Âmbar Cinzento', 'Cedro'] },
+      { id: 'blanche', name: 'Blanche', house: 'Byredo', accords: { musk: 0.54, whiteFloral: 0.26, roseFloral: 0.12, woody: 0.08 }, notes: ['whiteMusk', 'peony', 'orangeBlossom', 'sandalwood'], top: ['Aldeídos', 'Rosa Branca', 'Pimenta Rosa'], heart: ['Peônia', 'Violeta', 'Flor de Laranjeira'], base: ['Almíscar Branco', 'Sândalo', 'Madeiras Claras'] },
+      { id: 'lazy-sunday', name: 'Lazy Sunday Morning', house: 'Maison Margiela', accords: { musk: 0.46, whiteFloral: 0.24, roseFloral: 0.20, fruity: 0.10 }, notes: ['whiteMusk', 'lilyValley', 'iris', 'damaskRose'], top: ['Aldeídos', 'Lírio-do-Vale', 'Pera'], heart: ['Rosa', 'Íris', 'Flor de Laranjeira'], base: ['Almíscar Branco', 'Ambreta', 'Patchouli'] },
+      { id: 'glossier-you', name: 'You', house: 'Glossier', accords: { musk: 0.44, roseFloral: 0.24, freshSpice: 0.18, amber: 0.14 }, notes: ['whiteMusk', 'iris', 'pinkPepper', 'ambergris'], top: ['Pimenta Rosa'], heart: ['Íris', 'Ambreta'], base: ['Ambroxan', 'Almíscar de Pele'] },
+      { id: 'aventus', name: 'Aventus', house: 'Creed', accords: { fruity: 0.34, leather: 0.24, citrus: 0.18, woody: 0.14, amber: 0.10 }, notes: ['pineapple', 'cassis', 'bergamot', 'leather', 'ambergris'], top: ['Abacaxi', 'Bergamota', 'Cassis', 'Maçã'], heart: ['Bétula Defumada', 'Patchouli', 'Jasmim'], base: ['Almíscar', 'Musgo de Carvalho', 'Âmbar Cinzento'] },
+      { id: 'hacivat', name: 'Hacivat', house: 'Nishane', accords: { citrus: 0.32, fruity: 0.26, woody: 0.26, green: 0.16 }, notes: ['pineapple', 'bergamot', 'grapefruit', 'cedar', 'vetiver'], top: ['Abacaxi', 'Toranja', 'Bergamota'], heart: ['Cedro', 'Patchouli', 'Jasmim'], base: ['Musgo de Carvalho', 'Madeiras Secas'] },
+      { id: 'erba-pura', name: 'Erba Pura', house: 'Xerjoff', accords: { fruity: 0.42, citrus: 0.28, musk: 0.16, gourmand: 0.14 }, notes: ['sicilianLemon', 'mandarin', 'whitePeach', 'vanilla', 'whiteMusk'], top: ['Laranja Siciliana', 'Bergamota', 'Limão'], heart: ['Cesta de Frutas Mediterrâneas'], base: ['Almíscar Branco', 'Baunilha de Madagascar', 'Âmbar'] },
+      { id: 'lost-cherry', name: 'Lost Cherry', house: 'Tom Ford', accords: { fruity: 0.46, gourmand: 0.24, warmSpice: 0.14, woody: 0.10, roseFloral: 0.06 }, notes: ['blackCherry', 'vanilla', 'cinnamon', 'sandalwood', 'damaskRose'], top: ['Cereja Negra', 'Amêndoa Amarga', 'Licor'], heart: ['Ameixa', 'Rosa Turca', 'Jasmim Sambac'], base: ['Fava Tonka', 'Bálsamo do Peru', 'Sândalo', 'Canela'] },
+      { id: 'si-armani', name: 'Sì Eau de Parfum', house: 'Giorgio Armani', accords: { fruity: 0.34, roseFloral: 0.26, gourmand: 0.22, woody: 0.18 }, notes: ['cassis', 'damaskRose', 'vanilla', 'cedar'], top: ['Néctar de Cassis'], heart: ['Rosa de Maio', 'Frésia'], base: ['Baunilha', 'Patchouli', 'Ambroxan', 'Madeiras'] },
+      { id: 'santal-33', name: 'Santal 33', house: 'Le Labo', accords: { woody: 0.48, freshSpice: 0.18, leather: 0.16, roseFloral: 0.12, musk: 0.06 }, notes: ['sandalwood', 'cedar', 'cardamom', 'iris', 'leather'], top: ['Cardamomo', 'Violeta', 'Íris'], heart: ['Papiro', 'Ambroxan'], base: ['Sândalo Australiano', 'Cedro', 'Couro'] },
+      { id: 'tam-dao', name: 'Tam Dao', house: 'Diptyque', accords: { woody: 0.64, aromatic: 0.16, freshSpice: 0.10, musk: 0.10 }, notes: ['sandalwood', 'cedar', 'sage', 'whiteMusk'], top: ['Cipreste Italiano', 'Murta', 'Rosa'], heart: ['Sândalo de Mysore', 'Cedro'], base: ['Pau-Rosa', 'Especiarias', 'Âmbar', 'Almíscar Branco'] },
+      { id: 'la-nuit-lhomme', name: "La Nuit de L'Homme", house: 'Yves Saint Laurent', accords: { freshSpice: 0.36, aromatic: 0.28, woody: 0.26, citrus: 0.10 }, notes: ['cardamom', 'lavender', 'cedar', 'vetiver', 'bergamot'], top: ['Cardamomo'], heart: ['Lavanda', 'Cedro da Virgínia', 'Bergamota'], base: ['Vetiver', 'Alcarávia'] },
+      { id: 'layton', name: 'Layton', house: 'Parfums de Marly', accords: { gourmand: 0.26, freshSpice: 0.24, aromatic: 0.20, fruity: 0.16, woody: 0.14 }, notes: ['cardamom', 'lavender', 'vanilla', 'sandalwood', 'bergamot'], top: ['Maçã', 'Lavanda', 'Bergamota', 'Mandarina'], heart: ['Gerânio', 'Violeta', 'Jasmim'], base: ['Baunilha', 'Cardamomo', 'Sândalo', 'Madeira Guaiaco'] },
+      { id: 'baccarat-rouge', name: 'Baccarat Rouge 540', house: 'Maison Francis Kurkdjian', accords: { amber: 0.34, warmSpice: 0.24, gourmand: 0.20, woody: 0.12, whiteFloral: 0.10 }, notes: ['saffron', 'goldenAmber', 'ambergris', 'jasmine', 'cedar'], top: ['Açafrão', 'Jasmim Grandiflorum'], heart: ['Madeira de Âmbar', 'Âmbar Cinzento'], base: ['Resina de Abeto', 'Cedro', 'Açúcar Cristalizado'] },
+      { id: 'naxos', name: 'XJ 1861 Naxos', house: 'Xerjoff', accords: { gourmand: 0.34, leather: 0.22, aromatic: 0.18, citrus: 0.14, warmSpice: 0.12 }, notes: ['honey', 'vanilla', 'tobacco', 'lavender', 'bergamot', 'cinnamon'], top: ['Lavanda', 'Bergamota', 'Limão'], heart: ['Mel', 'Canela', 'Cashmeran', 'Jasmim Sambac'], base: ['Folha de Tabaco', 'Fava Tonka', 'Baunilha'] },
+      { id: 'tobacco-vanille', name: 'Tobacco Vanille', house: 'Tom Ford', accords: { leather: 0.34, gourmand: 0.34, warmSpice: 0.20, woody: 0.12 }, notes: ['tobacco', 'vanilla', 'cinnamon', 'honey'], top: ['Folha de Tabaco', 'Especiarias'], heart: ['Baunilha', 'Cacau', 'Fava Tonka', 'Flor de Tabaco'], base: ['Frutas Secas', 'Notas Amadeiradas'] },
+      { id: 'black-opium', name: 'Black Opium', house: 'Yves Saint Laurent', accords: { gourmand: 0.44, whiteFloral: 0.22, freshSpice: 0.14, woody: 0.12, amber: 0.08 }, notes: ['vanilla', 'jasmine', 'orangeBlossom', 'pinkPepper', 'cedar'], top: ['Pera', 'Pimenta Rosa', 'Flor de Laranjeira'], heart: ['Café', 'Jasmim', 'Amêndoa Amarga'], base: ['Baunilha', 'Patchouli', 'Cedro', 'Cashmeran'] },
+      { id: 'la-vie-est-belle', name: 'La Vie Est Belle', house: 'Lancôme', accords: { gourmand: 0.42, roseFloral: 0.24, fruity: 0.18, whiteFloral: 0.10, woody: 0.06 }, notes: ['vanilla', 'iris', 'cassis', 'orangeBlossom'], top: ['Cassis', 'Pera'], heart: ['Íris', 'Jasmim', 'Flor de Laranjeira'], base: ['Pralinê', 'Baunilha', 'Patchouli', 'Fava Tonka'] },
+      { id: 'shalimar', name: 'Shalimar', house: 'Guerlain', accords: { amber: 0.30, gourmand: 0.24, oud: 0.18, citrus: 0.14, leather: 0.14 }, notes: ['bergamot', 'vanilla', 'incense', 'iris', 'leather', 'goldenAmber'], top: ['Bergamota', 'Limão', 'Mandarina'], heart: ['Íris', 'Jasmim', 'Rosa', 'Patchouli'], base: ['Baunilha', 'Incenso', 'Couro', 'Opoponax', 'Fava Tonka'] },
+      { id: 'side-effect', name: 'Side Effect', house: 'Initio', accords: { warmSpice: 0.30, leather: 0.28, gourmand: 0.26, amber: 0.16 }, notes: ['cinnamon', 'saffron', 'tobacco', 'vanilla', 'goldenAmber'], top: ['Rum', 'Canela'], heart: ['Folha de Tabaco', 'Açafrão'], base: ['Baunilha', 'Sândalo', 'Hedione'] },
+      { id: 'oud-wood', name: 'Oud Wood', house: 'Tom Ford', accords: { oud: 0.42, woody: 0.32, freshSpice: 0.14, amber: 0.12 }, notes: ['oudWood', 'sandalwood', 'cardamom', 'vetiver', 'goldenAmber'], top: ['Pau-Rosa', 'Cardamomo', 'Pimenta de Sichuan'], heart: ['Oud (Agarwood)', 'Sândalo', 'Vetiver'], base: ['Fava Tonka', 'Baunilha', 'Âmbar'] },
+      { id: 'halfeti', name: 'Halfeti', house: "Penhaligon's", accords: { oud: 0.28, warmSpice: 0.22, roseFloral: 0.20, leather: 0.16, woody: 0.14 }, notes: ['oudWood', 'saffron', 'damaskRose', 'leather', 'cedar'], top: ['Folha de Cipreste', 'Açafrão', 'Cardamomo', 'Bergamota'], heart: ['Rosa Búlgara', 'Noz-moscada', 'Jasmim'], base: ['Oud', 'Couro', 'Cedro', 'Sândalo', 'Âmbar'] },
+      { id: 'jazz-club', name: 'Jazz Club', house: 'Maison Margiela', accords: { leather: 0.36, gourmand: 0.28, freshSpice: 0.18, woody: 0.18 }, notes: ['tobacco', 'vanilla', 'pinkPepper', 'vetiver', 'neroli'], top: ['Pimenta Rosa', 'Limão', 'Néroli'], heart: ['Rum', 'Óleo de Vetiver', 'Sálvia'], base: ['Folha de Tabaco', 'Fava de Baunilha', 'Estoraque'] },
+      { id: 'essencial-oud', name: 'Essencial Oud', house: 'Natura', accords: { oud: 0.40, woody: 0.28, gourmand: 0.16, freshSpice: 0.16 }, notes: ['oudWood', 'cedar', 'cardamom', 'vanilla', 'goldenAmber'], top: ['Cardamomo', 'Bergamota', 'Açafrão'], heart: ['Copaíba', 'Gerânio', 'Canela'], base: ['Oud', 'Pralinê', 'Cedro', 'Âmbar'] },
+      { id: 'malbec', name: 'Malbec', house: 'O Boticário', accords: { woody: 0.42, warmSpice: 0.20, leather: 0.18, fruity: 0.12, amber: 0.08 }, notes: ['cedar', 'cinnamon', 'leather', 'cassis', 'goldenAmber'], top: ['Lima da Pérsia', 'Cassis', 'Cardamomo', 'Pimenta'], heart: ['Cedro', 'Patchouli', 'Acorde de Vinho Malbec'], base: ['Musgo de Carvalho', 'Âmbar', 'Benjoim', 'Couro'] }
+    ];
+    PERFUMES.forEach(p => { p.vec15 = perfumeToVec15(p); });
+    const PERFUME_MAP = Object.fromEntries(PERFUMES.map(p => [p.id, p]));
+
+    /* =========================================================================
+       4. CONVERSÕES DE COR PRECISAS (sRGB <-> Linear <-> Oklab <-> Oklch)
+    ========================================================================= */
+    function hexToSrgb(hex) {
+      const n = parseInt(hex.replace('#', ''), 16);
+      return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+    }
+    function srgbToLinear(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+    function linearToSrgb(c) {
+      const v = Math.max(0, Math.min(1, c));
+      return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+    }
+    function srgbToOklab(sr, sg, sb) {
+      const r = srgbToLinear(sr), g = srgbToLinear(sg), b = srgbToLinear(sb);
+      const l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b;
+      const m = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b;
+      const s = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b;
+      const l_ = Math.cbrt(l), m_ = Math.cbrt(m), s_ = Math.cbrt(s);
+      return [
+        0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
+        1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
+        0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
+      ];
+    }
+    function hexToOklab(hex) { const [r, g, b] = hexToSrgb(hex); return srgbToOklab(r, g, b); }
+    function oklabToOklch([L, a, b]) { return [L, Math.hypot(a, b), Math.atan2(b, a)]; }
+    function oklabToHex([L, a, b]) {
+      const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+      const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+      const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+      const l = l_ * l_ * l_, m = m_ * m_ * m_, s = s_ * s_ * s_;
+      const r = +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+      const g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+      const bl = -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s;
+      return '#' + [linearToSrgb(r), linearToSrgb(g), linearToSrgb(bl)]
+        .map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+    function mixOklab(c1, c2, t) {
+      return [c1[0] * (1 - t) + c2[0] * t, c1[1] * (1 - t) + c2[1] * t, c1[2] * (1 - t) + c2[2] * t];
+    }
+
+    // Precompute rich Oklab + Oklch prototype cloud for each family (core, light, deep, mid-shades)
+    const FAMILY_PROTOS = FAMILIES.map(f => {
+      const core = hexToOklab(f.colors[0]);
+      const light = hexToOklab(f.colors[1]);
+      const deep = hexToOklab(f.colors[2]);
+      const pts = [core, light, deep, mixOklab(core, light, 0.5), mixOklab(core, deep, 0.5)]
+        .map(lab => ({ lab, lch: oklabToOklch(lab) }));
+      return { id: f.id, idx: f.idx, pts };
+    });
+
+    function vec15MiniGradient(vec15) {
+      const items = FAMILIES.map(f => ({ f, w: vec15[f.idx] })).filter(x => x.w > 0.02).sort((a, b) => b.w - a.w);
+      if (!items.length) return 'radial-gradient(circle at 30% 30%, #FFF6DA, #DDF4FF 55%, #CBECE6)';
+      const c1 = items[0].f.colors[0];
+      const c2 = (items[1] || items[0]).f.colors[0];
+      const c3 = (items[2] || items[0]).f.colors[1];
+      return `radial-gradient(circle at 28% 26%, ${c3} 0%, ${c1} 52%, ${c2} 100%)`;
+    }
+    function perfumeMiniGradient(p) { return vec15MiniGradient(p.vec15); }
+
+    /* =========================================================================
+       5. ESTADO & MOTOR ESPECTRAL (ÁREA CONSERVADA + ATRAÇÃO/REPULSÃO)
+    ========================================================================= */
+    const state = {
+      theme: 'light',
+      activeTab: 'perfumes',
+      filterFamily: 'all',
+      searchQuery: '',
+      selectedPerfumes: new Map(),
+      manualAccords: Object.fromEntries(FAMILIES.map(f => [f.id, 0])),
+      activeNotes: new Set(),
+      // Atmosphere
+      speed: 0.46,
+      smoke: 0.58,
+      spread: 0.48,
+      glow: 0.50,
+      grain: 0.16,
+      // Connected bubble + bipolar direction (-1.0 = Afastar, 0 = Neutro, +1.0 = Aproximar)
+      connectedProfile: null,
+      directionRatio: 0.50
+    };
+
+    const spectral = {
+      myVec15: new Float32Array(N_FAM),
+      displayVec15: new Float32Array(N_FAM),
+      coreOklab: Array.from({ length: 8 }, () => [0.78, -0.1, 0.0]),
+      lightOklab: Array.from({ length: 8 }, () => [0.88, -0.06, 0.0]),
+      deepOklab: Array.from({ length: 8 }, () => [0.60, -0.12, -0.05]),
+      polesHex: Array.from({ length: 8 }, () => '#3AE6FF'),
+      weights: [0.25, 0.25, 0.15, 0.10, 0.08, 0.07, 0.05, 0.05],
+      bounds: [0.25, 0.50, 0.65, 0.75, 0.83, 0.90, 0.95, 1.0],
+      volatility: 1.0,
+      familyBreakdown: [],
+      signatureCode: 'AURA·0000',
+      poeticName: 'Azul Glacial & Brilho Cítrico'
+    };
+
+    function computeMyVec15AndNotes() {
+      const raw = new Float32Array(N_FAM);
+      const noteColorPool = [];
+
+      state.selectedPerfumes.forEach((intensity, pid) => {
+        const p = PERFUME_MAP[pid];
+        if (!p) return;
+        Object.entries(p.accords).forEach(([fid, w]) => {
+          const f = FAMILY_MAP[fid];
+          if (f) raw[f.idx] += w * intensity * 100;
+        });
+        if (p.notes) {
+          p.notes.forEach((nid, idx) => {
+            const n = NOTE_MAP[nid];
+            if (n) noteColorPool.push({ family: n.family, oklab: hexToOklab(n.color), weight: intensity * (idx < 2 ? 14 : 9), note: n });
+          });
+        }
+      });
+
+      FAMILIES.forEach(f => {
+        const v = state.manualAccords[f.id] || 0;
+        if (v > 0) raw[f.idx] += v * 1.15;
+      });
+
+      state.activeNotes.forEach(nid => {
+        const n = NOTE_MAP[nid];
+        if (!n) return;
+        raw[FAMILY_MAP[n.family].idx] += 26;
+        noteColorPool.push({ family: n.family, oklab: hexToOklab(n.color), weight: 34, note: n });
+      });
+
+      return { vec15: normalizeVec15(raw), noteColorPool };
+    }
+
+    function computeSpectralSignature() {
+      const { vec15: myVec, noteColorPool } = computeMyVec15AndNotes();
+      spectral.myVec15 = myVec;
+
+      let activeVec = new Float32Array(myVec);
+      if (state.connectedProfile) {
+        const dir = state.directionRatio; // -1..+1
+        const other = state.connectedProfile.vec15;
+        if (dir > 0.005) {
+          // APPROACHING (Attraction / Convergence Bridge)
+          const mySum = myVec.reduce((a, x) => a + x, 0);
+          for (let i = 0; i < N_FAM; i++) {
+            activeVec[i] = mySum > 0 ? myVec[i] * (1 - dir) + other[i] * dir : other[i];
+          }
+          activeVec = normalizeVec15(activeVec);
+        } else if (dir < -0.005) {
+          // MOVING AWAY (Semantic Olfactory Repulsion)
+          activeVec = computeRepulsionVec15(myVec, other, Math.abs(dir));
+        }
+      }
+      spectral.displayVec15 = activeVec;
+
+      const totalWeight = activeVec.reduce((a, b) => a + b, 0);
+      if (totalWeight <= 0.001) {
+        const neutral = ['#DDF4FF', '#FFF6DA', '#E2E9F2', '#CBECE6', '#F4E8F5', '#B9E2F5', '#F7EFDF', '#D2DCEB'];
+        for (let i = 0; i < 8; i++) {
+          const lab = hexToOklab(neutral[i]);
+          spectral.coreOklab[i] = lab;
+          spectral.lightOklab[i] = mixOklab(lab, [0.97, 0, 0], 0.35);
+          spectral.deepOklab[i] = mixOklab(lab, [0.76, lab[1], lab[2]], 0.35);
+          spectral.polesHex[i] = neutral[i];
+          spectral.weights[i] = 1 / 8;
+          spectral.bounds[i] = (i + 1) / 8;
+        }
+        spectral.volatility = 0.85;
+        spectral.familyBreakdown = [];
+        spectral.signatureCode = 'AURA·PUR';
+        spectral.poeticName = 'Tela em Branco · Névoa Opalina';
+        return;
+      }
+
+      const byWeight = FAMILIES
+        .map(f => ({ id: f.id, family: f, weight: activeVec[f.idx] }))
+        .filter(x => x.weight > 0.005)
+        .sort((a, b) => b.weight - a.weight);
+
+      spectral.familyBreakdown = byWeight;
+      spectral.volatility = byWeight.reduce((acc, item) => acc + item.family.volatility * item.weight, 0);
+
+      const top8 = byWeight.slice(0, 8);
+      const sumTop = top8.reduce((acc, x) => acc + x.weight, 0) || 1;
+      const wheelOrdered = [...top8].sort((a, b) => a.family.idx - b.family.idx);
+
+      let accum = 0;
+      for (let i = 0; i < 8; i++) {
+        if (i < wheelOrdered.length) {
+          const item = wheelOrdered[i];
+          const fam = item.family;
+          const w = item.weight / sumTop;
+          let coreLab = hexToOklab(fam.colors[0]);
+          const lightLab = hexToOklab(fam.colors[1]);
+          const deepLab = hexToOklab(fam.colors[2]);
+
+          const matchingNotes = noteColorPool.filter(n => n.family === fam.id);
+          if (matchingNotes.length > 0 && (!state.connectedProfile || Math.abs(state.directionRatio) < 0.5)) {
+            let sumNW = 0, L = 0, a = 0, b = 0;
+            matchingNotes.forEach(mn => {
+              sumNW += mn.weight; L += mn.oklab[0] * mn.weight; a += mn.oklab[1] * mn.weight; b += mn.oklab[2] * mn.weight;
+            });
+            const avgNote = [L / sumNW, a / sumNW, b / sumNW];
+            const blend = 0.30 * (state.connectedProfile ? (1 - Math.abs(state.directionRatio)) : 1);
+            coreLab = mixOklab(coreLab, avgNote, blend);
+          }
+
+          spectral.coreOklab[i] = coreLab;
+          spectral.lightOklab[i] = lightLab;
+          spectral.deepOklab[i] = deepLab;
+          spectral.polesHex[i] = oklabToHex(coreLab);
+          spectral.weights[i] = w;
+          accum += w;
+          spectral.bounds[i] = i === wheelOrdered.length - 1 ? 1.0 : Math.min(1.0, accum);
+        } else {
+          const last = Math.max(0, wheelOrdered.length - 1);
+          spectral.coreOklab[i] = spectral.coreOklab[last];
+          spectral.lightOklab[i] = spectral.lightOklab[last];
+          spectral.deepOklab[i] = spectral.deepOklab[last];
+          spectral.polesHex[i] = spectral.polesHex[last];
+          spectral.weights[i] = 0.0;
+          spectral.bounds[i] = 1.0;
+        }
+      }
+
+      let hash = 2166136261;
+      const sigStr = FAMILIES.map(f => Math.round(activeVec[f.idx] * 1000)).join(',') +
+        '#' + Array.from(state.activeNotes).sort().join(',');
+      for (let i = 0; i < sigStr.length; i++) {
+        hash ^= sigStr.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const hexCode = ((hash >>> 0).toString(16).toUpperCase()).padStart(8, '0');
+      spectral.signatureCode = `AURA·${hexCode.slice(0, 4)}-${hexCode.slice(4, 6)}`;
+
+      const f1 = byWeight[0].family;
+      const f2 = byWeight[1]?.family;
+      const pick = (arr, seed) => arr[Math.abs(seed) % arr.length];
+      if (state.connectedProfile && state.directionRatio > 0.05) {
+        spectral.poeticName = `Ponte · ${pick(f1.poeticNoun, hash)}${f2 ? ' & ' + pick(f2.poeticNoun, hash >> 4) : ''}`;
+      } else if (state.connectedProfile && state.directionRatio < -0.05) {
+        spectral.poeticName = `Contraste · ${pick(f1.poeticNoun, hash)}${f2 ? ' & ' + pick(f2.poeticNoun, hash >> 4) : ''}`;
+      } else if (!f2 || byWeight[0].weight > 0.74) {
+        spectral.poeticName = `Essência de ${pick(f1.poeticNoun, hash)}`;
+      } else if (byWeight[2] && byWeight[2].weight > 0.14) {
+        const f3 = byWeight[2].family;
+        spectral.poeticName = `${pick(f1.poeticNoun, hash)} · ${pick(f2.poeticAdj, hash >> 3)} & ${pick(f3.poeticAdj, hash >> 6)}`;
+      } else {
+        spectral.poeticName = `${pick(f1.poeticNoun, hash)} & ${pick(f2.poeticNoun, hash >> 4)}`;
+      }
+    }
+
+    /* =========================================================================
+       6. LEITOR PURO DE VISÃO COMPUTACIONAL POR COR (SEM DOTS!)
+       Pipeline de 4 estágios:
+       1) Estimativa de fundo + Detecção de borda Outside-In (36 raios)
+       2) Kåsa Algebraic Least-Squares Circle Fit em 2 passos (remoção de outliers)
+       3) Calibração Automática de Câmera pelo Fundo (Von Kries WB no Claro /
+          Subtração de Black-Point no Noir)
+       4) Classificação Perceptual Oklab/Oklch ponderada por Hue + Chroma + Lightness
+    ========================================================================= */
+    function fitCircleKasa(pts) {
+      const n = pts.length;
+      if (n < 5) return null;
+      let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, sx3 = 0, sy3 = 0, sxy2 = 0, sx2y = 0;
+      for (let i = 0; i < n; i++) {
+        const x = pts[i][0], y = pts[i][1];
+        const xx = x * x, yy = y * y;
+        sx += x; sy += y; sxx += xx; syy += yy; sxy += x * y;
+        sx3 += xx * x; sy3 += yy * y; sxy2 += x * yy; sx2y += xx * y;
+      }
+      const C = n * sxx - sx * sx;
+      const D = n * sxy - sx * sy;
+      const E = n * (sx3 + sxy2) - (sxx + syy) * sx;
+      const G = n * syy - sy * sy;
+      const H = n * (sx2y + sy3) - (sxx + syy) * sy;
+      const denom = 2 * (C * G - D * D);
+      if (Math.abs(denom) < 1e-5) return null;
+      const cx = (E * G - H * D) / denom;
+      const cy = (C * H - D * E) / denom;
+      let rSum = 0;
+      for (let i = 0; i < n; i++) rSum += Math.hypot(pts[i][0] - cx, pts[i][1] - cy);
+      return { cx, cy, r: rSum / n };
+    }
+
+    function detectOrbAndBackdrop(imgData, w, h) {
+      const d = imgData.data;
+      let bgR = 0, bgG = 0, bgB = 0, bgN = 0;
+      const step = Math.max(2, Math.floor(Math.min(w, h) / 48));
+      for (let x = 0; x < w; x += step) {
+        for (const y of [2, h - 3]) {
+          const idx = (y * w + x) * 4;
+          bgR += d[idx]; bgG += d[idx + 1]; bgB += d[idx + 2]; bgN++;
+        }
+      }
+      for (let y = 0; y < h; y += step) {
+        for (const x of [2, w - 3]) {
+          const idx = (y * w + x) * 4;
+          bgR += d[idx]; bgG += d[idx + 1]; bgB += d[idx + 2]; bgN++;
+        }
+      }
+      bgR /= bgN; bgG /= bgN; bgB /= bgN;
+      const bgLum = 0.299 * bgR + 0.587 * bgG + 0.114 * bgB;
+
+      let minX = w, maxX = 0, minY = h, maxY = 0, count = 0;
+      const s2 = Math.max(1, Math.floor(Math.min(w, h) / 150));
+      for (let y = Math.floor(h * 0.04); y < Math.floor(h * 0.90); y += s2) {
+        for (let x = Math.floor(w * 0.04); x < Math.floor(w * 0.96); x += s2) {
+          const idx = (y * w + x) * 4;
+          if (d[idx + 3] < 120) continue;
+          const dist = Math.hypot(d[idx] - bgR, d[idx + 1] - bgG, d[idx + 2] - bgB);
+          if (dist > 48) {
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
+            count++;
+          }
+        }
+      }
+
+      const backdrop = { r: bgR, g: bgG, b: bgB, lum: bgLum };
+      if (count < 40 || (maxX - minX) < w * 0.14) {
+        return { circle: { cx: w * 0.5, cy: h * 0.5, r: Math.min(w, h) * 0.345 }, backdrop };
+      }
+
+      const cx0 = (minX + maxX) * 0.5;
+      const cy0 = (minY + maxY) * 0.5;
+      const rEst = Math.min(maxX - minX, maxY - minY) * 0.5;
+
+      const edgePts = [];
+      for (let k = 0; k < 36; k++) {
+        const ang = (k / 36) * Math.PI * 2;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const rMax = Math.min(Math.floor(Math.min(w, h) * 0.49), Math.floor(rEst * 1.24));
+        const rMin = Math.max(10, Math.floor(rEst * 0.72));
+
+        let hitR = -1;
+        for (let rad = rMax; rad >= rMin; rad--) {
+          const px = Math.round(cx0 + ca * rad), py = Math.round(cy0 + sa * rad);
+          if (px < 2 || px >= w - 2 || py < 2 || py >= h - 2) continue;
+          const i = (py * w + px) * 4;
+          if (Math.hypot(d[i] - bgR, d[i + 1] - bgG, d[i + 2] - bgB) > 68) { hitR = rad; break; }
+        }
+        if (hitR < 0) continue;
+
+        let bestG = -1, bestR = hitR;
+        const refineLo = Math.max(rMin + 2, hitR - 20, Math.round(rEst * 0.84));
+        for (let rad = Math.min(rMax - 2, hitR + 6); rad >= refineLo; rad--) {
+          const x1 = Math.round(cx0 + ca * (rad - 2)), y1 = Math.round(cy0 + sa * (rad - 2));
+          const x2 = Math.round(cx0 + ca * (rad + 2)), y2 = Math.round(cy0 + sa * (rad + 2));
+          const i1 = (y1 * w + x1) * 4, i2 = (y2 * w + x2) * 4;
+          const g = Math.hypot(d[i1] - d[i2], d[i1 + 1] - d[i2 + 1], d[i1 + 2] - d[i2 + 2]);
+          if (g > bestG) { bestG = g; bestR = rad; }
+        }
+        if (bestG > 18) edgePts.push([cx0 + ca * bestR, cy0 + sa * bestR]);
+      }
+
+      const pass1 = fitCircleKasa(edgePts);
+      if (pass1 && pass1.r > w * 0.12 && pass1.r < w * 0.49) {
+        const residuals = edgePts.map(pt => ({
+          pt,
+          err: Math.abs(Math.hypot(pt[0] - pass1.cx, pt[1] - pass1.cy) - pass1.r)
+        })).sort((a, b) => a.err - b.err);
+        const keep = residuals.slice(0, Math.max(8, Math.floor(residuals.length * 0.72))).map(x => x.pt);
+        const pass2 = fitCircleKasa(keep);
+        if (pass2 && pass2.r > w * 0.12 && pass2.r < w * 0.49) return { circle: pass2, backdrop };
+        return { circle: pass1, backdrop };
+      }
+
+      return { circle: { cx: cx0, cy: cy0, r: rEst }, backdrop };
+    }
+
+    function angularDiff(h1, h2) {
+      let d = Math.abs(h1 - h2);
+      return d > Math.PI ? Math.PI * 2 - d : d;
+    }
+
+    function analyzeOrbByPureColorVision(imgData, w, h, circle, backdrop) {
+      const d = imgData.data;
+      const { cx, cy, r } = circle;
+      const acc = new Float32Array(N_FAM);
+
+      // Automatic Camera Color Calibration from Backdrop (NO dots required!):
+      // 1) Bright backdrop => Von Kries White-Balance gain correction (clamped to safe bounds)
+      // 2) Dark backdrop => Black-point screen glare subtraction
+      let gainR = 1, gainG = 1, gainB = 1;
+      let blackR = 0, blackG = 0, blackB = 0;
+      let calLabel = 'Calibração Neutra';
+
+      if (backdrop.lum > 175) {
+        const target = 250;
+        gainR = Math.max(0.82, Math.min(1.24, target / Math.max(120, backdrop.r)));
+        gainG = Math.max(0.82, Math.min(1.24, target / Math.max(120, backdrop.g)));
+        gainB = Math.max(0.82, Math.min(1.24, target / Math.max(120, backdrop.b)));
+        calLabel = 'Von Kries WB (Fundo Claro)';
+      } else if (backdrop.lum < 68) {
+        // Subtract screen reflection veil above true #070709 black
+        blackR = Math.max(0, backdrop.r - 7) * 0.85;
+        blackG = Math.max(0, backdrop.g - 7) * 0.85;
+        blackB = Math.max(0, backdrop.b - 9) * 0.85;
+        calLabel = 'Black-Point Noir';
+      }
+
+      const rad = r * 0.90;
+      const step = Math.max(2, Math.floor((rad * 2) / 74));
+      let samples = 0;
+
+      for (let py = Math.floor(cy - rad); py <= Math.ceil(cy + rad); py += step) {
+        if (py < 0 || py >= h) continue;
+        for (let px = Math.floor(cx - rad); px <= Math.ceil(cx + rad); px += step) {
+          if (px < 0 || px >= w) continue;
+          const dx = px - cx, dy = py - cy;
+          if (dx * dx + dy * dy > rad * rad) continue;
+          const idx = (py * w + px) * 4;
+          if (d[idx + 3] < 140) continue;
+
+          // Apply automatic backdrop-calibrated RGB correction
+          const sr = Math.max(0, Math.min(1, ((d[idx]     - blackR) * gainR) / 255));
+          const sg = Math.max(0, Math.min(1, ((d[idx + 1] - blackG) * gainG) / 255));
+          const sb = Math.max(0, Math.min(1, ((d[idx + 2] - blackB) * gainB) / 255));
+
+          const lab = srgbToOklab(sr, sg, sb);
+          const lch = oklabToOklch(lab);
+          const chroma = lch[1];
+          const hue = lch[2];
+
+          let bestDist = 999;
+          const dists = new Float32Array(N_FAM);
+
+          for (let f = 0; f < N_FAM; f++) {
+            const proto = FAMILY_PROTOS[f];
+            const isNeutralFam = (proto.id === 'musk' || proto.id === 'whiteFloral');
+            const neutralPenalty = (isNeutralFam && chroma > 0.06) ? (chroma - 0.06) * 1.55 : 0;
+
+            let minD = 999;
+            for (let k = 0; k < proto.pts.length; k++) {
+              const pt = proto.pts[k];
+              // Lower luminance weight for chromatic colors so screen brightness differences don't confuse recognition!
+              const lWeight = (chroma > 0.05 && pt.lch[1] > 0.05) ? 0.44 : 0.80;
+              const dL = (lab[0] - pt.lab[0]) * lWeight;
+              const da = (lab[1] - pt.lab[1]) * 1.45;
+              const db = (lab[2] - pt.lab[2]) * 1.45;
+              // Strong Hue-angle lock (iso-hue families stay invariant under screen brightness!)
+              const dHue = angularDiff(hue, pt.lch[2]);
+              const hueWeight = Math.min(chroma, pt.lch[1]) * 1.15;
+              const dist = Math.sqrt(dL * dL + da * da + db * db) + dHue * hueWeight + neutralPenalty;
+              if (dist < minD) minD = dist;
+            }
+            dists[f] = minD;
+            if (minD < bestDist) bestDist = minD;
+          }
+
+          let wSum = 0;
+          const tmp = new Float32Array(N_FAM);
+          const sigma2 = 0.0038;
+          for (let f = 0; f < N_FAM; f++) {
+            const delta = dists[f] - bestDist;
+            const wt = Math.exp(-(delta * delta) / sigma2);
+            tmp[f] = wt;
+            wSum += wt;
+          }
+          for (let f = 0; f < N_FAM; f++) acc[f] += tmp[f] / (wSum || 1);
+          samples++;
+        }
+      }
+
+      if (samples < 10) return null;
+
+      let total = acc.reduce((a, b) => a + b, 0) || 1;
+      for (let f = 0; f < N_FAM; f++) {
+        if (acc[f] / total < 0.045) acc[f] = 0;
+      }
+      return {
+        vec15: normalizeVec15(acc),
+        method: 'Visão Espectral Pura (Oklab/Oklch)',
+        calibration: calLabel,
+        samples
+      };
+    }
+
+    function decodeImageByColor(sourceEl) {
+      const work = document.createElement('canvas');
+      const maxDim = 560;
+      const sw = sourceEl.videoWidth || sourceEl.naturalWidth || sourceEl.width;
+      const sh = sourceEl.videoHeight || sourceEl.naturalHeight || sourceEl.height;
+      if (!sw || !sh) return null;
+
+      const scale = Math.min(1, maxDim / Math.max(sw, sh));
+      work.width = Math.max(64, Math.round(sw * scale));
+      work.height = Math.max(64, Math.round(sh * scale));
+      const ctx = work.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(sourceEl, 0, 0, work.width, work.height);
+      const imgData = ctx.getImageData(0, 0, work.width, work.height);
+
+      const { circle, backdrop } = detectOrbAndBackdrop(imgData, work.width, work.height);
+      return analyzeOrbByPureColorVision(imgData, work.width, work.height, circle, backdrop);
+    }
+
+    /* =========================================================================
+       7. WEBGL SHADER — FLUXO INCOMPRESSÍVEL (CONSERVAÇÃO EXATA DE ÁREA!)
+       Sem interação de mouse/arrastar; esfera autônoma, limpa e viva.
+    ========================================================================= */
+    const canvas = document.getElementById('auraCanvas');
+    let gl = null, program = null, uniforms = {};
+
+    const VERT_SRC = `
+      attribute vec2 aPos;
+      varying vec2 vUv;
+      void main() {
+        vUv = aPos * 0.5 + 0.5;
+        gl_Position = vec4(aPos, 0.0, 1.0);
+      }
+    `;
+
+    const FRAG_SRC = `
+      precision highp float;
+      varying vec2 vUv;
+
+      uniform vec2 uRes;
+      uniform float uTime;
+      uniform float uDarkMode;
+      uniform float uSmoke;
+      uniform float uSpread;
+      uniform float uGlow;
+      uniform float uGrain;
+
+      uniform vec3 uCoreColors[8];
+      uniform vec3 uLightColors[8];
+      uniform vec3 uDeepColors[8];
+      uniform float uBounds[8];
+      uniform float uWeights[8];
+
+      vec4 permute(vec4 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
+      vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+
+      float snoise(vec3 v) {
+        const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
+        const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+        vec3 i  = floor(v + dot(v, C.yyy));
+        vec3 x0 = v - i + dot(i, C.xxx);
+        vec3 g = step(x0.yzx, x0.xyz);
+        vec3 l = 1.0 - g;
+        vec3 i1 = min(g.xyz, l.zxy);
+        vec3 i2 = max(g.xyz, l.zxy);
+        vec3 x1 = x0 - i1 + C.xxx;
+        vec3 x2 = x0 - i2 + C.yyy;
+        vec3 x3 = x0 - D.yyy;
+        i = mod(i, 289.0);
+        vec4 p = permute(permute(permute(
+                  i.z + vec4(0.0, i1.z, i2.z, 1.0))
+                + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+                + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+        float n_ = 1.0 / 7.0;
+        vec3 ns = n_ * D.wyz - D.xzx;
+        vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+        vec4 x_ = floor(j * ns.z);
+        vec4 y_ = floor(j - 7.0 * x_);
+        vec4 x = x_ * ns.x + ns.yyyy;
+        vec4 y = y_ * ns.x + ns.yyyy;
+        vec4 h = 1.0 - abs(x) - abs(y);
+        vec4 b0 = vec4(x.xy, y.xy);
+        vec4 b1 = vec4(x.zw, y.zw);
+        vec4 s0 = floor(b0) * 2.0 + 1.0;
+        vec4 s1 = floor(b1) * 2.0 + 1.0;
+        vec4 sh = -step(h, vec4(0.0));
+        vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
+        vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
+        vec3 p0 = vec3(a0.xy, h.x);
+        vec3 p1 = vec3(a0.zw, h.y);
+        vec3 p2 = vec3(a1.xy, h.z);
+        vec3 p3 = vec3(a1.zw, h.w);
+        vec4 norm = taylorInvSqrt(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));
+        p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+        vec4 m = max(0.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
+        m = m * m;
+        return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
+      }
+
+      vec3 oklabToLinear(vec3 c) {
+        float l_ = c.x + 0.3963377774 * c.y + 0.2158037573 * c.z;
+        float m_ = c.x - 0.1055613458 * c.y - 0.0638541728 * c.z;
+        float s_ = c.x - 0.0894841775 * c.y - 1.2914855480 * c.z;
+        float l = l_ * l_ * l_;
+        float m = m_ * m_ * m_;
+        float s = s_ * s_ * s_;
+        return vec3(
+          +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+          -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+          -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
+        );
+      }
+
+      vec3 linearToSrgb(vec3 c) {
+        c = clamp(c, 0.0, 1.0);
+        vec3 lo = 12.92 * c;
+        vec3 hi = 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055;
+        return mix(lo, hi, step(vec3(0.0031308), c));
+      }
+
+      float hash12(vec2 p) {
+        vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.x + p3.y) * p3.z);
+      }
+
+      // Stream function Psi(p, t) vanishing C1-smoothly at r = 1 => div(v) == 0 everywhere
+      float streamPsi(vec2 p, float t) {
+        float r2 = dot(p, p);
+        float env = max(0.0, 1.0 - r2);
+        env = env * env;
+        float n1 = snoise(vec3(p * 0.78, t * 0.10));
+        float n2 = snoise(vec3(p * 1.38 + vec2(4.1, -2.9), t * 0.14 + 5.7));
+        return env * (n1 * 0.44 + n2 * 0.13);
+      }
+
+      vec2 curlVelocity(vec2 p, float t) {
+        float e = 0.014;
+        float dPsiDy = (streamPsi(p + vec2(0.0, e), t) - streamPsi(p - vec2(0.0, e), t)) / (2.0 * e);
+        float dPsiDx = (streamPsi(p + vec2(e, 0.0), t) - streamPsi(p - vec2(e, 0.0), t)) / (2.0 * e);
+        return vec2(dPsiDy, -dPsiDx);
+      }
+
+      // Area-preserving RK2 fluid advection (det J == 1)
+      vec2 advectIncompressible(vec2 p, float t, float strength) {
+        float dtStep = (0.14 + strength * 0.56) * 0.5;
+        for (int step = 0; step < 2; step++) {
+          float ts = t + float(step) * 0.28;
+          vec2 v1 = curlVelocity(p, ts);
+          vec2 mid = p + v1 * (0.5 * dtStep);
+          vec2 v2 = curlVelocity(mid, ts);
+          p += v2 * dtStep;
+          float r = length(p);
+          if (r > 0.9985) p *= (0.9985 / r);
+        }
+        return p;
+      }
+
+      vec3 sampleAreaConservedAura(vec2 p, float t, out float veilField) {
+        vec2 q = advectIncompressible(p, t, uSmoke);
+
+        // Slow graceful rigid rotation (also strictly area-preserving)
+        float ang = -0.58 + t * 0.055;
+        float ca = cos(ang), sa = sin(ang);
+        vec2 pr = vec2(q.x * ca - q.y * sa, q.x * sa + q.y * ca);
+
+        // Exact equal-area cumulative function F(x) on unit disc
+        float x = clamp(pr.x, -0.9998, 0.9998);
+        float chordHalf = sqrt(max(0.0004, 1.0 - x * x));
+        float u = (x * chordHalf + asin(x) + 1.57079632) / 3.14159265;
+
+        // Perpendicular shade axis (subtle iso-hue vapor luminance depth — alive without shifting hue!)
+        float yNorm = clamp(pr.y / max(0.22, chordHalf), -1.0, 1.0);
+        veilField = snoise(vec3(q * 1.15, t * 0.09 + 2.1));
+        float shadeParam = clamp(0.5 + yNorm * 0.34 + veilField * 0.14, 0.0, 1.0);
+
+        // Anti-symmetric smoothstep transitions across neighboring Fragrance-Wheel bands
+        float blur = 0.032 + uSpread * 0.135;
+
+        vec3 sumLab = vec3(0.0);
+        float sumW = 0.0;
+        float cPrev = 0.0;
+
+        for (int i = 0; i < 8; i++) {
+          float cCurr = uBounds[i];
+          float wBand = uWeights[i];
+
+          float isActive = step(0.0005, wBand);
+          // Critical boundary guard: first active starts at 1.0, last active (cCurr >= 0.999) extends cleanly to 1.0 — ZERO black edge!
+          float leftF  = (i == 0 || cPrev <= 0.0005) ? 1.0 : smoothstep(cPrev - blur, cPrev + blur, u);
+          float rightF = (i == 7 || cCurr >= 0.9990) ? 0.0 : smoothstep(cCurr - blur, cCurr + blur, u);
+          float segW = max(0.0, leftF - rightF) * isActive;
+
+          // Rich iso-hue 3-tone vapor gradient inside each family (deep -> core -> luminous)
+          vec3 famLab = shadeParam < 0.5
+            ? mix(uDeepColors[i], uCoreColors[i], shadeParam * 2.0)
+            : mix(uCoreColors[i], uLightColors[i], (shadeParam - 0.5) * 2.0);
+
+          sumLab += famLab * segW;
+          sumW += segW;
+          cPrev = cCurr;
+        }
+
+        return sumLab / max(sumW, 0.0001);
+      }
+
+      void main() {
+        vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
+        float orbRadius = 0.345;
+        vec2 p = uv / orbRadius;
+        float r = length(p);
+
+        float aa = 1.5 / (min(uRes.x, uRes.y) * orbRadius);
+        float orbMask = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, r);
+
+        float edgeWindow = smoothstep(1.42, 1.00, r);
+        edgeWindow *= edgeWindow;
+
+        vec3 haloRgb = vec3(0.0);
+        float haloAlpha = 0.0;
+        if (r < 1.43) {
+          vec2 pEdge = p / max(r, 1.0) * 0.96;
+          float hVeil;
+          vec3 haloLab = sampleAreaConservedAura(pEdge, uTime * 0.9, hVeil);
+          haloRgb = linearToSrgb(oklabToLinear(haloLab));
+
+          float outerDist = max(0.0, r - 0.97);
+          float smokePlume = 0.92 + 0.10 * snoise(vec3(p * 0.85, uTime * 0.10));
+          float haloLight = exp(-outerDist * 7.4) * (0.09 + uGlow * 0.09) * smokePlume * edgeWindow;
+          float haloDark  = exp(-outerDist * 4.5) * (0.24 + uGlow * 0.30) * smokePlume * edgeWindow;
+          haloAlpha = mix(haloLight, haloDark, uDarkMode) * (1.0 - orbMask);
+        }
+
+        vec3 finalRgb = haloRgb;
+        float finalAlpha = haloAlpha;
+
+        if (r < 1.0 + aa * 2.0) {
+          float rSafe = min(r, 0.9999);
+          vec2 pIn = p * (rSafe / max(r, 0.0001));
+          float z = sqrt(max(0.0, 1.0 - rSafe * rSafe));
+          vec3 normal = vec3(pIn, z);
+
+          float veil;
+          vec3 lab = sampleAreaConservedAura(pIn, uTime, veil);
+
+          lab.x += veil * (0.011 + uSmoke * 0.010);
+
+          vec3 lightDir = normalize(vec3(0.50, 0.56, 0.66));
+          float diff = clamp(dot(normal, lightDir), 0.0, 1.0);
+          float fresnel = pow(1.0 - z, 2.6);
+
+          vec3 labLight = lab;
+          labLight.x = clamp(labLight.x + diff * (0.030 + uGlow * 0.034) + fresnel * 0.014 - (1.0 - diff) * 0.024, 0.14, 0.985);
+          labLight.yz *= (1.03 + (1.0 - diff) * 0.04);
+
+          vec3 labDark = lab;
+          float innerRadiance = exp(-rSafe * rSafe * 0.80);
+          labDark.x = clamp(labDark.x * 0.97 + innerRadiance * (0.042 + uGlow * 0.05) + fresnel * (0.035 * uGlow) - (1.0 - diff) * 0.038, 0.10, 0.96);
+          labDark.yz *= (1.08 + fresnel * 0.04);
+
+          vec3 blendedLab = mix(labLight, labDark, uDarkMode);
+          vec3 orbRgb = linearToSrgb(oklabToLinear(blendedLab));
+
+          float mistGlow = pow(diff, 3.8) * (0.04 + uGlow * 0.045) * (0.90 + 0.10 * veil);
+          orbRgb = mix(orbRgb, vec3(1.0), mistGlow * (1.0 - uDarkMode * 0.45));
+
+          float g = (hash12(gl_FragCoord.xy + fract(uTime * 11.3)) - 0.5) * (0.03 * uGrain);
+          orbRgb = clamp(orbRgb + g, 0.0, 1.0);
+
+          finalRgb = mix(haloRgb, orbRgb, orbMask);
+          finalAlpha = max(haloAlpha, orbMask);
+        }
+
+        gl_FragColor = vec4(finalRgb * finalAlpha, finalAlpha);
+      }
+    `;
+
+    function initWebGL() {
+      gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
+      if (!gl) return false;
+
+      function compile(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; }
+        return s;
+      }
+      const vs = compile(gl.VERTEX_SHADER, VERT_SRC);
+      const fs = compile(gl.FRAGMENT_SHADER, FRAG_SRC);
+      if (!vs || !fs) { gl = null; return false; }
+
+      program = gl.createProgram();
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { gl = null; return false; }
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(program, 'aPos');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      gl.useProgram(program);
+
+      uniforms = {
+        uRes: gl.getUniformLocation(program, 'uRes'),
+        uTime: gl.getUniformLocation(program, 'uTime'),
+        uDarkMode: gl.getUniformLocation(program, 'uDarkMode'),
+        uSmoke: gl.getUniformLocation(program, 'uSmoke'),
+        uSpread: gl.getUniformLocation(program, 'uSpread'),
+        uGlow: gl.getUniformLocation(program, 'uGlow'),
+        uGrain: gl.getUniformLocation(program, 'uGrain'),
+        uCoreColors: gl.getUniformLocation(program, 'uCoreColors'),
+        uLightColors: gl.getUniformLocation(program, 'uLightColors'),
+        uDeepColors: gl.getUniformLocation(program, 'uDeepColors'),
+        uBounds: gl.getUniformLocation(program, 'uBounds'),
+        uWeights: gl.getUniformLocation(program, 'uWeights')
+      };
+      return true;
+    }
+
+    const anim = {
+      time: 8.5,
+      lastTs: 0,
+      darkMode: 0,
+      smoke: state.smoke,
+      spread: state.spread,
+      glow: state.glow,
+      grain: state.grain,
+      volatility: 1.0,
+      coreFlat: new Float32Array(24),
+      lightFlat: new Float32Array(24),
+      deepFlat: new Float32Array(24),
+      boundsFlat: new Float32Array(8),
+      weightsFlat: new Float32Array(8)
+    };
+
+    function seedAnimImmediate() {
+      for (let i = 0; i < 8; i++) {
+        for (let k = 0; k < 3; k++) {
+          anim.coreFlat[i * 3 + k] = spectral.coreOklab[i][k];
+          anim.lightFlat[i * 3 + k] = spectral.lightOklab[i][k];
+          anim.deepFlat[i * 3 + k] = spectral.deepOklab[i][k];
+        }
+        anim.boundsFlat[i] = spectral.bounds[i];
+        anim.weightsFlat[i] = spectral.weights[i];
+      }
+      anim.darkMode = state.theme === 'dark' ? 1 : 0;
+      anim.volatility = spectral.volatility;
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(2, Math.round(rect.width * dpr));
+      const h = Math.max(2, Math.round(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w; canvas.height = h;
+      }
+      if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+
+    function renderLoop(ts) {
+      if (!anim.lastTs) anim.lastTs = ts;
+      const dt = Math.min(0.05, Math.max(0.001, (ts - anim.lastTs) / 1000));
+      anim.lastTs = ts;
+
+      const colorLerp = 1 - Math.exp(-dt * 2.4);
+      const fastLerp = 1 - Math.exp(-dt * 4.2);
+
+      anim.volatility += (spectral.volatility - anim.volatility) * colorLerp;
+      anim.time += dt * state.speed * anim.volatility;
+      anim.darkMode += ((state.theme === 'dark' ? 1 : 0) - anim.darkMode) * (1 - Math.exp(-dt * 3.4));
+      anim.smoke += (state.smoke - anim.smoke) * fastLerp;
+      anim.spread += (state.spread - anim.spread) * fastLerp;
+      anim.glow += (state.glow - anim.glow) * fastLerp;
+      anim.grain += (state.grain - anim.grain) * fastLerp;
+
+      for (let i = 0; i < 8; i++) {
+        for (let k = 0; k < 3; k++) {
+          anim.coreFlat[i * 3 + k]  += (spectral.coreOklab[i][k]  - anim.coreFlat[i * 3 + k])  * colorLerp;
+          anim.lightFlat[i * 3 + k] += (spectral.lightOklab[i][k] - anim.lightFlat[i * 3 + k]) * colorLerp;
+          anim.deepFlat[i * 3 + k]  += (spectral.deepOklab[i][k]  - anim.deepFlat[i * 3 + k])  * colorLerp;
+        }
+        anim.boundsFlat[i]  += (spectral.bounds[i]  - anim.boundsFlat[i])  * colorLerp;
+        anim.weightsFlat[i] += (spectral.weights[i] - anim.weightsFlat[i]) * colorLerp;
+      }
+
+      resizeCanvas();
+
+      if (gl && program) {
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(program);
+        gl.uniform2f(uniforms.uRes, canvas.width, canvas.height);
+        gl.uniform1f(uniforms.uTime, anim.time);
+        gl.uniform1f(uniforms.uDarkMode, anim.darkMode);
+        gl.uniform1f(uniforms.uSmoke, anim.smoke);
+        gl.uniform1f(uniforms.uSpread, anim.spread);
+        gl.uniform1f(uniforms.uGlow, anim.glow);
+        gl.uniform1f(uniforms.uGrain, anim.grain);
+        gl.uniform3fv(uniforms.uCoreColors, anim.coreFlat);
+        gl.uniform3fv(uniforms.uLightColors, anim.lightFlat);
+        gl.uniform3fv(uniforms.uDeepColors, anim.deepFlat);
+        gl.uniform1fv(uniforms.uBounds, anim.boundsFlat);
+        gl.uniform1fv(uniforms.uWeights, anim.weightsFlat);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    /* =========================================================================
+       8. APROXIMAÇÃO (ATRAÇÃO) & AFASTAMENTO (REPULSÃO) + INDICAÇÃO DE PERFUMES
+    ========================================================================= */
+    function describeTopFamilies(vec15, count = 2) {
+      const items = FAMILIES.map(f => ({ f, w: vec15[f.idx] }))
+        .filter(x => x.w > 0.04)
+        .sort((a, b) => b.w - a.w)
+        .slice(0, count);
+      if (!items.length) return 'Neutro';
+      return items.map(x => `${x.f.short} ${Math.round(x.w * 100)}%`).join(' · ');
+    }
+
+    function renderOlfactoryWheelMap(myVec, otherVec, resultVec, isRepel) {
+      const svg = document.getElementById('olfactoryWheelSvg');
+      const cx = 60, cy = 60, R = 46;
+
+      function centroidPoint(vec) {
+        let sx = 0, sy = 0, sw = 0;
+        for (let i = 0; i < N_FAM; i++) {
+          const w = vec[i];
+          if (w <= 0.005) continue;
+          const rad = ((FAMILIES[i].wheelAngle - 90) * Math.PI) / 180;
+          sx += Math.cos(rad) * w; sy += Math.sin(rad) * w; sw += w;
+        }
+        if (sw <= 1e-6) return { x: cx, y: cy };
+        return { x: cx + sx * (R * 0.72), y: cy + sy * (R * 0.72) };
+      }
+
+      const pMy = centroidPoint(myVec);
+      const pOther = centroidPoint(otherVec);
+      const pRes = centroidPoint(resultVec);
+
+      let nodesHtml = '';
+      for (let i = 0; i < N_FAM; i++) {
+        const f = FAMILIES[i];
+        const rad = ((f.wheelAngle - 90) * Math.PI) / 180;
+        const x = cx + Math.cos(rad) * R;
+        const y = cy + Math.sin(rad) * R;
+        const active = Math.max(myVec[i], otherVec[i]);
+        const dotR = 2.6 + active * 3.4;
+        nodesHtml += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${dotR.toFixed(1)}" fill="${f.colors[0]}" opacity="${(0.38 + active * 0.62).toFixed(2)}"><title>${f.name}</title></circle>`;
+      }
+
+      const resColor = isRepel ? '#E05E3E' : '#22C58B';
+      svg.innerHTML = `
+        <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="currentColor" stroke-opacity="0.12" stroke-width="1"/>
+        <circle cx="${cx}" cy="${cy}" r="${(R * 0.5).toFixed(1)}" fill="none" stroke="currentColor" stroke-opacity="0.06" stroke-dasharray="2 2"/>
+        ${nodesHtml}
+        <line x1="${pMy.x.toFixed(1)}" y1="${pMy.y.toFixed(1)}" x2="${pOther.x.toFixed(1)}" y2="${pOther.y.toFixed(1)}" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="2.5 2"/>
+        <line x1="${pMy.x.toFixed(1)}" y1="${pMy.y.toFixed(1)}" x2="${pRes.x.toFixed(1)}" y2="${pRes.y.toFixed(1)}" stroke="${resColor}" stroke-opacity="0.75" stroke-width="1.6"/>
+        <circle cx="${pMy.x.toFixed(1)}" cy="${pMy.y.toFixed(1)}" r="4.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+        <circle cx="${pOther.x.toFixed(1)}" cy="${pOther.y.toFixed(1)}" r="4.5" fill="var(--ink)"/>
+        <circle cx="${pRes.x.toFixed(1)}" cy="${pRes.y.toFixed(1)}" r="3.7" fill="${resColor}" stroke="var(--bg)" stroke-width="1.4"/>
+      `;
+    }
+
+    function updateMatchPanelUI() {
+      const panel = document.getElementById('matchPanel');
+      const cp = state.connectedProfile;
+      panel.classList.toggle('active', !!cp);
+      updateStagePill();
+      if (!cp) return;
+
+      const myVec = spectral.myVec15;
+      const otherVec = cp.vec15;
+      const resultVec = spectral.displayVec15;
+      const dir = state.directionRatio;
+      const isRepel = dir < -0.02;
+
+      const sim = olfactorySimilarity(myVec, otherVec);
+      const simPct = Math.round(sim * 100);
+
+      document.getElementById('decodeMethodText').textContent = cp.method;
+      document.getElementById('decodeCalibration').textContent = cp.calibration || 'Oklab/Oklch';
+      document.getElementById('myMiniOrb').style.background = vec15MiniGradient(myVec);
+      document.getElementById('otherMiniOrb').style.background = vec15MiniGradient(otherVec);
+      document.getElementById('myTopFam').textContent = describeTopFamilies(myVec, 1);
+      document.getElementById('otherLabel').textContent = cp.label || 'Bolha Lida';
+      document.getElementById('otherTopFam').textContent = describeTopFamilies(otherVec, 1);
+      document.getElementById('affinityScore').textContent = `${simPct}%`;
+
+      // Highlight direction preset pill
+      document.querySelectorAll('.dir-btn').forEach(b => {
+        const v = parseInt(b.dataset.dir, 10);
+        const match = (v < 0 && dir < -0.05) || (v === 0 && Math.abs(dir) <= 0.05) || (v > 0 && dir > 0.05);
+        b.classList.toggle('active', match);
+      });
+
+      renderOlfactoryWheelMap(myVec, otherVec, resultVec, isRepel);
+
+      const myDom = FAMILIES.reduce((best, f) => myVec[f.idx] > myVec[best.idx] ? f : best, FAMILIES[0]);
+      const otherDom = FAMILIES.reduce((best, f) => otherVec[f.idx] > otherVec[best.idx] ? f : best, FAMILIES[0]);
+      const pairAff = OLFACTORY_AFFINITY[myDom.idx][otherDom.idx];
+      let explain = '';
+      if (isRepel) {
+        explain = `<strong>Modo Afastar (${Math.round(Math.abs(dir) * 100)}%):</strong> suprimindo <strong>${otherDom.short}</strong> e suas famílias vizinhas na Roda Olfativa (repulsão propagada S·w), destacando perfumes distantes desse perfil.`;
+      } else if (myDom.id === otherDom.id) {
+        explain = `<strong>Sintonia direta em ${myDom.name}.</strong> As duas auras vibram na mesma região da Roda Olfativa.`;
+      } else if (pairAff >= 0.72) {
+        explain = `<strong>Proximidade natural (${Math.round(pairAff * 100)}%):</strong> <strong>${myDom.short}</strong> e <strong>${otherDom.short}</strong> são vizinhos harmônicos na Roda Olfativa, fundindo-se com leveza.`;
+      } else if (pairAff >= 0.40) {
+        explain = `<strong>Contraste equilibrado:</strong> <strong>${myDom.short}</strong> e <strong>${otherDom.short}</strong> se conectam por acordes intermediários.`;
+      } else {
+        explain = `<strong>Polos olfativos opostos (${Math.round(pairAff * 100)}%):</strong> <strong>${myDom.short}</strong> e <strong>${otherDom.short}</strong> ficam em extremos opostos (ex.: frescor vs intensidade).`;
+      }
+      document.getElementById('wheelExplanation').innerHTML = explain;
+
+      const recTitle = document.getElementById('recSectionTitle');
+      recTitle.textContent = isRepel
+        ? 'Perfumes para se Afastar dessa Bolha'
+        : (dir > 0.05 ? 'Perfumes Indicados para Aproximar' : 'Perfumes Fiéis à Sua Aura Atual');
+
+      // Rank perfumes according to direction (Approach vs Repel)
+      const ranked = PERFUMES.map(p => {
+        const simResult = olfactorySimilarity(p.vec15, resultVec);
+        const simMine = olfactorySimilarity(p.vec15, myVec);
+        const simOther = olfactorySimilarity(p.vec15, otherVec);
+        let score;
+        if (isRepel) {
+          const beta = Math.abs(dir);
+          // Reward closeness to repelled aura while actively penalizing similarity to rejected bubble!
+          score = simResult * (1 - 0.72 * beta * simOther);
+        } else if (dir > 0.15 && dir < 0.85) {
+          const balance = Math.sqrt(simMine * simOther);
+          score = simResult * 0.68 + balance * 0.32;
+        } else {
+          score = simResult;
+        }
+        return { p, score, simMine, simOther };
+      }).sort((a, b) => b.score - a.score).slice(0, 6);
+
+      const recList = document.getElementById('recList');
+      recList.innerHTML = '';
+
+      ranked.forEach(({ p, score, simMine, simOther }) => {
+        const isAdded = state.selectedPerfumes.has(p.id);
+        const pct = Math.max(1, Math.min(99, Math.round(score * 100)));
+        const topAccs = Object.entries(p.accords).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => FAMILY_MAP[k].short);
+        const tag = isRepel
+          ? `${Math.round((1 - simOther) * 100)}% distante da bolha lida`
+          : ((simMine > 0.62 && simOther > 0.62) ? 'Ponte Perfeita' : (simOther > simMine ? 'Aproxima da Bolha Lida' : 'Transição Suave'));
+
+        const card = document.createElement('div');
+        card.className = 'rec-card';
+        card.innerHTML = `
+          <div class="rec-top">
+            <div class="rec-left">
+              <span class="mini-orb" style="background:${perfumeMiniGradient(p)}"></span>
+              <div class="rec-title-block">
+                <div class="rec-house">${p.house}</div>
+                <div class="rec-name">${p.name}</div>
+              </div>
+            </div>
+            <span class="rec-match">${pct}% match</span>
+          </div>
+          <div class="rec-reason">Acordes de <strong>${topAccs.join(', ')}</strong> · ${Math.round(simMine * 100)}% seu perfil · ${Math.round(simOther * 100)}% bolha lida</div>
+          <div class="rec-foot">
+            <span class="rec-tag">${tag}</span>
+            <button type="button" class="rec-add-btn ${isAdded ? 'added' : ''}">${isAdded ? 'Na sua aura ✓' : '+ Adotar'}</button>
+          </div>
+        `;
+        card.querySelector('.rec-add-btn').addEventListener('click', () => {
+          if (!state.selectedPerfumes.has(p.id)) {
+            state.selectedPerfumes.set(p.id, 1.2);
+            showToast(`${p.name} adicionado à sua aura`);
+          } else {
+            state.selectedPerfumes.delete(p.id);
+          }
+          onCompositionChanged(true);
+        });
+        recList.appendChild(card);
+      });
+    }
+
+    function setDirectionSlider(pct) {
+      const clamped = Math.max(-100, Math.min(100, pct));
+      state.directionRatio = clamped / 100;
+      document.getElementById('ctrlBlend').value = clamped;
+      let lbl = '0% Sua Aura';
+      if (clamped > 0) lbl = `+${clamped}% Aproximar`;
+      else if (clamped < 0) lbl = `${clamped}% Afastar`;
+      document.getElementById('valBlend').textContent = lbl;
+    }
+
+    function connectToProfile(profile) {
+      state.connectedProfile = profile;
+      setDirectionSlider(50);
+      switchTab('connect');
+      onCompositionChanged(false);
+      showToast(`Bolha lida por cor · ${describeTopFamilies(profile.vec15, 2)}`);
+    }
+
+    /* =========================================================================
+       9. CÂMERA AO VIVO (LEITURA PURA POR CORES — SEM DOTS)
+    ========================================================================= */
+    const scannerModal = document.getElementById('scannerModal');
+    const scannerVideo = document.getElementById('scannerVideo');
+    const scannerStatus = document.getElementById('scannerStatus');
+    let cameraStream = null;
+
+    async function openCameraScanner() {
+      scannerModal.classList.add('open');
+      scannerStatus.textContent = 'Solicitando acesso à câmera…';
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 720 }, height: { ideal: 720 } },
+          audio: false
+        });
+        scannerVideo.srcObject = cameraStream;
+        await scannerVideo.play();
+        scannerStatus.textContent = 'Centralize a bolha no círculo e toque em "Capturar & Ler Cor".';
+      } catch (_) {
+        scannerStatus.textContent = 'Câmera indisponível neste dispositivo. Use "Escolher Foto" abaixo.';
+      }
+    }
+
+    function closeCameraScanner() {
+      scannerModal.classList.remove('open');
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      scannerVideo.srcObject = null;
+    }
+
+    function captureCameraFrameNow() {
+      if (!cameraStream || scannerVideo.readyState < 2) {
+        document.getElementById('photoFileInput').click();
+        return;
+      }
+      const work = document.createElement('canvas');
+      work.width = 520; work.height = 520;
+      const c = work.getContext('2d', { willReadFrequently: true });
+      const side = Math.min(scannerVideo.videoWidth, scannerVideo.videoHeight);
+      const sx = (scannerVideo.videoWidth - side) * 0.5;
+      const sy = (scannerVideo.videoHeight - side) * 0.5;
+      c.drawImage(scannerVideo, sx, sy, side, side, 0, 0, 520, 520);
+      const res = decodeImageByColor(work);
+      closeCameraScanner();
+      if (res) connectToProfile({ ...res, label: 'Bolha Fotografada' });
+      else showToast('Não foi possível identificar uma bolha nítida');
+    }
+
+    /* =========================================================================
+       10. UI RENDERING & BINDINGS
+    ========================================================================= */
+    const elPoeticName = document.getElementById('poeticName');
+    const elSigCode = document.getElementById('sigCode');
+    const elSigSummary = document.getElementById('sigSummary');
+    const elDnaBar = document.getElementById('dnaBar');
+    const elSpectrumChips = document.getElementById('spectrumChips');
+    const elSelectedTray = document.getElementById('selectedTray');
+    const elSelectedList = document.getElementById('selectedList');
+    const elSelCount = document.getElementById('selCount');
+    const elPerfumeList = document.getElementById('perfumeList');
+    const elFamilyFilters = document.getElementById('familyFilters');
+    const elFamilySliders = document.getElementById('familySliders');
+    const elNotesGrid = document.getElementById('notesGrid');
+    const elActiveNotesCount = document.getElementById('activeNotesCount');
+    const elSwatchGrid = document.getElementById('swatchGrid');
+    const elPyrTop = document.getElementById('pyrTop');
+    const elPyrHeart = document.getElementById('pyrHeart');
+    const elPyrBase = document.getElementById('pyrBase');
+    const elToast = document.getElementById('toast');
+    const elStagePill = document.getElementById('stagePill');
+    const elStagePillDot = document.getElementById('stagePillDot');
+    const elStagePillText = document.getElementById('stagePillText');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      elToast.textContent = msg;
+      elToast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => elToast.classList.remove('show'), 2600);
+    }
+
+    function updateStagePill() {
+      if (state.connectedProfile && Math.abs(state.directionRatio) > 0.02) {
+        const pct = Math.round(Math.abs(state.directionRatio) * 100);
+        const isRepel = state.directionRatio < 0;
+        elStagePillDot.classList.toggle('repel', isRepel);
+        elStagePillText.textContent = isRepel
+          ? `Afastando ${pct}% de ${state.connectedProfile.label || 'Bolha Lida'}`
+          : `Aproximando ${pct}% de ${state.connectedProfile.label || 'Bolha Lida'}`;
+        elStagePill.classList.add('visible');
+      } else {
+        elStagePill.classList.remove('visible');
+      }
+    }
+
+    function switchTab(target) {
+      state.activeTab = target;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const isMatch = b.dataset.tab === target;
+        b.classList.toggle('active', isMatch);
+        b.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+      });
+      document.querySelectorAll('.tab-pane').forEach(p => {
+        p.classList.toggle('active', p.id === `tab-${target}`);
+      });
+    }
+
+    function updateSignatureUI() {
+      elPoeticName.textContent = spectral.poeticName;
+      elSigCode.textContent = spectral.signatureCode;
+
+      if (state.connectedProfile && Math.abs(state.directionRatio) > 0.02) {
+        const pct = Math.round(Math.abs(state.directionRatio) * 100);
+        elSigSummary.textContent = state.directionRatio < 0
+          ? `Afastamento ${pct}% de ${state.connectedProfile.label || 'Bolha Lida'}`
+          : `Convergência ${pct}% com ${state.connectedProfile.label || 'Bolha Lida'}`;
+      } else {
+        const pCount = state.selectedPerfumes.size;
+        const aCount = Object.values(state.manualAccords).filter(v => v > 0).length;
+        const nCount = state.activeNotes.size;
+        const parts = [];
+        if (pCount > 0) parts.push(`${pCount} ${pCount === 1 ? 'perfume' : 'perfumes'}`);
+        if (aCount > 0) parts.push(`${aCount} ${aCount === 1 ? 'acorde' : 'acordes'}`);
+        if (nCount > 0) parts.push(`${nCount} ${nCount === 1 ? 'nota' : 'notas'}`);
+        elSigSummary.textContent = parts.length ? parts.join(' · ') : 'Selecione perfumes ou notas';
+      }
+
+      elDnaBar.innerHTML = '';
+      spectral.weights.forEach((w, idx) => {
+        if (w <= 0.002) return;
+        const seg = document.createElement('div');
+        seg.className = 'dna-segment';
+        seg.style.width = `${(w * 100).toFixed(2)}%`;
+        seg.style.backgroundColor = spectral.polesHex[idx];
+        elDnaBar.appendChild(seg);
+      });
+
+      elSpectrumChips.innerHTML = '';
+      spectral.familyBreakdown.slice(0, 5).forEach(item => {
+        const chip = document.createElement('span');
+        chip.className = 'spec-chip';
+        chip.innerHTML = `<span class="spec-dot" style="background:${item.family.colors[0]}"></span><span>${item.family.short}</span><span class="spec-pct">${Math.round(item.weight * 100)}%</span>`;
+        elSpectrumChips.appendChild(chip);
+      });
+
+      elSwatchGrid.innerHTML = '';
+      spectral.weights.forEach((w, idx) => {
+        if (w <= 0.005) return;
+        const hex = spectral.polesHex[idx];
+        const card = document.createElement('div');
+        card.className = 'swatch-card';
+        card.innerHTML = `
+          <div class="swatch-color" style="background:${hex}"></div>
+          <span class="swatch-hex">${hex}</span>
+          <span class="swatch-pct">${Math.round(w * 100)}% área</span>
+        `;
+        elSwatchGrid.appendChild(card);
+      });
+
+      const topSet = new Set(), heartSet = new Set(), baseSet = new Set();
+      state.selectedPerfumes.forEach((_, pid) => {
+        const p = PERFUME_MAP[pid];
+        if (!p) return;
+        p.top.forEach(n => topSet.add(n));
+        p.heart.forEach(n => heartSet.add(n));
+        p.base.forEach(n => baseSet.add(n));
+      });
+      state.activeNotes.forEach(nid => {
+        const n = NOTE_MAP[nid];
+        if (!n) return;
+        if (n.tier === 'top') topSet.add(n.name);
+        else if (n.tier === 'heart') heartSet.add(n.name);
+        else baseSet.add(n.name);
+      });
+      Object.entries(state.manualAccords).forEach(([fid, val]) => {
+        if (val >= 20) {
+          FINE_NOTES.filter(n => n.family === fid).slice(0, 2).forEach(n => {
+            if (n.tier === 'top') topSet.add(n.name);
+            else if (n.tier === 'heart') heartSet.add(n.name);
+            else baseSet.add(n.name);
+          });
+        }
+      });
+
+      elPyrTop.textContent = topSet.size ? Array.from(topSet).slice(0, 7).join(', ') : '—';
+      elPyrHeart.textContent = heartSet.size ? Array.from(heartSet).slice(0, 7).join(', ') : '—';
+      elPyrBase.textContent = baseSet.size ? Array.from(baseSet).slice(0, 7).join(', ') : '—';
+    }
+
+    function renderSelectedTray() {
+      const count = state.selectedPerfumes.size;
+      elSelCount.textContent = count;
+      elSelectedTray.classList.toggle('empty', count === 0);
+      elSelectedList.innerHTML = '';
+      state.selectedPerfumes.forEach((intensity, pid) => {
+        const p = PERFUME_MAP[pid];
+        if (!p) return;
+        const row = document.createElement('div');
+        row.className = 'sel-item';
+        row.innerHTML = `
+          <span class="sel-swatch" style="background:${perfumeMiniGradient(p)}"></span>
+          <span class="sel-name" title="${p.name} — ${p.house}">${p.name}<small>${p.house}</small></span>
+          <input type="range" min="0.2" max="2.5" step="0.1" value="${intensity}" aria-label="Intensidade de ${p.name}" />
+          <button class="sel-remove" title="Remover ${p.name}">×</button>
+        `;
+        row.querySelector('input').addEventListener('input', (e) => {
+          state.selectedPerfumes.set(pid, parseFloat(e.target.value));
+          onCompositionChanged(false);
+        });
+        row.querySelector('.sel-remove').addEventListener('click', () => {
+          state.selectedPerfumes.delete(pid);
+          onCompositionChanged(true);
+        });
+        elSelectedList.appendChild(row);
+      });
+    }
+
+    function renderFilterPills() {
+      const filters = [
+        { id: 'all', label: 'Todos (48)' }, { id: 'citrus', label: 'Cítricos' },
+        { id: 'aquatic', label: 'Aquáticos' }, { id: 'green', label: 'Verdes' },
+        { id: 'whiteFloral', label: 'Florais Brancos' }, { id: 'roseFloral', label: 'Rosas & Íris' },
+        { id: 'fruity', label: 'Frutados' }, { id: 'woody', label: 'Amadeirados' },
+        { id: 'amber', label: 'Âmbar' }, { id: 'gourmand', label: 'Baunilha' },
+        { id: 'oud', label: 'Oud & Resinas' }, { id: 'musk', label: 'Almíscar' },
+        { id: 'leather', label: 'Couro & Tabaco' }
+      ];
+      elFamilyFilters.innerHTML = '';
+      filters.forEach(f => {
+        const btn = document.createElement('button');
+        btn.className = `filter-pill ${state.filterFamily === f.id ? 'active' : ''}`;
+        btn.textContent = f.label;
+        btn.addEventListener('click', () => { state.filterFamily = f.id; renderFilterPills(); renderPerfumeList(); });
+        elFamilyFilters.appendChild(btn);
+      });
+    }
+
+    function renderPerfumeList() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const list = PERFUMES.filter(p => {
+        if (state.filterFamily !== 'all' && (p.accords[state.filterFamily] || 0) < 0.18) return false;
+        if (q) {
+          const hay = [p.name, p.house, ...p.top, ...p.heart, ...p.base, ...Object.keys(p.accords).map(k => FAMILY_MAP[k]?.name || '')].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      elPerfumeList.innerHTML = '';
+      if (!list.length) {
+        elPerfumeList.innerHTML = `<div style="padding:24px 8px;text-align:center;color:var(--ink-tertiary);font-size:12px;">Nenhum perfume encontrado para "${state.searchQuery}".</div>`;
+        return;
+      }
+      list.forEach(p => {
+        const isSel = state.selectedPerfumes.has(p.id);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `perfume-card ${isSel ? 'selected' : ''}`;
+        const notesStr = [...p.top.slice(0, 2), ...p.heart.slice(0, 2), p.base[0]].filter(Boolean).join(' · ');
+        card.innerHTML = `
+          <div class="perfume-info">
+            <span class="perfume-house">${p.house}</span>
+            <span class="perfume-name">${p.name}</span>
+            <span class="perfume-notes-preview">${notesStr}</span>
+          </div>
+          <div class="perfume-right">
+            <span class="mini-orb" style="background:${perfumeMiniGradient(p)}"></span>
+            <span class="check-badge">${isSel ? 'Ativo ✓' : '+ Incluir'}</span>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          if (state.selectedPerfumes.has(p.id)) state.selectedPerfumes.delete(p.id);
+          else state.selectedPerfumes.set(p.id, 1.0);
+          onCompositionChanged(true);
+        });
+        elPerfumeList.appendChild(card);
+      });
+    }
+
+    function renderFamilySliders() {
+      elFamilySliders.innerHTML = '';
+      FAMILIES.forEach(f => {
+        const val = state.manualAccords[f.id] || 0;
+        const row = document.createElement('div');
+        row.className = `family-row ${val > 0 ? 'active-family' : ''}`;
+        row.innerHTML = `
+          <div class="family-top">
+            <div class="family-label">
+              <span class="family-swatch" style="background:radial-gradient(circle at 30% 30%, ${f.colors[1]}, ${f.colors[0]} 65%, ${f.colors[2]})"></span>
+              <div class="family-title-wrap">
+                <span class="family-name">${f.name}</span>
+                <span class="family-desc">${f.desc}</span>
+              </div>
+            </div>
+            <span class="family-val" id="fval-${f.id}">${val}%</span>
+          </div>
+          <input type="range" min="0" max="100" step="1" value="${val}" data-fam="${f.id}" aria-label="Dosagem de ${f.name}" />
+        `;
+        row.querySelector('input').addEventListener('input', (e) => {
+          const v = parseInt(e.target.value, 10);
+          state.manualAccords[f.id] = v;
+          row.classList.toggle('active-family', v > 0);
+          row.querySelector(`#fval-${f.id}`).textContent = `${v}%`;
+          onCompositionChanged(false);
+        });
+        elFamilySliders.appendChild(row);
+      });
+    }
+
+    function renderNotesGrid() {
+      elNotesGrid.innerHTML = '';
+      elActiveNotesCount.textContent = `${state.activeNotes.size} ${state.activeNotes.size === 1 ? 'ativa' : 'ativas'}`;
+      FINE_NOTES.forEach(n => {
+        const isOn = state.activeNotes.has(n.id);
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = `note-pill ${isOn ? 'active' : ''}`;
+        pill.innerHTML = `<span class="note-dot" style="background:${n.color}"></span><span>${n.name}</span>`;
+        pill.addEventListener('click', () => {
+          if (state.activeNotes.has(n.id)) state.activeNotes.delete(n.id);
+          else state.activeNotes.add(n.id);
+          renderNotesGrid();
+          onCompositionChanged(false);
+        });
+        elNotesGrid.appendChild(pill);
+      });
+    }
+
+    function onCompositionChanged(refreshLists = false) {
+      computeSpectralSignature();
+      updateSignatureUI();
+      updateMatchPanelUI();
+      if (refreshLists) { renderSelectedTray(); renderPerfumeList(); }
+      persistHash();
+    }
+
+    /* =========================================================================
+       11. PERSISTÊNCIA, PRESET & EXPORTAÇÃO LIMPA
+    ========================================================================= */
+    function persistHash() {
+      const pArr = Array.from(state.selectedPerfumes.entries()).map(([k, v]) => `${k}~${v.toFixed(1)}`);
+      const aArr = FAMILIES.filter(f => state.manualAccords[f.id] > 0).map(f => `${f.id}~${state.manualAccords[f.id]}`);
+      const nArr = Array.from(state.activeNotes);
+      const params = new URLSearchParams();
+      if (pArr.length) params.set('p', pArr.join(','));
+      if (aArr.length) params.set('a', aArr.join(','));
+      if (nArr.length) params.set('n', nArr.join(','));
+      if (state.theme === 'dark') params.set('t', 'dark');
+      const h = params.toString();
+      try { history.replaceState(null, '', h ? `#${h}` : window.location.pathname + window.location.search); } catch (_) {}
+    }
+
+    function loadFromHash() {
+      const raw = window.location.hash.replace(/^#/, '');
+      if (!raw) return false;
+      const params = new URLSearchParams(raw);
+      let loaded = false;
+      if (params.get('t') === 'dark') setTheme('dark', false);
+      if (params.get('p')) {
+        params.get('p').split(',').forEach(entry => {
+          const [id, val] = entry.split('~');
+          if (PERFUME_MAP[id]) { state.selectedPerfumes.set(id, Math.max(0.2, Math.min(2.5, parseFloat(val) || 1))); loaded = true; }
+        });
+      }
+      if (params.get('a')) {
+        params.get('a').split(',').forEach(entry => {
+          const [id, val] = entry.split('~');
+          if (FAMILY_MAP[id]) { state.manualAccords[id] = Math.max(0, Math.min(100, parseInt(val, 10) || 0)); loaded = true; }
+        });
+      }
+      if (params.get('n')) {
+        params.get('n').split(',').forEach(id => {
+          if (NOTE_MAP[id]) { state.activeNotes.add(id); loaded = true; }
+        });
+      }
+      return loaded;
+    }
+
+    function applyInitialPreset() {
+      state.connectedProfile = null;
+      state.selectedPerfumes.clear();
+      state.selectedPerfumes.set('acqua-di-gio', 1.4);
+      state.selectedPerfumes.set('pacific-chill', 1.0);
+      FAMILIES.forEach(f => state.manualAccords[f.id] = 0);
+      state.manualAccords.aquatic = 44;
+      state.manualAccords.citrus = 24;
+      state.manualAccords.green = 18;
+      state.activeNotes.clear();
+      state.activeNotes.add('seaBreeze');
+      state.activeNotes.add('deepOcean');
+      state.activeNotes.add('sicilianLemon');
+    }
+
+    function setTheme(theme, save = true) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('btnLight').classList.toggle('active', theme === 'light');
+      document.getElementById('btnDark').classList.toggle('active', theme === 'dark');
+      if (save) persistHash();
+    }
+
+    function generateRandomAlchemy() {
+      state.connectedProfile = null;
+      state.selectedPerfumes.clear();
+      FAMILIES.forEach(f => state.manualAccords[f.id] = 0);
+      state.activeNotes.clear();
+      const count = 2 + Math.floor(Math.random() * 3);
+      const pool = [...PERFUMES].sort(() => Math.random() - 0.5);
+      for (let i = 0; i < count; i++) state.selectedPerfumes.set(pool[i].id, +(0.5 + Math.random() * 1.6).toFixed(1));
+      const notePool = [...FINE_NOTES].sort(() => Math.random() - 0.5);
+      state.activeNotes.add(notePool[0].id);
+      renderFamilySliders();
+      renderNotesGrid();
+      onCompositionChanged(true);
+      showToast('Nova alquimia olfativa revelada');
+    }
+
+    function renderCleanSnapshot(size = 1200) {
+      const out = document.createElement('canvas');
+      out.width = size; out.height = size;
+      const c = out.getContext('2d');
+      c.fillStyle = state.theme === 'dark' ? '#070709' : '#FAFAFA';
+      c.fillRect(0, 0, size, size);
+      c.drawImage(canvas, 0, 0, size, size);
+      return out;
+    }
+
+    function exportHighResPNG() {
+      const out = renderCleanSnapshot(1400);
+      const c = out.getContext('2d');
+      c.fillStyle = state.theme === 'dark' ? 'rgba(243,242,238,0.48)' : 'rgba(20,20,23,0.45)';
+      c.font = 'italic 300 28px Georgia, serif';
+      c.textAlign = 'center';
+      c.fillText(spectral.poeticName, 700, 1322);
+      c.fillStyle = state.theme === 'dark' ? 'rgba(243,242,238,0.32)' : 'rgba(20,20,23,0.32)';
+      c.font = '400 14px monospace';
+      c.fillText(`${spectral.signatureCode}  ·  AURA OLFATIVA`, 700, 1354);
+
+      const link = document.createElement('a');
+      link.download = `aura-olfativa-${spectral.signatureCode.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${state.theme}.png`;
+      link.href = out.toDataURL('image/png');
+      link.click();
+      showToast('Bolha limpa exportada em PNG HD');
+    }
+
+    /* =========================================================================
+       12. EVENTOS
+    ========================================================================= */
+    document.querySelectorAll('[data-theme-set]').forEach(btn => {
+      btn.addEventListener('click', () => setTheme(btn.dataset.themeSet));
+    });
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('perfumeSearch').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value; renderPerfumeList();
+    });
+
+    document.getElementById('btnClear').addEventListener('click', () => {
+      state.connectedProfile = null;
+      state.selectedPerfumes.clear();
+      FAMILIES.forEach(f => state.manualAccords[f.id] = 0);
+      state.activeNotes.clear();
+      renderFamilySliders(); renderNotesGrid(); onCompositionChanged(true);
+      showToast('Composição limpa');
+    });
+
+    document.getElementById('btnPresetRef').addEventListener('click', () => {
+      applyInitialPreset(); renderFamilySliders(); renderNotesGrid(); onCompositionChanged(true);
+      showToast('Aura original restaurada');
+    });
+
+    document.getElementById('btnZeroAccords').addEventListener('click', () => {
+      FAMILIES.forEach(f => state.manualAccords[f.id] = 0);
+      renderFamilySliders(); onCompositionChanged(false);
+    });
+
+    document.getElementById('btnRandomStage').addEventListener('click', generateRandomAlchemy);
+    document.getElementById('btnScanTop').addEventListener('click', () => switchTab('connect'));
+
+    document.getElementById('stagePillAction').addEventListener('click', () => {
+      state.connectedProfile = null;
+      onCompositionChanged(false);
+      showToast('Retornado à sua aura individual');
+    });
+
+    document.getElementById('btnSelfVerify').addEventListener('click', () => {
+      const snap = renderCleanSnapshot(560);
+      const res = decodeImageByColor(snap);
+      if (!res) { showToast('Falha ao ler bolha'); return; }
+      showToast(`Cor lida (${res.calibration}): ${describeTopFamilies(res.vec15, 3)}`);
+    });
+
+    document.getElementById('btnSaveCleanPng').addEventListener('click', exportHighResPNG);
+    document.getElementById('btnExportPng').addEventListener('click', exportHighResPNG);
+
+    document.getElementById('btnOpenCamera').addEventListener('click', openCameraScanner);
+    document.getElementById('btnCloseScanner').addEventListener('click', closeCameraScanner);
+    document.getElementById('btnCaptureNow').addEventListener('click', captureCameraFrameNow);
+    document.getElementById('btnScannerUpload').addEventListener('click', () => {
+      closeCameraScanner(); document.getElementById('photoFileInput').click();
+    });
+    document.getElementById('btnUploadPhoto').addEventListener('click', () => {
+      document.getElementById('photoFileInput').click();
+    });
+    document.getElementById('photoFileInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const res = decodeImageByColor(img);
+        URL.revokeObjectURL(url);
+        if (res) connectToProfile({ ...res, label: 'Foto Lida' });
+        else showToast('Não foi possível identificar cores olfativas na imagem');
+      };
+      img.src = url;
+      e.target.value = '';
+    });
+
+    const SIM_PROFILES = {
+      citrusOnly: { label: 'Bolha Cítrica', map: { citrus: 1.0 } },
+      aquaticOnly: { label: 'Bolha Aquática', map: { aquatic: 1.0 } },
+      greenBotanical: { label: 'Bolha Verde', map: { green: 0.78, aromatic: 0.22 } },
+      leatherOud: { label: 'Bolha Couro & Oud', map: { leather: 0.55, oud: 0.45 } },
+      roseVanilla: { label: 'Bolha Rosa & Baunilha', map: { roseFloral: 0.54, gourmand: 0.46 } }
+    };
+    document.querySelectorAll('[data-sim]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cfg = SIM_PROFILES[btn.dataset.sim];
+        if (!cfg) return;
+        const v = new Float32Array(N_FAM);
+        Object.entries(cfg.map).forEach(([k, w]) => { v[FAMILY_MAP[k].idx] = w; });
+        connectToProfile({
+          label: cfg.label,
+          vec15: normalizeVec15(v),
+          method: 'Visão Espectral Pura (Oklab/Oklch)',
+          calibration: 'Simulação Calibrada'
+        });
+      });
+    });
+
+    document.getElementById('btnCloseMatch').addEventListener('click', () => {
+      state.connectedProfile = null;
+      onCompositionChanged(false);
+    });
+
+    document.getElementById('ctrlBlend').addEventListener('input', (e) => {
+      setDirectionSlider(parseInt(e.target.value, 10));
+      onCompositionChanged(false);
+    });
+
+    document.querySelectorAll('.dir-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setDirectionSlider(parseInt(btn.dataset.dir, 10));
+        onCompositionChanged(false);
+      });
+    });
+
+    const zenLabel = document.getElementById('zenLabel');
+    function toggleZen() {
+      const isZen = document.body.classList.toggle('zen-mode');
+      zenLabel.textContent = isZen ? 'Compor' : 'Galeria';
+    }
+    document.getElementById('btnZen').addEventListener('click', toggleZen);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.key === 'h' || e.key === 'H') toggleZen();
+      if (e.key === 't' || e.key === 'T') setTheme(state.theme === 'light' ? 'dark' : 'light');
+      if (e.key === 'Escape' && scannerModal.classList.contains('open')) closeCameraScanner();
+    });
+
+    function bindSlider(id, prop, fmt, labelId) {
+      const el = document.getElementById(id);
+      const lbl = document.getElementById(labelId);
+      el.addEventListener('input', () => {
+        const v = parseFloat(el.value);
+        state[prop] = v;
+        lbl.textContent = fmt(v);
+      });
+    }
+    bindSlider('ctrlSpeed', 'speed', v => `${v.toFixed(2)}×`, 'valSpeed');
+    bindSlider('ctrlSmoke', 'smoke', v => `${Math.round(v * 100)}%`, 'valSmoke');
+    bindSlider('ctrlSpread', 'spread', v => `${Math.round(v * 100)}%`, 'valSpread');
+    bindSlider('ctrlGlow', 'glow', v => `${Math.round(v * 100)}%`, 'valGlow');
+    bindSlider('ctrlGrain', 'grain', v => `${Math.round((v / 0.6) * 100)}%`, 'valGrain');
+
+    document.getElementById('btnCopyLink').addEventListener('click', async () => {
+      persistHash();
+      try { await navigator.clipboard.writeText(window.location.href); showToast(`Fórmula ${spectral.signatureCode} copiada`); }
+      catch (_) { showToast(`Código: ${spectral.signatureCode}`); }
+    });
+
+    const mobileToggle = document.getElementById('mobileToggle');
+    mobileToggle.addEventListener('click', () => {
+      const open = document.body.classList.toggle('mobile-panel-open');
+      mobileToggle.textContent = open ? 'Ver Aura' : 'Compor Aura';
+    });
+
+    /* =========================================================================
+       13. BOOTSTRAP
+    ========================================================================= */
+    initWebGL();
+    if (!loadFromHash()) applyInitialPreset();
+    computeSpectralSignature();
+    seedAnimImmediate();
+    renderFilterPills();
+    renderSelectedTray();
+    renderPerfumeList();
+    renderFamilySliders();
+    renderNotesGrid();
+    updateSignatureUI();
+    updateStagePill();
+    requestAnimationFrame(renderLoop);
+  </script>
+</body>
+</html>
