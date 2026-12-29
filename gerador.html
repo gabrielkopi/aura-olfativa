@@ -30,8 +30,8 @@
     }
 
     html[data-theme="dark"] {
-      --bg: #070709;
-      --bg-panel: rgba(12, 12, 16, 0.88);
+      --bg: #050507;
+      --bg-panel: rgba(11, 11, 15, 0.90);
       --bg-card: rgba(255, 255, 255, 0.04);
       --bg-card-hover: rgba(255, 255, 255, 0.08);
       --bg-input: rgba(255, 255, 255, 0.06);
@@ -41,7 +41,7 @@
       --border: rgba(255, 255, 255, 0.09);
       --border-strong: rgba(255, 255, 255, 0.20);
       --accent: #F3F2EE;
-      --accent-ink: #070709;
+      --accent-ink: #050507;
       --pill-bg: rgba(255, 255, 255, 0.07);
       --slider-track: rgba(255, 255, 255, 0.16);
     }
@@ -62,27 +62,15 @@
     }
     body.display-mode .shell { grid-template-columns: minmax(0, 1fr) 0px; }
 
-    /* LEFT: CLEAN DISPLAY STAGE FOR CAMERA SCANNING */
     .stage {
-      position: relative;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      padding: 22px 28px;
-      height: 100vh;
-      overflow: hidden;
+      position: relative; min-width: 0;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      padding: 22px 28px; height: 100vh; overflow: hidden;
     }
 
     .topbar {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      z-index: 10;
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; z-index: 10;
     }
 
     .brand { display: flex; flex-direction: column; gap: 2px; user-select: none; }
@@ -116,47 +104,27 @@
     .btn:hover { background: var(--bg-card-hover); transform: translateY(-1px); }
     .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
-    /* ORB */
     .orb-wrap {
-      position: relative;
-      flex: 1;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 0;
+      position: relative; flex: 1; width: 100%;
+      display: flex; align-items: center; justify-content: center; min-height: 0;
     }
     .orb-box {
-      width: min(64vh, 540px, 84vw);
-      height: min(64vh, 540px, 84vw);
-      position: relative;
-      transition: width 0.55s var(--ease), height 0.55s var(--ease);
+      width: min(64vh, 540px, 84vw); height: min(64vh, 540px, 84vw);
+      position: relative; transition: width 0.55s var(--ease), height 0.55s var(--ease);
     }
     body.display-mode .orb-box {
-      width: min(74vh, 620px, 88vw);
-      height: min(74vh, 620px, 88vw);
+      width: min(74vh, 620px, 88vw); height: min(74vh, 620px, 88vw);
     }
-    #auraCanvas {
-      width: 100%; height: 100%; display: block; pointer-events: none;
-    }
+    #auraCanvas { width: 100%; height: 100%; display: block; pointer-events: none; }
 
-    /* GROUND TRUTH FOOTER (so you can compare what the camera reads!) */
     .truth-footer {
       display: flex; flex-direction: column; align-items: center; gap: 9px;
       max-width: 600px; width: 100%; z-index: 10;
     }
-    .truth-title {
-      font-family: var(--serif); font-size: clamp(20px, 2.3vw, 27px);
-      font-style: italic; font-weight: 400; text-align: center;
-    }
-    .truth-bar {
-      width: min(320px, 80%); height: 4px; border-radius: 999px;
-      overflow: hidden; display: flex; background: var(--border);
-    }
+    .truth-title { font-family: var(--serif); font-size: clamp(20px, 2.3vw, 27px); font-style: italic; font-weight: 400; text-align: center; }
+    .truth-bar { width: min(320px, 80%); height: 4px; border-radius: 999px; overflow: hidden; display: flex; background: var(--border); }
     .truth-seg { height: 100%; transition: width 0.5s var(--ease); }
-    .truth-chips {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
-    }
+    .truth-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
     .chip {
       display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
       border-radius: 999px; border: 1px solid var(--border); background: var(--bg-card);
@@ -168,21 +136,15 @@
     body.display-mode .brand { opacity: 0.35; }
     body.display-mode .truth-chips { opacity: 0.75; }
 
-    /* RIGHT SIDEBAR */
     .panel {
-      height: 100vh;
-      background: var(--bg-panel);
-      border-left: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      height: 100vh; background: var(--bg-panel); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden;
       transition: opacity 0.45s var(--ease), transform 0.55s var(--ease);
     }
     body.display-mode .panel { opacity: 0; transform: translateX(40px); pointer-events: none; }
 
     .panel-head {
-      padding: 18px 20px 12px;
-      border-bottom: 1px solid var(--border);
+      padding: 18px 20px 12px; border-bottom: 1px solid var(--border);
       display: flex; flex-direction: column; gap: 11px; flex-shrink: 0;
     }
     .panel-row { display: flex; justify-content: space-between; align-items: center; }
@@ -206,18 +168,13 @@
     .pane { display: none; flex-direction: column; gap: 10px; }
     .pane.active { display: flex; }
 
-    .kicker {
-      font-size: 10px; font-weight: 600; letter-spacing: 0.14em;
-      text-transform: uppercase; color: var(--ink-tertiary);
-    }
+    .kicker { font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-tertiary); }
 
-    /* Presets Grid */
     .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
     .preset-btn {
       padding: 10px 11px; border-radius: 11px; border: 1px solid var(--border);
       background: var(--bg-card); color: var(--ink); text-align: left;
-      cursor: pointer; display: flex; align-items: center; gap: 9px;
-      transition: all 0.2s;
+      cursor: pointer; display: flex; align-items: center; gap: 9px; transition: all 0.2s;
     }
     .preset-btn:hover { background: var(--bg-card-hover); border-color: var(--border-strong); transform: translateY(-1px); }
     .mini-orb { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(128,128,128,0.2); }
@@ -225,7 +182,6 @@
     .preset-name { font-size: 11.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .preset-sub { font-size: 9.5px; color: var(--ink-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Family Sliders */
     .fam-row {
       padding: 9px 11px; border-radius: 11px; border: 1px solid var(--border);
       background: var(--bg-card); display: flex; flex-direction: column; gap: 6px;
@@ -245,7 +201,6 @@
       background: var(--ink); border: 2px solid var(--bg);
     }
 
-    /* Perfume List */
     .search {
       width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--bg-input); color: var(--ink); font-family: var(--sans); font-size: 12px; outline: none;
@@ -332,10 +287,10 @@
 
       <div class="panel-body">
         <div class="pane active" id="pane-presets">
-          <span class="kicker">Clique para testar a leitura no outro celular</span>
+          <span class="kicker">Clique para testar a leitura no celular</span>
           <div class="preset-grid" id="presetGrid"></div>
           <p style="font-size:11px;line-height:1.5;color:var(--ink-secondary);margin-top:4px;">
-            Dica: toque em <strong>Tela Limpa</strong> no topo para deixar somente a esfera no fundo branco ou preto e aponte o <strong>leitor.html</strong> no celular para esta tela.
+            Paletas calibradas para <strong>não estourar para branco na câmera</strong> (mesmo em tons clarinhos como Aquático e Cítrico) e com <strong>glow mínimo no Noir</strong> para borda cirúrgica.
           </p>
         </div>
 
@@ -356,24 +311,28 @@
 
   <script>
     /* =========================================================================
-       PALETA ISO-MATIZ OKLCH (IDÊNTICA AO LEITOR.HTML)
+       PALETA ISO-MATIZ ANTI-CLIPPING (CÂMERA-SAFE — IDÊNTICA AO LEITOR.HTML)
+       - Cores cromáticas mantêm Chroma saudável (nunca estouram para branco
+         na lente da câmera) com variação sutil de vapor iso-matiz.
+       - Almíscar (prata-seda frio) e Floral Branco (marfim-champanhe quente)
+         têm assinaturas claras e inconfundíveis!
     ========================================================================= */
     const FAMILIES = [
-      { id: 'citrus',      idx: 0,  name: 'Cítricos',               short: 'Cítrico',          colors: ['#FFE038', '#FFF28C', '#EBBE14'], vol: 1.28 },
-      { id: 'green',       idx: 1,  name: 'Verdes & Botânicos',     short: 'Verde',            colors: ['#2AD68B', '#7CF2BC', '#13A868'], vol: 1.15 },
-      { id: 'aquatic',     idx: 2,  name: 'Aquáticos & Aquosos',    short: 'Aquático',         colors: ['#5EE6FF', '#B5F6FF', '#22C2E6'], vol: 1.22 },
-      { id: 'aromatic',    idx: 3,  name: 'Aromáticos & Fougère',   short: 'Aromático',        colors: ['#6F86FA', '#ABB9FF', '#4961D6'], vol: 1.10 },
-      { id: 'musk',        idx: 4,  name: 'Almiscarados & Pele',    short: 'Almíscar',         colors: ['#DCE1EA', '#F4F6FA', '#B4BDCB'], vol: 0.88 },
-      { id: 'whiteFloral', idx: 5,  name: 'Florais Brancos',        short: 'Floral Branco',    colors: ['#FFF5DE', '#FFFCF2', '#E5D5B5'], vol: 0.96 },
-      { id: 'roseFloral',  idx: 6,  name: 'Florais Rosados & Íris', short: 'Floral Rosa',      colors: ['#F478B6', '#FFC0E0', '#CF468B'], vol: 0.94 },
-      { id: 'fruity',      idx: 7,  name: 'Frutados & Suculentos',  short: 'Frutado',          colors: ['#FF8266', '#FFC0AE', '#E05144'], vol: 1.06 },
-      { id: 'freshSpice',  idx: 8,  name: 'Especiados Frescos',     short: 'Especiado Fresco', colors: ['#FF9C38', '#FFCA82', '#DB7416'], vol: 1.04 },
-      { id: 'warmSpice',   idx: 9,  name: 'Especiados Quentes',     short: 'Especiado Quente', colors: ['#DC382C', '#F4766A', '#A81F1A'], vol: 0.82 },
-      { id: 'amber',       idx: 10, name: 'Âmbar & Orientais',      short: 'Âmbar',            colors: ['#E8961E', '#FFCA6B', '#B8690A'], vol: 0.76 },
-      { id: 'gourmand',    idx: 11, name: 'Gourmand & Baunilha',    short: 'Baunilha',         colors: ['#E8C688', '#FAE7BE', '#BD9757'], vol: 0.78 },
-      { id: 'woody',       idx: 12, name: 'Amadeirados Nobres',     short: 'Amadeirado',       colors: ['#B57E4F', '#D9AE84', '#85552E'], vol: 0.72 },
-      { id: 'oud',         idx: 13, name: 'Oud & Resinas Místicas', short: 'Oud & Incenso',    colors: ['#5E3A78', '#8F6AA8', '#3B2050'], vol: 0.62 },
-      { id: 'leather',     idx: 14, name: 'Couro & Defumados',      short: 'Couro & Fumaça',   colors: ['#6E3A2A', '#9A6352', '#472117'], vol: 0.65 }
+      { id: 'citrus',      idx: 0,  name: 'Cítricos',               short: 'Cítrico',          colors: ['#FFD92E', '#FFE966', '#E5B510'], vol: 1.28 },
+      { id: 'green',       idx: 1,  name: 'Verdes & Botânicos',     short: 'Verde',            colors: ['#24D488', '#5EEBA9', '#12A867'], vol: 1.15 },
+      { id: 'aquatic',     idx: 2,  name: 'Aquáticos & Aquosos',    short: 'Aquático',         colors: ['#4ADFF8', '#7EEBFF', '#1EC0E2'], vol: 1.22 },
+      { id: 'aromatic',    idx: 3,  name: 'Aromáticos & Fougère',   short: 'Aromático',        colors: ['#6C84F8', '#98AAFF', '#475FD4'], vol: 1.10 },
+      { id: 'musk',        idx: 4,  name: 'Almiscarados & Pele',    short: 'Almíscar',         colors: ['#CFD6E2', '#E2E7F0', '#AEB7C7'], vol: 0.88 },
+      { id: 'whiteFloral', idx: 5,  name: 'Florais Brancos',        short: 'Floral Branco',    colors: ['#F2E2BE', '#F9EED6', '#DBC698'], vol: 0.96 },
+      { id: 'roseFloral',  idx: 6,  name: 'Florais Rosados & Íris', short: 'Floral Rosa',      colors: ['#F272B2', '#FF9ED0', '#CC4488'], vol: 0.94 },
+      { id: 'fruity',      idx: 7,  name: 'Frutados & Suculentos',  short: 'Frutado',          colors: ['#FF7E61', '#FFA690', '#DC4D3E'], vol: 1.06 },
+      { id: 'freshSpice',  idx: 8,  name: 'Especiados Frescos',     short: 'Especiado Fresco', colors: ['#FF9633', '#FFB86B', '#D97014'], vol: 1.04 },
+      { id: 'warmSpice',   idx: 9,  name: 'Especiados Quentes',     short: 'Especiado Quente', colors: ['#DC362B', '#F06458', '#A61D18'], vol: 0.82 },
+      { id: 'amber',       idx: 10, name: 'Âmbar & Orientais',      short: 'Âmbar',            colors: ['#E8941C', '#F8B94E', '#B56609'], vol: 0.76 },
+      { id: 'gourmand',    idx: 11, name: 'Gourmand & Baunilha',    short: 'Baunilha',         colors: ['#DFBA74', '#EED198', '#B58E4C'], vol: 0.78 },
+      { id: 'woody',       idx: 12, name: 'Amadeirados Nobres',     short: 'Amadeirado',       colors: ['#B37A4B', '#CFA076', '#85532C'], vol: 0.72 },
+      { id: 'oud',         idx: 13, name: 'Oud & Resinas Místicas', short: 'Oud & Incenso',    colors: ['#5E3A78', '#8660A0', '#3C2152'], vol: 0.62 },
+      { id: 'leather',     idx: 14, name: 'Couro & Defumados',      short: 'Couro & Fumaça',   colors: ['#6E3A2A', '#945D4C', '#472117'], vol: 0.65 }
     ];
     const FAMILY_MAP = Object.fromEntries(FAMILIES.map(f => [f.id, f]));
 
@@ -405,19 +364,16 @@
     const QUICK_PRESETS = [
       { name: '100% Aquático', sub: 'Azul clarinho puro', map: { aquatic: 100 } },
       { name: '100% Cítrico', sub: 'Amarelo solar puro', map: { citrus: 100 } },
-      { name: '50% Aquát. + 50% Cítr.', sub: 'Teste clássico 2 cores', map: { aquatic: 50, citrus: 50 } },
+      { name: '50% Aquát. + 50% Cítr.', sub: 'Teste 2 cores', map: { aquatic: 50, citrus: 50 } },
       { name: '100% Verde', sub: 'Botânico esmeralda', map: { green: 100 } },
+      { name: '100% Floral Branco', sub: 'Teste marfim real', map: { whiteFloral: 100 } },
+      { name: '100% Almíscar', sub: 'Teste prata-seda real', map: { musk: 100 } },
       { name: 'Aquático + Verde', sub: 'Vizinhos olfativos', map: { aquatic: 60, green: 40 } },
       { name: '100% Floral Rosa', sub: 'Rosa pétala puro', map: { roseFloral: 100 } },
-      { name: 'Rosa + Baunilha', sub: 'Floral doce', map: { roseFloral: 55, gourmand: 45 } },
-      { name: 'Oud + Couro', sub: 'Índigo & tabaco escuro', map: { oud: 55, leather: 45 } },
-      { name: 'Âmbar + Açafrão', sub: 'Ouro & carmesim', map: { amber: 55, warmSpice: 45 } },
-      { name: 'Lavanda Aromática', sub: 'Azul lavanda puro', map: { aromatic: 100 } }
+      { name: 'Oud + Couro', sub: 'Índigo & tabaco', map: { oud: 55, leather: 45 } },
+      { name: 'Âmbar + Açafrão', sub: 'Ouro & carmesim', map: { amber: 55, warmSpice: 45 } }
     ];
 
-    /* =========================================================================
-       OKLAB CONVERSIONS
-    ========================================================================= */
     function srgbToLinear(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
     function hexToOklab(hex) {
       const n = parseInt(hex.slice(1), 16);
@@ -440,9 +396,6 @@
       return `radial-gradient(circle at 30% 28%, ${c3} 0%, ${c1} 55%, ${c2} 100%)`;
     }
 
-    /* =========================================================================
-       STATE & SPECTRAL TARGET (CONSERVED AREA)
-    ========================================================================= */
     const state = {
       theme: 'light',
       accords: Object.fromEntries(FAMILIES.map(f => [f.id, 0])),
@@ -451,7 +404,7 @@
 
     const target = {
       core: Array.from({ length: 8 }, () => [0.85, -0.1, -0.05]),
-      light: Array.from({ length: 8 }, () => [0.92, -0.05, -0.03]),
+      light: Array.from({ length: 8 }, () => [0.90, -0.08, -0.04]),
       deep: Array.from({ length: 8 }, () => [0.75, -0.11, -0.06]),
       weights: new Float32Array(8),
       bounds: new Float32Array(8),
@@ -471,10 +424,7 @@
       if (total <= 0.01) raw.aquatic = 100;
 
       const normSum = Object.values(raw).reduce((a, b) => a + b, 0) || 1;
-      const byW = FAMILIES
-        .map(f => ({ f, w: raw[f.id] / normSum }))
-        .filter(x => x.w > 0.005)
-        .sort((a, b) => b.w - a.w);
+      const byW = FAMILIES.map(f => ({ f, w: raw[f.id] / normSum })).filter(x => x.w > 0.005).sort((a, b) => b.w - a.w);
 
       target.breakdown = byW;
       target.vol = byW.reduce((acc, x) => acc + x.f.vol * x.w, 0);
@@ -509,18 +459,12 @@
     function updateTruthUI() {
       const top = target.breakdown.slice(0, 2).map(x => x.f.short).join(' & ');
       document.getElementById('truthTitle').textContent = top || 'Aquático';
-
-      const bar = document.getElementById('truthBar');
-      const chips = document.getElementById('truthChips');
-      bar.innerHTML = '';
-      chips.innerHTML = '';
+      const bar = document.getElementById('truthBar'), chips = document.getElementById('truthChips');
+      bar.innerHTML = ''; chips.innerHTML = '';
       target.breakdown.slice(0, 5).forEach(x => {
         const seg = document.createElement('div');
-        seg.className = 'truth-seg';
-        seg.style.width = `${(x.w * 100).toFixed(2)}%`;
-        seg.style.background = x.f.colors[0];
+        seg.className = 'truth-seg'; seg.style.width = `${(x.w * 100).toFixed(2)}%`; seg.style.background = x.f.colors[0];
         bar.appendChild(seg);
-
         const c = document.createElement('span');
         c.className = 'chip';
         c.innerHTML = `<span class="chip-dot" style="background:${x.f.colors[0]}"></span><span>${x.f.short}</span><span class="chip-pct">${Math.round(x.w * 100)}%</span>`;
@@ -529,7 +473,7 @@
     }
 
     /* =========================================================================
-       WEBGL SHADER (INCOMPRESSIBLE CURL FLOW + ZERO BLACK EDGE)
+       WEBGL SHADER — BORDA CIRÚRGICA (GLOW REDUZIDO NO NOIR + SEM BRANCO 3D)
     ========================================================================= */
     const canvas = document.getElementById('auraCanvas');
     const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
@@ -606,8 +550,9 @@
         float uu = (x*ch + asin(x) + 1.57079632) / 3.14159265;
         float yn = clamp(pr.y / max(0.22, ch), -1.0, 1.0);
         veil = snoise(vec3(q*1.15, t*0.09+2.1));
-        float sp = clamp(0.5 + yn*0.34 + veil*0.14, 0.0, 1.0);
-        float blur = 0.092;
+        // Gentle iso-hue vapor breath (keeps chroma rich, never clips to white on phone cameras!)
+        float sp = clamp(0.5 + yn*0.28 + veil*0.12, 0.0, 1.0);
+        float blur = 0.088;
         vec3 sumLab = vec3(0.0); float sumW = 0.0; float cPrev = 0.0;
         for(int i=0; i<8; i++){
           float cCurr = uBounds[i];
@@ -623,19 +568,20 @@
 
       void main(){
         vec2 uv = (gl_FragCoord.xy - 0.5*uRes) / min(uRes.x, uRes.y);
-        float orbR = 0.36;
+        float orbR = 0.39;
         vec2 p = uv / orbR;
         float r = length(p);
         float aa = 1.5 / (min(uRes.x, uRes.y) * orbR);
         float mask = 1.0 - smoothstep(1.0-aa, 1.0+aa, r);
-        float win = smoothstep(1.36, 1.0, r); win *= win;
+        float win = smoothstep(1.24, 1.0, r); win *= win;
 
+        // Ultra-minimal restrained aura glow (especially subtle on Noir so camera sees crisp sphere edge!)
         vec3 hRgb = vec3(0.0); float hA = 0.0;
-        if(r < 1.37){
+        if(r < 1.25){
           float hv; vec3 hLab = sampleAura(p/max(r,1.0)*0.96, uTime*0.9, hv);
           hRgb = linearToSrgb(oklabToLinear(hLab));
-          float od = max(0.0, r - 0.97);
-          hA = mix(exp(-od*7.5)*0.13, exp(-od*4.6)*0.36, uDark) * win * (1.0 - mask);
+          float od = max(0.0, r - 0.99);
+          hA = mix(exp(-od*11.0)*0.07, exp(-od*10.5)*0.11, uDark) * win * (1.0 - mask);
         }
         vec3 rgb = hRgb; float a = hA;
         if(r < 1.0 + aa*2.0){
@@ -643,10 +589,11 @@
           vec2 pIn = p * (rs / max(r, 0.0001));
           float z = sqrt(max(0.0, 1.0 - rs*rs));
           float veil; vec3 lab = sampleAura(pIn, uTime, veil);
-          lab.x += veil * 0.015;
-          float diff = clamp(dot(vec3(pIn, z), normalize(vec3(0.50, 0.56, 0.66))), 0.0, 1.0);
-          vec3 lL = lab; lL.x = clamp(lL.x + diff*0.044 - (1.0-diff)*0.024, 0.14, 0.985);
-          vec3 lD = lab; lD.x = clamp(lD.x*0.97 + exp(-rs*rs*0.8)*0.065 - (1.0-diff)*0.036, 0.10, 0.96);
+          // Very gentle velvet shading — zero fake white 3D specular highlight!
+          lab.x += veil * 0.010;
+          float diff = clamp(dot(vec3(pIn, z), normalize(vec3(0.45, 0.55, 0.70))), 0.0, 1.0);
+          vec3 lL = lab; lL.x = clamp(lL.x + (diff - 0.5)*0.024, 0.14, 0.95);
+          vec3 lD = lab; lD.x = clamp(lD.x + (diff - 0.5)*0.028, 0.12, 0.93);
           vec3 oRgb = linearToSrgb(oklabToLinear(mix(lL, lD, uDark)));
           rgb = mix(hRgb, oRgb, mask); a = max(hA, mask);
         }
@@ -738,9 +685,6 @@
       requestAnimationFrame(loop);
     }
 
-    /* =========================================================================
-       UI BUILDERS
-    ========================================================================= */
     function renderPresets() {
       const grid = document.getElementById('presetGrid');
       grid.innerHTML = '';
@@ -801,7 +745,6 @@
       });
     }
 
-    // Events
     document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => {
       state.theme = b.dataset.themeSet;
       document.documentElement.setAttribute('data-theme', state.theme);
@@ -815,16 +758,12 @@
     }));
 
     document.getElementById('searchInput').addEventListener('input', renderPerfumes);
-
     document.getElementById('btnClear').addEventListener('click', () => {
-      state.selectedPerfumes.clear();
-      FAMILIES.forEach(f => state.accords[f.id] = 0);
+      state.selectedPerfumes.clear(); FAMILIES.forEach(f => state.accords[f.id] = 0);
       renderSliders(); renderPerfumes(); recompute();
     });
-
     document.getElementById('btnRandom').addEventListener('click', () => {
-      state.selectedPerfumes.clear();
-      FAMILIES.forEach(f => state.accords[f.id] = 0);
+      state.selectedPerfumes.clear(); FAMILIES.forEach(f => state.accords[f.id] = 0);
       const shuffled = [...FAMILIES].sort(() => Math.random() - 0.5).slice(0, 1 + Math.floor(Math.random() * 3));
       shuffled.forEach(f => state.accords[f.id] = 25 + Math.floor(Math.random() * 75));
       renderSliders(); renderPerfumes(); recompute();
@@ -840,7 +779,7 @@
       const out = document.createElement('canvas');
       out.width = 1000; out.height = 1000;
       const c = out.getContext('2d');
-      c.fillStyle = state.theme === 'dark' ? '#070709' : '#FAFAFA';
+      c.fillStyle = state.theme === 'dark' ? '#050507' : '#FAFAFA';
       c.fillRect(0, 0, 1000, 1000);
       c.drawImage(canvas, 0, 0, 1000, 1000);
       const a = document.createElement('a');
@@ -855,10 +794,8 @@
       mobileBtn.textContent = o ? 'Ver Esfera' : 'Escolher Esfera';
     });
 
-    // Bootstrap with 50% Aquatic + 50% Citrus
     setupGL();
-    state.accords.aquatic = 50;
-    state.accords.citrus = 50;
+    state.accords.aquatic = 100;
     recompute();
     seedImmediate();
     renderPresets();

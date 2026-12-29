@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>AURA — Leitor de Esferas (Câmera)</title>
+  <title>AURA — Leitor de Esferas (Câmera Pro)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
@@ -27,7 +27,7 @@
     }
 
     html[data-theme="dark"] {
-      --bg: #070709;
+      --bg: #050507;
       --bg-card: #101014;
       --bg-soft: rgba(255, 255, 255, 0.06);
       --ink: #F3F2EE;
@@ -36,7 +36,7 @@
       --border: rgba(255, 255, 255, 0.09);
       --border-strong: rgba(255, 255, 255, 0.20);
       --accent: #F3F2EE;
-      --accent-ink: #070709;
+      --accent-ink: #050507;
       --slider-track: rgba(255, 255, 255, 0.16);
     }
 
@@ -51,15 +51,13 @@
     .app {
       max-width: 520px;
       margin: 0 auto;
-      padding: 18px 18px 48px;
+      padding: 18px 18px 52px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 15px;
     }
 
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .brand { display: flex; flex-direction: column; gap: 2px; }
     .brand-title { font-family: var(--serif); font-size: 20px; letter-spacing: 0.18em; text-transform: uppercase; line-height: 1; }
     .brand-sub { font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-tertiary); }
@@ -74,15 +72,9 @@
     }
     .theme-btn.active { background: var(--accent); color: var(--accent-ink); }
 
-    /* CARD */
     .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 17px; display: flex; flex-direction: column; gap: 13px;
     }
 
     .kicker {
@@ -91,32 +83,27 @@
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
 
-    /* MY PROFILE SELECTOR BAR */
-    .my-profile-pills {
-      display: flex; flex-wrap: wrap; gap: 6px;
-    }
+    .my-profile-pills { display: flex; flex-wrap: wrap; gap: 6px; }
     .my-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 11px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--bg-soft);
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--bg-soft);
       color: var(--ink-secondary); font-size: 11px; font-weight: 500; cursor: pointer;
     }
     .my-pill.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
-    /* CAMERA STAGE (APPLE QUICK START STYLE CIRCULAR VIEWFINDER) */
-    .cam-stage {
-      display: flex; flex-direction: column; align-items: center; gap: 13px;
-    }
+    /* CAMERA STAGE WITH AUTO-FOCUS OVERLAY & ZOOM */
+    .cam-stage { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 
     .ring-outer {
       position: relative;
-      width: min(272px, 76vw);
-      height: min(272px, 76vw);
+      width: min(286px, 80vw);
+      height: min(286px, 80vw);
       border-radius: 50%;
       padding: 4px;
-      background: conic-gradient(from 0deg, #5EE6FF, #FFE038, #2AD68B, #F478B6, #5EE6FF);
+      background: conic-gradient(from 0deg, #4ADFF8, #FFD92E, #24D488, #F272B2, #4ADFF8);
       box-shadow: 0 18px 42px -16px rgba(0, 0, 0, 0.28);
+      transition: transform 0.3s var(--ease);
     }
 
     .ring-inner {
@@ -124,46 +111,55 @@
       width: 100%; height: 100%;
       border-radius: 50%;
       overflow: hidden;
-      background: #0B0B0F;
+      background: #08080C;
       display: flex; align-items: center; justify-content: center;
     }
 
     #camVideo {
       width: 100%; height: 100%; object-fit: cover; display: block;
+      transform-origin: center center;
+      transition: transform 0.16s ease-out;
+    }
+
+    #focusOverlay {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 4;
     }
 
     .cam-placeholder {
       position: absolute; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center; gap: 8px; padding: 24px;
-      text-align: center; color: rgba(255,255,255,0.68); font-size: 11.5px; line-height: 1.45;
+      text-align: center; color: rgba(255,255,255,0.72); font-size: 11.5px; line-height: 1.45; z-index: 2;
     }
     .cam-placeholder.hidden { display: none; }
 
-    /* Circular alignment target inside viewfinder (leaves ~16% outer margin for backdrop calibration!) */
-    .reticle {
-      position: absolute;
-      inset: 16%;
-      border-radius: 50%;
-      border: 1.5px dashed rgba(255, 255, 255, 0.72);
-      box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.16);
-      pointer-events: none;
+    /* Zoom Control Bar */
+    .zoom-bar {
+      width: 100%; display: flex; flex-direction: column; gap: 8px;
+      padding: 10px 12px; border-radius: 13px; background: var(--bg-soft); border: 1px solid var(--border);
     }
+    .zoom-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .zoom-presets { display: flex; gap: 5px; }
+    .zoom-pill {
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--ink-secondary);
+      font-family: var(--mono); font-size: 10.5px; padding: 4px 8px; border-radius: 999px; cursor: pointer;
+    }
+    .zoom-pill.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .zoom-val { font-family: var(--mono); font-size: 11px; color: var(--ink); font-weight: 500; }
 
     .live-badge {
       font-size: 11px; color: var(--ink-secondary); text-align: center; min-height: 18px;
       display: inline-flex; align-items: center; gap: 7px;
     }
-    .live-dot {
-      width: 7px; height: 7px; border-radius: 50%; background: var(--ink-tertiary);
-    }
-    .live-dot.on { background: #24D48C; box-shadow: 0 0 0 4px rgba(36,212,140,0.22); }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-tertiary); }
+    .live-dot.on { background: #24D488; box-shadow: 0 0 0 4px rgba(36,212,136,0.22); }
+    .live-dot.locked { background: #4ADFF8; box-shadow: 0 0 0 5px rgba(74,223,248,0.28); }
 
     .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
     .btn {
       padding: 11px 12px; border-radius: 12px; font-family: var(--sans); font-size: 12px;
       font-weight: 500; cursor: pointer; display: inline-flex; align-items: center;
-      justify-content: center; gap: 7px; text-decoration: none;
-      transition: opacity 0.2s, transform 0.2s var(--ease);
+      justify-content: center; gap: 7px; transition: opacity 0.2s, transform 0.2s var(--ease);
     }
     .btn:active { transform: scale(0.98); }
     .btn.primary { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
@@ -180,16 +176,15 @@
     .result-section { display: none; flex-direction: column; gap: 14px; }
     .result-section.active { display: flex; }
 
-    .diag-row {
-      display: grid; grid-template-columns: 88px 1fr; gap: 12px; align-items: center;
-    }
+    .diag-row { display: grid; grid-template-columns: 92px 1fr; gap: 13px; align-items: center; }
     #debugCanvas {
-      width: 88px; height: 88px; border-radius: 14px;
-      border: 1px solid var(--border); background: #0B0B0F; display: block;
+      width: 92px; height: 92px; border-radius: 50%;
+      border: 1.5px solid var(--border-strong); background: transparent; display: block;
+      box-shadow: 0 8px 22px -10px rgba(0,0,0,0.25);
     }
     .diag-info { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-    .diag-title { font-family: var(--serif); font-size: 20px; font-style: italic; line-height: 1.1; }
-    .diag-meta { font-family: var(--mono); font-size: 10px; color: var(--ink-tertiary); }
+    .diag-title { font-family: var(--serif); font-size: 21px; font-style: italic; line-height: 1.1; }
+    .diag-meta { font-family: var(--mono); font-size: 9.5px; color: var(--ink-tertiary); line-height: 1.4; }
 
     .chips { display: flex; flex-wrap: wrap; gap: 5px; }
     .chip {
@@ -199,14 +194,8 @@
     }
     .chip strong { font-family: var(--mono); font-size: 10px; color: var(--ink); font-weight: 500; }
 
-    /* ADAPTED ORB PREVIEW (LIVE CANVAS) */
-    .adapt-stage {
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
-      padding: 8px 0 4px;
-    }
-    #adaptedCanvas {
-      width: 196px; height: 196px; display: block; pointer-events: none;
-    }
+    .adapt-stage { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0 4px; }
+    #adaptedCanvas { width: 196px; height: 196px; display: block; pointer-events: none; }
     .adapt-name { font-family: var(--serif); font-size: 22px; font-style: italic; text-align: center; }
 
     .duo-bar {
@@ -220,7 +209,6 @@
     .affinity-num { font-family: var(--serif); font-size: 28px; font-weight: 500; line-height: 1; text-align: center; }
     .affinity-lbl { font-size: 9px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-tertiary); text-align: center; }
 
-    /* DIRECTION CONTROLS: AFASTAR <-> APROXIMAR */
     .dir-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .dir-btn {
       padding: 8px 6px; border-radius: 10px; border: 1px solid var(--border);
@@ -240,7 +228,6 @@
 
     .range-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--ink-tertiary); }
 
-    /* RECOMMENDATIONS */
     .rec-list { display: flex; flex-direction: column; gap: 8px; }
     .rec-item {
       padding: 11px 12px; border-radius: 14px; border: 1px solid var(--border);
@@ -260,8 +247,8 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-title">Aura · Leitor</span>
-        <span class="brand-sub">Visão Pura por Cor (Sem Dots)</span>
+        <span class="brand-title">Aura · Leitor Pro</span>
+        <span class="brand-sub">Auto-Foco · Sem Fundo · Anti-Branco</span>
       </div>
       <div class="theme-switch">
         <button class="theme-btn active" id="btnLight" data-theme="light">Claro</button>
@@ -272,64 +259,79 @@
     <!-- STEP 1: YOUR OWN PROFILE -->
     <section class="card">
       <div class="kicker">
-        <span>1 · Seu Perfil Olfativo Atual</span>
+        <span>1 · Seu Perfil Olfativo</span>
         <span id="myProfileLabel" style="font-family:var(--mono);">Aquático 100%</span>
       </div>
       <div class="my-profile-pills" id="myPills"></div>
     </section>
 
-    <!-- STEP 2: CAMERA VIEWFINDER -->
+    <!-- STEP 2: PRO CAMERA VIEWFINDER WITH AUTO-ZOOM & LIVE SPHERE LOCK -->
     <section class="card">
       <div class="kicker">
-        <span>2 · Aponte para a Esfera</span>
-        <span id="calBadge" style="font-family:var(--mono);">Oklab / Oklch</span>
+        <span>2 · Foco na Esfera</span>
+        <span id="focusBadge" style="font-family:var(--mono);">Zoom 2.0×</span>
       </div>
 
       <div class="cam-stage">
         <div class="ring-outer">
           <div class="ring-inner">
             <video id="camVideo" autoplay playsinline muted></video>
+            <canvas id="focusOverlay" width="572" height="572"></canvas>
             <div class="cam-placeholder" id="camPlaceholder">
               <strong>Câmera em espera</strong>
-              <span>Toque em "Ativar Câmera ao Vivo" ou use "Tirar Foto" (funciona mesmo sem HTTPS).</span>
+              <span>A câmera já inicia com <strong>Zoom 2.0×</strong> e foco automático na esfera (ignorando o fundo branco/preto ao redor).</span>
             </div>
-            <div class="reticle" aria-hidden="true"></div>
           </div>
+        </div>
+
+        <!-- ZOOM CONTROLS (Starts at 2.0x — optical if available + crisp HD digital crop!) -->
+        <div class="zoom-bar">
+          <div class="zoom-top">
+            <div class="zoom-presets">
+              <button type="button" class="zoom-pill" data-zoom="1.0">1×</button>
+              <button type="button" class="zoom-pill" data-zoom="1.5">1.5×</button>
+              <button type="button" class="zoom-pill active" data-zoom="2.0">2×</button>
+              <button type="button" class="zoom-pill" data-zoom="2.8">2.8×</button>
+              <button type="button" class="zoom-pill" data-zoom="3.5">3.5×</button>
+            </div>
+            <span class="zoom-val" id="zoomReadout">2.0×</span>
+          </div>
+          <input type="range" id="zoomSlider" min="1.0" max="4.0" step="0.1" value="2.0" aria-label="Zoom da câmera" />
         </div>
 
         <div class="live-badge">
           <span class="live-dot" id="liveDot"></span>
-          <span id="liveStatus">Pronto para ler qualquer esfera</span>
+          <span id="liveStatus">Pronto para localizar e isolar a esfera</span>
         </div>
 
         <div class="btn-row">
-          <button type="button" class="btn primary full" id="btnStartCam">Ativar Câmera ao Vivo</button>
-          <button type="button" class="btn primary full" id="btnCaptureBurst" style="display:none;">Capturar & Ler (Média 5 Frames)</button>
-          <button type="button" class="btn secondary" id="btnNativePhoto">Tirar Foto (Câmera Nativa)</button>
+          <button type="button" class="btn primary full" id="btnStartCam">Ativar Câmera ao Vivo (2×)</button>
+          <button type="button" class="btn primary full" id="btnCaptureBurst" style="display:none;">Capturar & Ler Esfera (5 Frames)</button>
+          <button type="button" class="btn secondary" id="btnNativePhoto">Tirar Foto (Nativa)</button>
           <button type="button" class="btn secondary" id="btnPickGallery">Escolher Foto / Print</button>
           <input type="file" id="nativeCamInput" accept="image/*" capture="environment" hidden />
           <input type="file" id="galleryInput" accept="image/*" hidden />
         </div>
 
-        <div class="hint-box" id="camHint">
-          <strong>Dica para melhor leitura:</strong> encaixe a esfera dentro do círculo tracejado deixando uma pequena borda do fundo (branco ou preto) visível ao redor — o leitor usa esse fundo para calibrar o balanço de branco automaticamente!
+        <div class="hint-box">
+          <strong>Leitura inteligente sem fundo:</strong> o detector localiza a borda da esfera, <strong>recorta e ignora 100% do fundo branco/preto externo</strong>, e identifica quando tons claros (ex.: <code>#A8F0FB</code>) pertencem ao mesmo matiz da bolha — eliminando falsos "Almíscar / Floral Branco" sem perder a detecção de perfumes brancos reais!
         </div>
       </div>
     </section>
 
-    <!-- STEP 3: DECODED RESULT + APPROACH / REPEL + RECOMMENDATIONS -->
+    <!-- STEP 3: ISOLATED SPHERE RESULT + APPROACH / REPEL + RECOMMENDATIONS -->
     <section class="result-section" id="resultSection">
       <div class="card">
         <div class="kicker">
-          <span>3 · Esfera Lida pela Câmera</span>
+          <span>3 · Esfera Isolada (Sem Fundo)</span>
           <span id="readCalTag" style="font-family:var(--mono);">—</span>
         </div>
 
         <div class="diag-row">
-          <canvas id="debugCanvas" width="176" height="176"></canvas>
+          <canvas id="debugCanvas" width="184" height="184" title="Esfera recortada sem o fundo"></canvas>
           <div class="diag-info">
             <div class="diag-title" id="readTitle">—</div>
-            <div class="diag-meta" id="readDebugMeta">Kåsa Circle Fit · —</div>
+            <div class="diag-meta" id="readDebugMeta">—</div>
             <div class="chips" id="readChips"></div>
           </div>
         </div>
@@ -387,24 +389,24 @@
 
   <script>
     /* =========================================================================
-       1. MESMA TABELA ISO-MATIZ OKLCH & MATRIZ DE PROXIMIDADE 15x15 DO GERADOR
+       1. TABELA ISO-MATIZ ANTI-CLIPPING (SINCRONIZADA COM GERADOR.HTML)
     ========================================================================= */
     const FAMILIES = [
-      { id: 'citrus',      idx: 0,  name: 'Cítricos',               short: 'Cítrico',          colors: ['#FFE038', '#FFF28C', '#EBBE14'], wheelAngle: 0,   vec: [ 0.95,  0.10,  0.92] },
-      { id: 'green',       idx: 1,  name: 'Verdes & Botânicos',     short: 'Verde',            colors: ['#2AD68B', '#7CF2BC', '#13A868'], wheelAngle: 24,  vec: [ 0.92, -0.35,  0.72] },
-      { id: 'aquatic',     idx: 2,  name: 'Aquáticos & Aquosos',    short: 'Aquático',         colors: ['#5EE6FF', '#B5F6FF', '#22C2E6'], wheelAngle: 48,  vec: [ 1.00, -0.15,  0.95] },
-      { id: 'aromatic',    idx: 3,  name: 'Aromáticos & Fougère',   short: 'Aromático',        colors: ['#6F86FA', '#ABB9FF', '#4961D6'], wheelAngle: 72,  vec: [ 0.74, -0.45,  0.48] },
-      { id: 'musk',        idx: 4,  name: 'Almiscarados & Pele',    short: 'Almíscar',         colors: ['#DCE1EA', '#F4F6FA', '#B4BDCB'], wheelAngle: 96,  vec: [ 0.42,  0.20,  0.75] },
-      { id: 'whiteFloral', idx: 5,  name: 'Florais Brancos',        short: 'Floral Branco',    colors: ['#FFF5DE', '#FFFCF2', '#E5D5B5'], wheelAngle: 120, vec: [ 0.22,  0.78,  0.68] },
-      { id: 'roseFloral',  idx: 6,  name: 'Florais Rosados & Íris', short: 'Floral Rosa',      colors: ['#F478B6', '#FFC0E0', '#CF468B'], wheelAngle: 144, vec: [ 0.10,  0.88,  0.42] },
-      { id: 'fruity',      idx: 7,  name: 'Frutados & Suculentos',  short: 'Frutado',          colors: ['#FF8266', '#FFC0AE', '#E05144'], wheelAngle: 168, vec: [ 0.45,  0.85,  0.56] },
-      { id: 'freshSpice',  idx: 8,  name: 'Especiados Frescos',     short: 'Especiado Fresco', colors: ['#FF9C38', '#FFCA82', '#DB7416'], wheelAngle: 192, vec: [ 0.35, -0.10,  0.25] },
-      { id: 'warmSpice',   idx: 9,  name: 'Especiados Quentes',     short: 'Especiado Quente', colors: ['#DC382C', '#F4766A', '#A81F1A'], wheelAngle: 216, vec: [-0.55,  0.15, -0.42] },
-      { id: 'amber',       idx: 10, name: 'Âmbar & Orientais',      short: 'Âmbar',            colors: ['#E8961E', '#FFCA6B', '#B8690A'], wheelAngle: 240, vec: [-0.60,  0.62, -0.35] },
-      { id: 'gourmand',    idx: 11, name: 'Gourmand & Baunilha',    short: 'Baunilha',         colors: ['#E8C688', '#FAE7BE', '#BD9757'], wheelAngle: 264, vec: [-0.45,  0.95, -0.15] },
-      { id: 'woody',       idx: 12, name: 'Amadeirados Nobres',     short: 'Amadeirado',       colors: ['#B57E4F', '#D9AE84', '#85552E'], wheelAngle: 288, vec: [-0.48, -0.58, -0.45] },
-      { id: 'oud',         idx: 13, name: 'Oud & Resinas Místicas', short: 'Oud & Incenso',    colors: ['#5E3A78', '#8F6AA8', '#3B2050'], wheelAngle: 312, vec: [-0.90, -0.35, -0.90] },
-      { id: 'leather',     idx: 14, name: 'Couro & Defumados',      short: 'Couro & Fumaça',   colors: ['#6E3A2A', '#9A6352', '#472117'], wheelAngle: 336, vec: [-0.92, -0.78, -0.92] }
+      { id: 'citrus',      idx: 0,  name: 'Cítricos',               short: 'Cítrico',          colors: ['#FFD92E', '#FFE966', '#E5B510'], wheelAngle: 0,   vec: [ 0.95,  0.10,  0.92] },
+      { id: 'green',       idx: 1,  name: 'Verdes & Botânicos',     short: 'Verde',            colors: ['#24D488', '#5EEBA9', '#12A867'], wheelAngle: 24,  vec: [ 0.92, -0.35,  0.72] },
+      { id: 'aquatic',     idx: 2,  name: 'Aquáticos & Aquosos',    short: 'Aquático',         colors: ['#4ADFF8', '#7EEBFF', '#1EC0E2'], wheelAngle: 48,  vec: [ 1.00, -0.15,  0.95] },
+      { id: 'aromatic',    idx: 3,  name: 'Aromáticos & Fougère',   short: 'Aromático',        colors: ['#6C84F8', '#98AAFF', '#475FD4'], wheelAngle: 72,  vec: [ 0.74, -0.45,  0.48] },
+      { id: 'musk',        idx: 4,  name: 'Almiscarados & Pele',    short: 'Almíscar',         colors: ['#CFD6E2', '#E2E7F0', '#AEB7C7'], wheelAngle: 96,  vec: [ 0.42,  0.20,  0.75] },
+      { id: 'whiteFloral', idx: 5,  name: 'Florais Brancos',        short: 'Floral Branco',    colors: ['#F2E2BE', '#F9EED6', '#DBC698'], wheelAngle: 120, vec: [ 0.22,  0.78,  0.68] },
+      { id: 'roseFloral',  idx: 6,  name: 'Florais Rosados & Íris', short: 'Floral Rosa',      colors: ['#F272B2', '#FF9ED0', '#CC4488'], wheelAngle: 144, vec: [ 0.10,  0.88,  0.42] },
+      { id: 'fruity',      idx: 7,  name: 'Frutados & Suculentos',  short: 'Frutado',          colors: ['#FF7E61', '#FFA690', '#DC4D3E'], wheelAngle: 168, vec: [ 0.45,  0.85,  0.56] },
+      { id: 'freshSpice',  idx: 8,  name: 'Especiados Frescos',     short: 'Especiado Fresco', colors: ['#FF9633', '#FFB86B', '#D97014'], wheelAngle: 192, vec: [ 0.35, -0.10,  0.25] },
+      { id: 'warmSpice',   idx: 9,  name: 'Especiados Quentes',     short: 'Especiado Quente', colors: ['#DC362B', '#F06458', '#A61D18'], wheelAngle: 216, vec: [-0.55,  0.15, -0.42] },
+      { id: 'amber',       idx: 10, name: 'Âmbar & Orientais',      short: 'Âmbar',            colors: ['#E8941C', '#F8B94E', '#B56609'], wheelAngle: 240, vec: [-0.60,  0.62, -0.35] },
+      { id: 'gourmand',    idx: 11, name: 'Gourmand & Baunilha',    short: 'Baunilha',         colors: ['#DFBA74', '#EED198', '#B58E4C'], wheelAngle: 264, vec: [-0.45,  0.95, -0.15] },
+      { id: 'woody',       idx: 12, name: 'Amadeirados Nobres',     short: 'Amadeirado',       colors: ['#B37A4B', '#CFA076', '#85532C'], wheelAngle: 288, vec: [-0.48, -0.58, -0.45] },
+      { id: 'oud',         idx: 13, name: 'Oud & Resinas Místicas', short: 'Oud & Incenso',    colors: ['#5E3A78', '#8660A0', '#3C2152'], wheelAngle: 312, vec: [-0.90, -0.35, -0.90] },
+      { id: 'leather',     idx: 14, name: 'Couro & Defumados',      short: 'Couro & Fumaça',   colors: ['#6E3A2A', '#945D4C', '#472117'], wheelAngle: 336, vec: [-0.92, -0.78, -0.92] }
     ];
     const FAMILY_MAP = Object.fromEntries(FAMILIES.map(f => [f.id, f]));
     const N_FAM = FAMILIES.length;
@@ -415,10 +417,9 @@
         for (let j = 0; j < N_FAM; j++) {
           if (i === j) { M[i][j] = 1.0; continue; }
           const a = FAMILIES[i], b = FAMILIES[j];
-          const dSem = Math.hypot(a.vec[0] - b.vec[0], a.vec[1] - b.vec[1], a.vec[2] - b.vec[2]);
-          let dAng = Math.abs(a.wheelAngle - b.wheelAngle);
-          if (dAng > 180) dAng = 360 - dAng;
-          M[i][j] = Math.min(0.92, Math.max(0.03, Math.exp(-(dSem * dSem) / 1.55) * 0.72 + Math.exp(-(dAng * dAng) / (68 * 68)) * 0.28));
+          const dSem = Math.hypot(a.vec[0]-b.vec[0], a.vec[1]-b.vec[1], a.vec[2]-b.vec[2]);
+          let dAng = Math.abs(a.wheelAngle - b.wheelAngle); if (dAng > 180) dAng = 360 - dAng;
+          M[i][j] = Math.min(0.92, Math.max(0.03, Math.exp(-(dSem*dSem)/1.55)*0.72 + Math.exp(-(dAng*dAng)/(68*68))*0.28));
         }
       }
       [
@@ -428,8 +429,7 @@
         ['whiteFloral','roseFloral',0.84], ['roseFloral','fruity',0.78], ['amber','gourmand',0.85],
         ['amber','warmSpice',0.82], ['woody','oud',0.82], ['woody','leather',0.78], ['oud','leather',0.86]
       ].forEach(([a, b, v]) => {
-        const i = FAMILY_MAP[a].idx, j = FAMILY_MAP[b].idx;
-        M[i][j] = v; M[j][i] = v;
+        const i = FAMILY_MAP[a].idx, j = FAMILY_MAP[b].idx; M[i][j] = v; M[j][i] = v;
       });
       return M;
     })();
@@ -448,16 +448,14 @@
         if (!a[i] && !b[i]) continue;
         const row = OLFACTORY_AFFINITY[i];
         for (let j = 0; j < N_FAM; j++) {
-          const s = row[j];
-          ab += a[i] * s * b[j]; aa += a[i] * s * a[j]; bb += b[i] * s * b[j];
+          const s = row[j]; ab += a[i]*s*b[j]; aa += a[i]*s*a[j]; bb += b[i]*s*b[j];
         }
       }
       return (aa > 1e-8 && bb > 1e-8) ? Math.max(0, Math.min(1, ab / Math.sqrt(aa * bb))) : 0;
     }
 
     function computeRepulsionVec15(myVec, otherVec, beta) {
-      const r = new Float32Array(N_FAM);
-      let rMax = 0;
+      const r = new Float32Array(N_FAM); let rMax = 0;
       for (let i = 0; i < N_FAM; i++) {
         let s = 0; for (let j = 0; j < N_FAM; j++) s += OLFACTORY_AFFINITY[i][j] * otherVec[j];
         r[i] = s; if (s > rMax) rMax = s;
@@ -494,6 +492,7 @@
       { name: 'Delina', house: 'Parfums de Marly', accords: { roseFloral: 0.48, fruity: 0.26, musk: 0.14, oud: 0.06, woody: 0.06 } },
       { name: 'Chloé Eau de Parfum', house: 'Chloé', accords: { roseFloral: 0.50, whiteFloral: 0.22, fruity: 0.14, gourmand: 0.08, woody: 0.06 } },
       { name: 'Blanche', house: 'Byredo', accords: { musk: 0.54, whiteFloral: 0.26, roseFloral: 0.12, woody: 0.08 } },
+      { name: 'Lazy Sunday Morning', house: 'Maison Margiela', accords: { musk: 0.46, whiteFloral: 0.24, roseFloral: 0.20, fruity: 0.10 } },
       { name: 'Aventus', house: 'Creed', accords: { fruity: 0.34, leather: 0.24, citrus: 0.18, woody: 0.14, amber: 0.10 } },
       { name: 'Lost Cherry', house: 'Tom Ford', accords: { fruity: 0.46, gourmand: 0.24, warmSpice: 0.14, woody: 0.10, roseFloral: 0.06 } },
       { name: 'Santal 33', house: 'Le Labo', accords: { woody: 0.48, freshSpice: 0.18, leather: 0.16, roseFloral: 0.12, musk: 0.06 } },
@@ -512,7 +511,24 @@
     });
 
     /* =========================================================================
-       2. CONVERSÃO OKLAB / OKLCH + VISÃO COMPUTACIONAL PURA POR COR
+       2. MOTOR DE VISÃO PRO — SEGMENTAÇÃO SEM FUNDO + ANTI-BRANCO FANTASMA
+       Resolve dois problemas físicos reais de câmeras apontadas para telas:
+       A) Ignora 100% do fundo branco/preto/monitor externo (Kåsa Circle Fit +
+          recorte interior estrito r <= 0.78 R + filtro de borda).
+       B) Chromatic Hue-Lock Reassignment:
+          - Passo 1 (Pré-varredura): identifica famílias CROMÁTICAS dominantes
+            (pixels com Chroma > 0.065) e seus ângulos de matiz h.
+          - Passo 2 (Classificação Inteligente):
+            * Se um pixel é muito claro/pálido (ex.: #A8F0FB ou azul estourado
+              pela câmera em #E6FAFF) MAS tem o mesmo matiz (±36°) de uma cor
+              cromática forte na esfera, ele é atribuído àquela cor cromática
+              (e NUNCA a Almíscar ou Floral Branco!).
+            * Se um pixel está estourado no teto branco da câmera (R,G,B >= 238)
+              em uma esfera cromática, é descartado como reflexo/clipping de tela.
+            * Por outro lado, se a esfera é REALMENTE Floral Branco ou Almíscar
+              (baixa saturação global, sem matiz azul/verde/rosa dominante), o
+              motor reconhece Floral Branco (marfim quente) e Almíscar (prata
+              frio) com precisão!
     ========================================================================= */
     function srgbToLinear(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
     function srgbToOklab(sr, sg, sb) {
@@ -537,7 +553,8 @@
     const FAMILY_PROTOS = FAMILIES.map(f => {
       const c = hexToOklab(f.colors[0]), l = hexToOklab(f.colors[1]), d = hexToOklab(f.colors[2]);
       const pts = [c, l, d, mixLab(c, l, 0.5), mixLab(c, d, 0.5)].map(lab => ({ lab, lch: toLch(lab) }));
-      return { id: f.id, idx: f.idx, pts };
+      const coreLch = toLch(c);
+      return { id: f.id, idx: f.idx, isNeutral: (f.id === 'musk' || f.id === 'whiteFloral'), coreLch, pts };
     });
 
     function fitCircleKasa(pts) {
@@ -558,98 +575,188 @@
 
     function detectOrbAndBackdrop(imgData, w, h) {
       const d = imgData.data;
-      // Sample outer perimeter ring (around circular viewfinder) for backdrop white/black calibration
-      let bgR=0, bgG=0, bgB=0, bgN=0;
-      const cxMid = w * 0.5, cyMid = h * 0.5, ringR = Math.min(w, h) * 0.45;
-      for (let k = 0; k < 48; k++) {
-        const a = (k / 48) * Math.PI * 2;
-        const px = Math.max(2, Math.min(w-3, Math.round(cxMid + Math.cos(a) * ringR)));
-        const py = Math.max(2, Math.min(h-3, Math.round(cyMid + Math.sin(a) * ringR)));
-        const i = (py * w + px) * 4;
-        bgR += d[i]; bgG += d[i+1]; bgB += d[i+2]; bgN++;
-      }
-      bgR /= bgN; bgG /= bgN; bgB /= bgN;
-      const bgLum = 0.299*bgR + 0.587*bgG + 0.114*bgB;
-      const backdrop = { r: bgR, g: bgG, b: bgB, lum: bgLum };
+      const minDim = Math.min(w, h);
+      const cxMid = w * 0.5, cyMid = h * 0.5;
 
-      // Bounding box of orb distinct from backdrop
-      let minX=w, maxX=0, minY=h, maxY=0, count=0;
-      const s2 = Math.max(1, Math.floor(Math.min(w, h) / 140));
-      for (let y = Math.floor(h*0.06); y < Math.floor(h*0.94); y += s2) {
-        for (let x = Math.floor(w*0.06); x < Math.floor(w*0.94); x += s2) {
-          const i = (y * w + x) * 4;
-          if (Math.hypot(d[i]-bgR, d[i+1]-bgG, d[i+2]-bgB) > 46) {
-            if (x<minX) minX=x; if (x>maxX) maxX=x; if (y<minY) minY=y; if (y>maxY) maxY=y;
-            count++;
+      // Helper: fast pixel -> Oklab + Chroma
+      function pxLab(x, y) {
+        const ix = Math.max(0, Math.min(w - 1, Math.round(x)));
+        const iy = Math.max(0, Math.min(h - 1, Math.round(y)));
+        const i = (iy * w + ix) * 4;
+        const lab = srgbToOklab(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255);
+        return { r: d[i], g: d[i + 1], b: d[i + 2], L: lab[0], a: lab[1], bLab: lab[2], C: Math.hypot(lab[1], lab[2]) };
+      }
+
+      // STEP 1: Locate true sphere seed center (chromatic centroid if sphere has color, else central contrast!)
+      // This completely defeats lens vignetting & monitor bezels at the frame edges!
+      let sumX = 0, sumY = 0, sumW = 0;
+      const stepC = Math.max(2, Math.floor(minDim / 90));
+      for (let y = Math.floor(h * 0.14); y < Math.floor(h * 0.86); y += stepC) {
+        for (let x = Math.floor(w * 0.14); x < Math.floor(w * 0.86); x += stepC) {
+          const p = pxLab(x, y);
+          // Chromatic pixels strongly anchor the true center of colorful spheres (like Aquatic/Citrus/Green/Rose)
+          if (p.C > 0.055) {
+            const wt = Math.pow(p.C - 0.04, 1.5);
+            sumX += x * wt; sumY += y * wt; sumW += wt;
           }
         }
       }
-      if (count < 35 || (maxX - minX) < w * 0.16) {
-        return { circle: { cx: cxMid, cy: cyMid, r: Math.min(w, h) * 0.34 }, backdrop };
+
+      let cx0 = cxMid, cy0 = cyMid;
+      let isChromaticSeed = false;
+      if (sumW > 0.8) {
+        const candX = sumX / sumW, candY = sumY / sumW;
+        if (Math.hypot(candX - cxMid, candY - cyMid) < minDim * 0.28) {
+          cx0 = candX; cy0 = candY;
+          isChromaticSeed = true;
+        }
       }
 
-      const cx0 = (minX+maxX)*0.5, cy0 = (minY+maxY)*0.5, rEst = Math.min(maxX-minX, maxY-minY)*0.5;
+      // STEP 2: INSIDE-OUT 48-ray radial boundary search starting from sphere core!
+      // Walking from core outward finds the REAL sphere-to-backdrop jump (e.g. R=115px)
+      // BEFORE reaching outer screen vignetting or monitor bezels (e.g. R=195px)!
+      const rStart = Math.max(10, Math.floor(minDim * 0.08));
+      const rEnd = Math.floor(minDim * 0.45);
       const edgePts = [];
-      for (let k = 0; k < 36; k++) {
-        const a = (k / 36) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
-        const rMax = Math.min(Math.floor(Math.min(w, h)*0.48), Math.floor(rEst*1.24));
-        const rMin = Math.max(10, Math.floor(rEst*0.70));
-        let hitR = -1;
-        for (let rad = rMax; rad >= rMin; rad--) {
-          const px = Math.round(cx0+ca*rad), py = Math.round(cy0+sa*rad);
-          if (px<2||px>=w-2||py<2||py>=h-2) continue;
-          const i = (py*w+px)*4;
-          if (Math.hypot(d[i]-bgR, d[i+1]-bgG, d[i+2]-bgB) > 64) { hitR = rad; break; }
+
+      // Sample core reference right around (cx0, cy0)
+      const coreSample = pxLab(cx0, cy0);
+
+      for (let k = 0; k < 48; k++) {
+        const ang = (k / 48) * Math.PI * 2;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+
+        // Compute radial Oklab gradient profile along this ray
+        let bestPeakR = -1, bestScore = 0;
+        let firstStrongR = -1;
+
+        for (let rad = rStart; rad <= rEnd - 5; rad += 2) {
+          const pIn  = pxLab(cx0 + ca * (rad - 4), cy0 + sa * (rad - 4));
+          const pOut = pxLab(cx0 + ca * (rad + 4), cy0 + sa * (rad + 4));
+          const pFar = pxLab(cx0 + ca * Math.min(rEnd, rad + 12), cy0 + sa * Math.min(rEnd, rad + 12));
+
+          // Perceptual Oklab jump across boundary
+          const dL = Math.abs(pIn.L - pOut.L);
+          const dChroma = pIn.C - pOut.C; // positive when leaving colorful orb into neutral white/black backdrop!
+          const dE = Math.hypot((pIn.L - pOut.L) * 0.9, (pIn.a - pOut.a) * 2.2, (pIn.bLab - pOut.bLab) * 2.2);
+
+          // True sphere boundary criterion:
+          // (a) For chromatic spheres: sharp drop from chromatic interior into low-chroma backdrop (pOut.C < 0.045 & pFar.C < 0.045)
+          // (b) For neutral spheres (Musk/WhiteFloral): sharp luminance/color jump into distinct backdrop
+          let score = 0;
+          if (isChromaticSeed) {
+            if (pIn.C > 0.042 && pOut.C < 0.048 && pFar.C < 0.052 && dChroma > 0.022) {
+              score = dE + dChroma * 2.4;
+            }
+          } else {
+            if (dE > 0.085) {
+              // Ensure pOut and pFar are relatively uniform (the backdrop, not internal texture)
+              const bgUniform = Math.hypot(pOut.L - pFar.L, pOut.a - pFar.a, pOut.bLab - pFar.bLab);
+              if (bgUniform < 0.065) score = dE + dL * 0.6;
+            }
+          }
+
+          if (score > bestScore) {
+            bestScore = score;
+            bestPeakR = rad;
+          }
+          // Lock onto the FIRST strong orb->backdrop transition walking inside-out (never jumps out to monitor bezel!)
+          if (firstStrongR < 0 && score > (isChromaticSeed ? 0.16 : 0.14)) {
+            firstStrongR = rad;
+            // Search just +10px more to refine the exact peak of this first edge, then STOP!
+            let locBestR = rad, locBestS = score;
+            for (let r2 = rad + 1; r2 <= Math.min(rEnd - 5, rad + 10); r2++) {
+              const aIn  = pxLab(cx0 + ca * (r2 - 3), cy0 + sa * (r2 - 3));
+              const aOut = pxLab(cx0 + ca * (r2 + 3), cy0 + sa * (r2 + 3));
+              const s2 = Math.hypot((aIn.L - aOut.L) * 0.9, (aIn.a - aOut.a) * 2.2, (aIn.bLab - aOut.bLab) * 2.2) + Math.max(0, aIn.C - aOut.C) * 2.0;
+              if (s2 > locBestS) { locBestS = s2; locBestR = r2; }
+            }
+            bestPeakR = locBestR;
+            bestScore = locBestS;
+            break;
+          }
         }
-        if (hitR < 0) continue;
-        let bestG = -1, bestR = hitR;
-        const lo = Math.max(rMin+2, hitR-20, Math.round(rEst*0.84));
-        for (let rad = Math.min(rMax-2, hitR+6); rad >= lo; rad--) {
-          const i1 = (Math.round(cy0+sa*(rad-2))*w + Math.round(cx0+ca*(rad-2)))*4;
-          const i2 = (Math.round(cy0+sa*(rad+2))*w + Math.round(cx0+ca*(rad+2)))*4;
-          const g = Math.hypot(d[i1]-d[i2], d[i1+1]-d[i2+1], d[i1+2]-d[i2+2]);
-          if (g > bestG) { bestG = g; bestR = rad; }
+
+        if (bestPeakR > 0 && bestScore > 0.10) {
+          edgePts.push([cx0 + ca * bestPeakR, cy0 + sa * bestPeakR]);
         }
-        if (bestG > 16) edgePts.push([cx0+ca*bestR, cy0+sa*bestR]);
       }
 
+      // STEP 3: Two-pass Kåsa Circle Fit with Outlier Trimming
+      let circle = { cx: cx0, cy: cy0, r: minDim * 0.28 };
+      let locked = false;
       const p1 = fitCircleKasa(edgePts);
-      if (p1 && p1.r > w*0.14 && p1.r < w*0.48) {
-        const res = edgePts.map(pt => ({ pt, err: Math.abs(Math.hypot(pt[0]-p1.cx, pt[1]-p1.cy) - p1.r) })).sort((a,b)=>a.err-b.err);
-        const p2 = fitCircleKasa(res.slice(0, Math.max(8, Math.floor(res.length*0.72))).map(x=>x.pt));
-        if (p2 && p2.r > w*0.14 && p2.r < w*0.48) return { circle: p2, backdrop };
-        return { circle: p1, backdrop };
+      if (p1 && p1.r > minDim * 0.09 && p1.r < minDim * 0.46) {
+        const res = edgePts.map(pt => ({ pt, err: Math.abs(Math.hypot(pt[0] - p1.cx, pt[1] - p1.cy) - p1.r) }))
+          .sort((a, b) => a.err - b.err);
+        const keep = res.slice(0, Math.max(10, Math.floor(res.length * 0.72)));
+        const p2 = fitCircleKasa(keep.map(x => x.pt));
+        const meanErr = keep.reduce((a, x) => a + x.err, 0) / keep.length;
+        if (p2 && p2.r > minDim * 0.09 && p2.r < minDim * 0.46) {
+          circle = p2;
+          locked = edgePts.length >= 18 && meanErr < p2.r * 0.075;
+        } else {
+          circle = p1;
+          locked = edgePts.length >= 18 && meanErr < p1.r * 0.085;
+        }
       }
-      return { circle: { cx: cx0, cy: cy0, r: rEst }, backdrop };
+
+      // STEP 4: Measure LOCAL Backdrop immediately outside the detected sphere (r = 1.14 R .. 1.24 R)!
+      // Completely ignores dark camera vignetting at outer corners — calibrates exact screen white/black!
+      const rVals = [], gVals = [], bVals = [];
+      for (let k = 0; k < 36; k++) {
+        const a = (k / 36) * Math.PI * 2;
+        for (const mult of [1.14, 1.22]) {
+          const px = Math.round(circle.cx + Math.cos(a) * circle.r * mult);
+          const py = Math.round(circle.cy + Math.sin(a) * circle.r * mult);
+          if (px < 2 || px >= w - 2 || py < 2 || py >= h - 2) continue;
+          const i = (py * w + px) * 4;
+          rVals.push(d[i]); gVals.push(d[i + 1]); bVals.push(d[i + 2]);
+        }
+      }
+      let bgR = 245, bgG = 245, bgB = 245;
+      if (rVals.length >= 8) {
+        rVals.sort((a, b) => a - b); gVals.sort((a, b) => a - b); bVals.sort((a, b) => a - b);
+        const mid = Math.floor(rVals.length * 0.5);
+        bgR = rVals[mid]; bgG = gVals[mid]; bgB = bVals[mid];
+      }
+      const bgLum = 0.299 * bgR + 0.587 * bgG + 0.114 * bgB;
+
+      return { circle, backdrop: { r: bgR, g: bgG, b: bgB, lum: bgLum }, locked };
     }
 
     function analyzeCanvasFrame(srcCanvas) {
       const w = srcCanvas.width, h = srcCanvas.height;
       const ctx = srcCanvas.getContext('2d', { willReadFrequently: true });
       const imgData = ctx.getImageData(0, 0, w, h);
-      const { circle, backdrop } = detectOrbAndBackdrop(imgData, w, h);
+      const { circle, backdrop, locked } = detectOrbAndBackdrop(imgData, w, h);
       const d = imgData.data;
 
-      // Auto Camera Color Calibration from Backdrop
+      // Backdrop-based Camera Color Calibration
       let gR=1, gG=1, gB=1, bR=0, bG=0, bB=0, calLabel='Neutra';
-      if (backdrop.lum > 165) {
+      const isLightBackdrop = backdrop.lum > 165;
+      if (isLightBackdrop) {
         const target = 250;
         gR = Math.max(0.80, Math.min(1.26, target / Math.max(115, backdrop.r)));
         gG = Math.max(0.80, Math.min(1.26, target / Math.max(115, backdrop.g)));
         gB = Math.max(0.80, Math.min(1.26, target / Math.max(115, backdrop.b)));
         calLabel = 'Von Kries WB';
       } else if (backdrop.lum < 72) {
-        bR = Math.max(0, backdrop.r - 7) * 0.85;
-        bG = Math.max(0, backdrop.g - 7) * 0.85;
-        bB = Math.max(0, backdrop.b - 9) * 0.85;
+        bR = Math.max(0, backdrop.r - 6) * 0.85;
+        bG = Math.max(0, backdrop.g - 6) * 0.85;
+        bB = Math.max(0, backdrop.b - 8) * 0.85;
         calLabel = 'Black-Point Noir';
       }
 
-      const acc = new Float32Array(N_FAM);
-      const rad = circle.r * 0.88;
-      const step = Math.max(2, Math.floor((rad * 2) / 68));
-      let samples = 0;
+      // STRICT INNER CORE SAMPLING (r <= 0.80 R):
+      // Completely excludes white/dark backdrop bleed and lens glow around sphere rim!
+      const rad = circle.r * 0.80;
+      const step = Math.max(2, Math.floor((rad * 2) / 64));
+      const pixels = [];
+      let chromCount = 0;
+      let clippedWhiteSkipped = 0;
 
+      // Pass 1: Collect strictly interior pixels (ignoring any stray backdrop pixel!)
       for (let py = Math.floor(circle.cy - rad); py <= Math.ceil(circle.cy + rad); py += step) {
         if (py < 0 || py >= h) continue;
         for (let px = Math.floor(circle.cx - rad); px <= Math.ceil(circle.cx + rad); px += step) {
@@ -657,60 +764,151 @@
           const dx = px - circle.cx, dy = py - circle.cy;
           if (dx*dx + dy*dy > rad*rad) continue;
           const idx = (py * w + px) * 4;
-          const sr = Math.max(0, Math.min(1, ((d[idx]   - bR) * gR) / 255));
-          const sg = Math.max(0, Math.min(1, ((d[idx+1] - bG) * gG) / 255));
-          const sb = Math.max(0, Math.min(1, ((d[idx+2] - bB) * gB) / 255));
+          const rawR = d[idx], rawG = d[idx+1], rawB = d[idx+2];
+
+          // Exclude pixels practically identical to the white backdrop (if backdrop is bright white)
+          if (isLightBackdrop && Math.hypot(rawR - backdrop.r, rawG - backdrop.g, rawB - backdrop.b) < 14) {
+            clippedWhiteSkipped++;
+            continue;
+          }
+
+          const sr = Math.max(0, Math.min(1, ((rawR - bR) * gR) / 255));
+          const sg = Math.max(0, Math.min(1, ((rawG - bG) * gG) / 255));
+          const sb = Math.max(0, Math.min(1, ((rawB - bB) * gB) / 255));
           const lab = srgbToOklab(sr, sg, sb);
           const lch = toLch(lab);
-          const chroma = lch[1], hue = lch[2];
+          const isBlownHighlight = (rawR >= 242 && rawG >= 242 && rawB >= 242);
 
-          let bestD = 999;
-          const dists = new Float32Array(N_FAM);
-          for (let f = 0; f < N_FAM; f++) {
-            const proto = FAMILY_PROTOS[f];
-            const isNeut = (proto.id === 'musk' || proto.id === 'whiteFloral');
-            const nPen = (isNeut && chroma > 0.06) ? (chroma - 0.06) * 1.55 : 0;
-            let minD = 999;
-            for (const pt of proto.pts) {
-              const lW = (chroma > 0.05 && pt.lch[1] > 0.05) ? 0.44 : 0.80;
-              const dL = (lab[0] - pt.lab[0]) * lW;
-              const da = (lab[1] - pt.lab[1]) * 1.45;
-              const db = (lab[2] - pt.lab[2]) * 1.45;
-              const dist = Math.hypot(dL, da, db) + angDiff(hue, pt.lch[2]) * Math.min(chroma, pt.lch[1]) * 1.15 + nPen;
-              if (dist < minD) minD = dist;
-            }
-            dists[f] = minD;
-            if (minD < bestD) bestD = minD;
-          }
-
-          let wSum = 0;
-          const tmp = new Float32Array(N_FAM);
-          for (let f = 0; f < N_FAM; f++) {
-            const del = dists[f] - bestD;
-            tmp[f] = Math.exp(-(del * del) / 0.0038);
-            wSum += tmp[f];
-          }
-          for (let f = 0; f < N_FAM; f++) acc[f] += tmp[f] / (wSum || 1);
-          samples++;
+          if (lch[1] > 0.068) chromCount++;
+          pixels.push({ lab, lch, isBlownHighlight });
         }
       }
 
-      if (samples < 10) return null;
+      if (pixels.length < 10) return null;
+
+      // Determine whether this orb has strong chromatic families (e.g. Aquatic/Citrus/Green/Rose)
+      // vs being a genuine neutral/white perfume (100% Musk or 100% White Floral)!
+      const chromRatio = chromCount / pixels.length;
+      const hasChromaticBody = chromRatio > 0.22;
+
+      // Pass 1.5: Find which chromatic families are strongly present (for Hue-Lock Reassignment!)
+      const chromVotes = new Float32Array(N_FAM);
+      if (hasChromaticBody) {
+        for (const px of pixels) {
+          if (px.lch[1] <= 0.068) continue;
+          let bestF = -1, bestD = 999;
+          for (let f = 0; f < N_FAM; f++) {
+            const proto = FAMILY_PROTOS[f];
+            if (proto.isNeutral) continue;
+            const dH = angDiff(px.lch[2], proto.coreLch[2]);
+            const dL = Math.abs(px.lab[0] - proto.coreLch[0]) * 0.45;
+            const score = dH * 1.4 + dL;
+            if (score < bestD) { bestD = score; bestF = f; }
+          }
+          if (bestF >= 0) chromVotes[bestF]++;
+        }
+      }
+      const activeChromFams = [];
+      for (let f = 0; f < N_FAM; f++) {
+        if (chromCount > 0 && chromVotes[f] / chromCount > 0.08) {
+          activeChromFams.push(FAMILY_PROTOS[f]);
+        }
+      }
+
+      // Pass 2: Intelligent Anti-Ghost-White Perceptual Classification
+      const acc = new Float32Array(N_FAM);
+      let usedSamples = 0;
+
+      for (const px of pixels) {
+        const { lab, lch, isBlownHighlight } = px;
+        const [L, chroma, hue] = lch;
+
+        // Rule A: Blown camera highlights (pure RGB 242+ glare from monitor) inside a chromatic orb are ignored!
+        if (hasChromaticBody && isBlownHighlight) {
+          clippedWhiteSkipped++;
+          continue;
+        }
+
+        // Rule B: Hue-Lock Reassignment for pale tinted highlights (e.g. #A8F0FB / #C8F6FF in an Aquatic orb)!
+        // If a bright pale pixel still carries a faint hue matching an active chromatic family (±38°),
+        // it is simply a lighter/brighter tint of THAT chromatic family — NOT Musk or White Floral!
+        if (hasChromaticBody && chroma > 0.015 && chroma < 0.085 && L > 0.78 && activeChromFams.length > 0) {
+          let bestChrom = null, bestAng = 999;
+          for (const af of activeChromFams) {
+            const dh = angDiff(hue, af.coreLch[2]);
+            if (dh < bestAng) { bestAng = dh; bestChrom = af; }
+          }
+          if (bestChrom && bestAng < 0.66) { // ~38 degrees
+            acc[bestChrom.idx] += 1.0;
+            usedSamples++;
+            clippedWhiteSkipped++;
+            continue;
+          }
+        }
+
+        // Rule C: Standard Oklab/Oklch Soft-Assignment (preserves 100% Musk & 100% White Floral when truly present!)
+        let bestD = 999;
+        const dists = new Float32Array(N_FAM);
+        for (let f = 0; f < N_FAM; f++) {
+          const proto = FAMILY_PROTOS[f];
+          // Extra protection against chromatic pixels leaking into Musk / White Floral
+          let neutralPenalty = 0;
+          if (proto.isNeutral) {
+            if (chroma > 0.055) neutralPenalty += (chroma - 0.055) * 2.2;
+            // Inside a strongly chromatic orb (>85% saturated), require truly neutral low-chroma pixels for Musk/WhiteFloral
+            if (chromRatio > 0.80 && chroma > 0.032) neutralPenalty += 0.25;
+          }
+
+          let minD = 999;
+          for (const pt of proto.pts) {
+            const lW = (chroma > 0.05 && pt.lch[1] > 0.05) ? 0.36 : 0.78;
+            const dL = (lab[0] - pt.lab[0]) * lW;
+            const da = (lab[1] - pt.lab[1]) * 1.45;
+            const db = (lab[2] - pt.lab[2]) * 1.45;
+            const dist = Math.hypot(dL, da, db) + angDiff(hue, pt.lch[2]) * Math.min(chroma, pt.lch[1]) * 1.25 + neutralPenalty;
+            if (dist < minD) minD = dist;
+          }
+          dists[f] = minD;
+          if (minD < bestD) bestD = minD;
+        }
+
+        let wSum = 0;
+        const tmp = new Float32Array(N_FAM);
+        for (let f = 0; f < N_FAM; f++) {
+          const del = dists[f] - bestD;
+          tmp[f] = Math.exp(-(del * del) / 0.0036);
+          wSum += tmp[f];
+        }
+        for (let f = 0; f < N_FAM; f++) acc[f] += tmp[f] / (wSum || 1);
+        usedSamples++;
+      }
+
+      if (usedSamples < 8) return null;
       const tot = acc.reduce((a, b) => a + b, 0) || 1;
-      for (let f = 0; f < N_FAM; f++) if (acc[f] / tot < 0.045) acc[f] = 0;
-      return { vec15: normalizeVec15(acc), circle, backdrop, calLabel, samples, srcCanvas };
+      for (let f = 0; f < N_FAM; f++) if (acc[f] / tot < 0.05) acc[f] = 0;
+
+      return {
+        vec15: normalizeVec15(acc),
+        circle,
+        backdrop,
+        locked,
+        calLabel,
+        samples: usedSamples,
+        filteredHighlights: clippedWhiteSkipped,
+        srcCanvas
+      };
     }
 
     /* =========================================================================
-       3. MINI WEBGL RENDERER FOR ADAPTED AURA PREVIEW (CONSERVED AREA)
+       3. MINI WEBGL RENDERER FOR ADAPTED AURA PREVIEW
     ========================================================================= */
     const adaptCanvas = document.getElementById('adaptedCanvas');
     const agl = adaptCanvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
     let aProg = null, au = {};
     const adaptTarget = {
-      core: Array.from({length:8},()=>[0.85,-0.1,-0.05]),
-      light: Array.from({length:8},()=>[0.92,-0.05,-0.03]),
-      deep: Array.from({length:8},()=>[0.75,-0.11,-0.06]),
+      core: Array.from({length:8},()=>[0.82,-0.1,-0.05]),
+      light: Array.from({length:8},()=>[0.88,-0.08,-0.04]),
+      deep: Array.from({length:8},()=>[0.72,-0.11,-0.06]),
       bounds: new Float32Array(8), weights: new Float32Array(8)
     };
     const adaptAnim = {
@@ -765,8 +963,8 @@
         float ang=-0.55+uTime*0.055; vec2 pr=vec2(q.x*cos(ang)-q.y*sin(ang), q.x*sin(ang)+q.y*cos(ang));
         float x=clamp(pr.x,-0.9998,0.9998); float ch=sqrt(max(0.0004,1.0-x*x));
         float uu=(x*ch+asin(x)+1.57079632)/3.14159265;
-        float sp=clamp(0.5+(pr.y/max(0.22,ch))*0.34, 0.0, 1.0);
-        float blur=0.095; vec3 sumLab=vec3(0.0); float sumW=0.0; float cPrev=0.0;
+        float sp=clamp(0.5+(pr.y/max(0.22,ch))*0.28, 0.0, 1.0);
+        float blur=0.092; vec3 sumLab=vec3(0.0); float sumW=0.0; float cPrev=0.0;
         for(int i=0;i<8;i++){
           float cCurr=uBounds[i]; float isAct=step(0.0005,uWeights[i]);
           float lf=(i==0||cPrev<=0.0005)?1.0:smoothstep(cPrev-blur,cPrev+blur,uu);
@@ -787,8 +985,7 @@
       agl.attachShader(aProg, comp(agl.VERTEX_SHADER, AVS));
       agl.attachShader(aProg, comp(agl.FRAGMENT_SHADER, AFS));
       agl.linkProgram(aProg);
-      const b = agl.createBuffer();
-      agl.bindBuffer(agl.ARRAY_BUFFER, b);
+      const b = agl.createBuffer(); agl.bindBuffer(agl.ARRAY_BUFFER, b);
       agl.bufferData(agl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), agl.STATIC_DRAW);
       const loc = agl.getAttribLocation(aProg, 'aPos');
       agl.enableVertexAttribArray(loc); agl.vertexAttribPointer(loc, 2, agl.FLOAT, false, 0, 0);
@@ -812,16 +1009,14 @@
           adaptTarget.core[i] = hexToOklab(wheel[i].f.colors[0]);
           adaptTarget.light[i] = hexToOklab(wheel[i].f.colors[1]);
           adaptTarget.deep[i] = hexToOklab(wheel[i].f.colors[2]);
-          adaptTarget.weights[i] = w;
-          acc += w;
+          adaptTarget.weights[i] = w; acc += w;
           adaptTarget.bounds[i] = i === wheel.length - 1 ? 1.0 : Math.min(1.0, acc);
         } else {
           const last = Math.max(0, wheel.length - 1);
           adaptTarget.core[i] = adaptTarget.core[last];
           adaptTarget.light[i] = adaptTarget.light[last];
           adaptTarget.deep[i] = adaptTarget.deep[last];
-          adaptTarget.weights[i] = 0;
-          adaptTarget.bounds[i] = 1.0;
+          adaptTarget.weights[i] = 0; adaptTarget.bounds[i] = 1.0;
         }
       }
     }
@@ -829,8 +1024,7 @@
     function adaptLoop(ts) {
       if (!adaptAnim.last) adaptAnim.last = ts;
       const dt = Math.min(0.05, Math.max(0.001, (ts - adaptAnim.last)/1000));
-      adaptAnim.last = ts;
-      adaptAnim.time += dt * 0.55;
+      adaptAnim.last = ts; adaptAnim.time += dt * 0.55;
       const kL = 1 - Math.exp(-dt * 3.2);
       for (let i = 0; i < 8; i++) {
         for (let k = 0; k < 3; k++) {
@@ -858,13 +1052,14 @@
     }
 
     /* =========================================================================
-       4. APP STATE, CAMERA BURST & RESULT RENDERING
+       4. APP STATE, ISOLATED SPHERE PREVIEW & ZOOMABLE CAMERA ENGINE
     ========================================================================= */
     const MY_PRESETS = [
-      { id: 'aquatic', label: 'Aquático 100%', color: '#5EE6FF', map: { aquatic: 1 } },
-      { id: 'citrus',  label: 'Cítrico 100%',  color: '#FFE038', map: { citrus: 1 } },
-      { id: 'green',   label: 'Verde Botânico', color: '#2AD68B', map: { green: 0.75, aromatic: 0.25 } },
-      { id: 'floral',  label: 'Rosa & Baunilha', color: '#F478B6', map: { roseFloral: 0.55, gourmand: 0.45 } },
+      { id: 'aquatic', label: 'Aquático 100%', color: '#4ADFF8', map: { aquatic: 1 } },
+      { id: 'citrus',  label: 'Cítrico 100%',  color: '#FFD92E', map: { citrus: 1 } },
+      { id: 'green',   label: 'Verde Botânico', color: '#24D488', map: { green: 0.75, aromatic: 0.25 } },
+      { id: 'white',   label: 'Floral Branco', color: '#F2E2BE', map: { whiteFloral: 0.70, musk: 0.30 } },
+      { id: 'floral',  label: 'Rosa & Baunilha', color: '#F272B2', map: { roseFloral: 0.55, gourmand: 0.45 } },
       { id: 'oud',     label: 'Oud & Couro',   color: '#5E3A78', map: { oud: 0.55, leather: 0.45 } }
     ];
 
@@ -872,7 +1067,10 @@
       myPresetId: 'aquatic',
       myVec15: new Float32Array(N_FAM),
       readResult: null,
-      dirRatio: 0.50
+      dirRatio: 0.50,
+      zoom: 2.0,
+      hwZoomSupported: false,
+      hwZoomRange: null
     };
 
     function setMyPreset(id) {
@@ -901,7 +1099,7 @@
 
     function vecGrad(v) {
       const it = FAMILIES.map(f => ({ f, w: v[f.idx] })).filter(x => x.w > 0.02).sort((a,b)=>b.w-a.w);
-      if (!it.length) return '#5EE6FF';
+      if (!it.length) return '#4ADFF8';
       const c1 = it[0].f.colors[0], c2 = (it[1]||it[0]).f.colors[0], c3 = it[0].f.colors[1];
       return `radial-gradient(circle at 28% 26%, ${c3}, ${c1} 55%, ${c2})`;
     }
@@ -922,20 +1120,24 @@
         });
     }
 
-    function drawDebugCircle(res) {
+    // Crops strictly the detected sphere and REMOVES 100% of external background!
+    function drawIsolatedSphere(res) {
       const dc = document.getElementById('debugCanvas');
       const ctx = dc.getContext('2d');
-      ctx.clearRect(0, 0, dc.width, dc.height);
-      const sw = res.srcCanvas.width, sh = res.srcCanvas.height;
-      const scale = Math.min(dc.width / sw, dc.height / sh);
-      const dw = sw * scale, dh = sh * scale;
-      const ox = (dc.width - dw) * 0.5, oy = (dc.height - dh) * 0.5;
-      ctx.drawImage(res.srcCanvas, ox, oy, dw, dh);
-      ctx.strokeStyle = '#24D48C';
-      ctx.lineWidth = 2.5;
+      const size = dc.width;
+      ctx.clearRect(0, 0, size, size);
+
+      const { cx, cy, r } = res.circle;
+      // Crop exact bounding square of the detected sphere (tight fit, zero backdrop!)
+      const cropR = r * 0.96;
+      const sx = cx - cropR, sy = cy - cropR, sw = cropR * 2, sh = cropR * 2;
+
+      ctx.save();
       ctx.beginPath();
-      ctx.arc(ox + res.circle.cx * scale, oy + res.circle.cy * scale, res.circle.r * scale, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.arc(size * 0.5, size * 0.5, size * 0.49, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(res.srcCanvas, sx, sy, sw, sh, 0, 0, size, size);
+      ctx.restore();
     }
 
     function updateResultUI() {
@@ -943,10 +1145,11 @@
       if (!res) return;
       document.getElementById('resultSection').classList.add('active');
 
-      drawDebugCircle(res);
+      drawIsolatedSphere(res);
       document.getElementById('readCalTag').textContent = res.calLabel;
       document.getElementById('readTitle').textContent = topStr(res.vec15, 2);
-      document.getElementById('readDebugMeta').textContent = `Kåsa R=${Math.round(res.circle.r)}px · ${res.samples} amostras`;
+      document.getElementById('readDebugMeta').textContent =
+        `Fundo removido · R=${Math.round(res.circle.r)}px · ${res.samples} pts · ${res.filteredHighlights || 0} brilhos filtrados`;
       renderChips(document.getElementById('readChips'), res.vec15);
 
       const myVec = appState.myVec15, otherVec = res.vec15;
@@ -1014,70 +1217,178 @@
     }
 
     /* =========================================================================
-       5. CAMERA LIVE STREAM + 5-FRAME BURST AVERAGING (ANTI-PWM OLED!)
+       5. CAMERA WITH INITIAL 2.0x ZOOM (OPTICAL + DIGITAL HD) & LIVE AUTO-FOCUS
     ========================================================================= */
     const video = document.getElementById('camVideo');
+    const focusCanvas = document.getElementById('focusOverlay');
+    const focusCtx = focusCanvas.getContext('2d');
     const liveDot = document.getElementById('liveDot');
     const liveStatus = document.getElementById('liveStatus');
     const camPlaceholder = document.getElementById('camPlaceholder');
     const btnStartCam = document.getElementById('btnStartCam');
     const btnCaptureBurst = document.getElementById('btnCaptureBurst');
-    let stream = null, liveTimer = null;
+    let stream = null, videoTrack = null, liveTimer = null;
 
-    function grabSquareFrameFromVideo(size = 420) {
+    function drawFocusReticle(det = null, srcW = 320) {
+      const w = focusCanvas.width, h = focusCanvas.height;
+      focusCtx.clearRect(0, 0, w, h);
+
+      // Subtle guide ring when idle or searching
+      if (!det || !det.locked) {
+        focusCtx.save();
+        focusCtx.strokeStyle = 'rgba(255,255,255,0.52)';
+        focusCtx.lineWidth = 2.5;
+        focusCtx.setLineDash([10, 10]);
+        focusCtx.beginPath();
+        focusCtx.arc(w * 0.5, h * 0.5, w * 0.34, 0, Math.PI * 2);
+        focusCtx.stroke();
+        focusCtx.restore();
+        return;
+      }
+
+      // Dynamic Sphere Auto-Focus Lock Ring!
+      const sc = w / srcW;
+      const cx = det.circle.cx * sc, cy = det.circle.cy * sc, r = det.circle.r * sc;
+
+      // Subtle dark vignette outside the locked sphere (visually focuses on sphere!)
+      focusCtx.save();
+      focusCtx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+      focusCtx.beginPath();
+      focusCtx.rect(0, 0, w, h);
+      focusCtx.arc(cx, cy, r + 4, 0, Math.PI * 2, true);
+      focusCtx.fill('evenodd');
+
+      // Crisp focus ring + 4 precision corner ticks
+      focusCtx.strokeStyle = '#4ADFF8';
+      focusCtx.lineWidth = 3.5;
+      focusCtx.beginPath();
+      focusCtx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+      focusCtx.stroke();
+
+      focusCtx.strokeStyle = 'rgba(255,255,255,0.92)';
+      focusCtx.lineWidth = 2;
+      for (let k = 0; k < 4; k++) {
+        const a = k * Math.PI * 0.5;
+        focusCtx.beginPath();
+        focusCtx.moveTo(cx + Math.cos(a) * (r + 8), cy + Math.sin(a) * (r + 8));
+        focusCtx.lineTo(cx + Math.cos(a) * (r + 18), cy + Math.sin(a) * (r + 18));
+        focusCtx.stroke();
+      }
+      focusCtx.restore();
+    }
+
+    async function applyZoom(val) {
+      const z = Math.max(1.0, Math.min(4.0, parseFloat(val) || 2.0));
+      appState.zoom = z;
+      document.getElementById('zoomSlider').value = z.toFixed(1);
+      document.getElementById('zoomReadout').textContent = `${z.toFixed(1)}×`;
+      document.getElementById('focusBadge').textContent = `Zoom ${z.toFixed(1)}×`;
+      document.querySelectorAll('.zoom-pill').forEach(p => {
+        p.classList.toggle('active', Math.abs(parseFloat(p.dataset.zoom) - z) < 0.15);
+      });
+
+      // Apply native optical/hardware zoom when supported, plus digital CSS/crop fallback for remaining factor
+      let digitalFactor = z;
+      if (videoTrack && appState.hwZoomSupported && appState.hwZoomRange) {
+        const { min, max } = appState.hwZoomRange;
+        const hwVal = Math.max(min, Math.min(max, z));
+        try {
+          await videoTrack.applyConstraints({ advanced: [{ zoom: hwVal }] });
+          digitalFactor = Math.max(1.0, z / hwVal);
+        } catch (_) {
+          digitalFactor = z;
+        }
+      }
+      appState.digitalZoom = digitalFactor;
+      video.style.transform = `scale(${digitalFactor.toFixed(3)})`;
+    }
+
+    function grabZoomedSquareFrame(size = 440) {
       const c = document.createElement('canvas');
       c.width = size; c.height = size;
       const ctx = c.getContext('2d', { willReadFrequently: true });
-      const side = Math.min(video.videoWidth, video.videoHeight);
-      const sx = (video.videoWidth - side) * 0.5;
-      const sy = (video.videoHeight - side) * 0.5;
-      ctx.drawImage(video, sx, sy, side, side, 0, 0, size, size);
+      const vw = video.videoWidth, vh = video.videoHeight;
+      const baseSide = Math.min(vw, vh);
+      const cropSide = baseSide / (appState.digitalZoom || 1.0);
+      const sx = (vw - cropSide) * 0.5;
+      const sy = (vh - cropSide) * 0.5;
+      ctx.drawImage(video, sx, sy, cropSide, cropSide, 0, 0, size, size);
       return c;
     }
 
     async function startLiveCamera() {
-      liveStatus.textContent = 'Abrindo câmera traseira…';
+      liveStatus.textContent = 'Abrindo câmera traseira HD com zoom 2.0×…';
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        liveStatus.textContent = 'Câmera ao vivo requer HTTPS. Use "Tirar Foto (Câmera Nativa)" abaixo!';
+        liveStatus.textContent = 'Câmera ao vivo requer HTTPS. Use "Tirar Foto (Nativa)" abaixo!';
         return;
       }
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 960 }, height: { ideal: 960 } },
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1920 },
+            height: { ideal: 1920 }
+          },
           audio: false
         });
         video.srcObject = stream;
         await video.play();
+        videoTrack = stream.getVideoTracks()[0] || null;
+
+        // Detect hardware zoom + continuous focus capabilities
+        if (videoTrack && typeof videoTrack.getCapabilities === 'function') {
+          const caps = videoTrack.getCapabilities();
+          if (caps.zoom) {
+            appState.hwZoomSupported = true;
+            appState.hwZoomRange = { min: caps.zoom.min || 1, max: caps.zoom.max || 4 };
+          }
+          if (caps.focusMode && caps.focusMode.includes('continuous')) {
+            try { await videoTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (_) {}
+          }
+        }
+
+        await applyZoom(appState.zoom);
+
         camPlaceholder.classList.add('hidden');
         btnStartCam.style.display = 'none';
         btnCaptureBurst.style.display = 'inline-flex';
         liveDot.classList.add('on');
-        liveStatus.textContent = 'Ao vivo · Centralize a bolha no círculo tracejado';
+        liveStatus.textContent = 'Procurando esfera… centralize no visor';
 
-        // Gentle live preview readout every 650ms
+        // Live sphere auto-focus tracking every 320ms
         clearInterval(liveTimer);
         liveTimer = setInterval(() => {
           if (!stream || video.readyState < 2) return;
-          const res = analyzeCanvasFrame(grabSquareFrameFromVideo(320));
-          if (res) liveStatus.textContent = `Detectando: ${topStr(res.vec15, 2)} (${res.calLabel})`;
-        }, 650);
+          const res = analyzeCanvasFrame(grabZoomedSquareFrame(320));
+          drawFocusReticle(res, 320);
+          if (res && res.locked) {
+            liveDot.classList.add('locked');
+            liveStatus.textContent = `Foco travado · ${topStr(res.vec15, 2)}`;
+          } else if (res) {
+            liveDot.classList.remove('locked');
+            liveStatus.textContent = `Ajuste o zoom/enquadramento · ${topStr(res.vec15, 2)}`;
+          } else {
+            liveDot.classList.remove('locked');
+            liveStatus.textContent = 'Centralize a esfera no círculo';
+          }
+        }, 320);
       } catch (err) {
-        liveStatus.textContent = 'Sem permissão ou sem HTTPS — use "Tirar Foto (Câmera Nativa)" abaixo.';
+        liveStatus.textContent = 'Sem permissão ou sem HTTPS — use "Tirar Foto (Nativa)" abaixo.';
       }
     }
 
-    // Multi-frame 5x burst average to kill OLED PWM flicker & screen moiré!
     async function captureFiveFrameBurst() {
       if (!stream || video.readyState < 2) return;
       btnCaptureBurst.disabled = true;
-      liveStatus.textContent = 'Lendo 5 frames (anti-flicker)…';
+      liveStatus.textContent = 'Isolando esfera em 5 frames…';
       const avg = new Float32Array(N_FAM);
-      let lastRes = null, valid = 0;
+      let lastRes = null, valid = 0, totalFilt = 0;
 
       for (let f = 0; f < 5; f++) {
-        const res = analyzeCanvasFrame(grabSquareFrameFromVideo(460));
+        const res = analyzeCanvasFrame(grabZoomedSquareFrame(480));
         if (res) {
           for (let i = 0; i < N_FAM; i++) avg[i] += res.vec15[i];
+          totalFilt += (res.filteredHighlights || 0);
           lastRes = res; valid++;
         }
         await new Promise(r => setTimeout(r, 55));
@@ -1086,19 +1397,24 @@
 
       if (valid > 0 && lastRes) {
         const merged = normalizeVec15(avg);
-        for (let i = 0; i < N_FAM; i++) if (merged[i] < 0.045) merged[i] = 0;
-        appState.readResult = { ...lastRes, vec15: normalizeVec15(merged), calLabel: `${lastRes.calLabel} · 5f` };
-        liveStatus.textContent = `Lido com sucesso: ${topStr(appState.readResult.vec15, 2)}`;
+        for (let i = 0; i < N_FAM; i++) if (merged[i] < 0.05) merged[i] = 0;
+        appState.readResult = {
+          ...lastRes,
+          vec15: normalizeVec15(merged),
+          calLabel: `${lastRes.calLabel} · 5f`,
+          filteredHighlights: Math.round(totalFilt / valid)
+        };
+        liveStatus.textContent = `Esfera lida: ${topStr(appState.readResult.vec15, 2)}`;
         updateResultUI();
         document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
-        liveStatus.textContent = 'Enquadre a esfera mais de perto e tente novamente.';
+        liveStatus.textContent = 'Esfera não localizada — ajuste o zoom e tente novamente.';
       }
     }
 
     function readPhotoFile(file) {
       if (!file) return;
-      liveStatus.textContent = 'Analisando foto em Oklab/Oklch…';
+      liveStatus.textContent = 'Isolando esfera e removendo fundo…';
       const img = new Image();
       const url = URL.createObjectURL(file);
       img.onload = () => {
@@ -1112,23 +1428,26 @@
         const res = analyzeCanvasFrame(c);
         if (res) {
           appState.readResult = res;
-          liveStatus.textContent = `Foto lida: ${topStr(res.vec15, 2)}`;
+          liveStatus.textContent = `Foto lida (sem fundo): ${topStr(res.vec15, 2)}`;
           updateResultUI();
           document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else {
-          liveStatus.textContent = 'Não foi possível detectar uma bolha na foto.';
+          liveStatus.textContent = 'Não foi possível localizar a esfera na foto.';
         }
       };
       img.src = url;
     }
 
-    // Events
+    // Bindings
     document.querySelectorAll('[data-theme]').forEach(b => b.addEventListener('click', () => {
       const t = b.dataset.theme;
       document.documentElement.setAttribute('data-theme', t);
       document.getElementById('btnLight').classList.toggle('active', t === 'light');
       document.getElementById('btnDark').classList.toggle('active', t === 'dark');
     }));
+
+    document.getElementById('zoomSlider').addEventListener('input', e => applyZoom(e.target.value));
+    document.querySelectorAll('.zoom-pill').forEach(p => p.addEventListener('click', () => applyZoom(p.dataset.zoom)));
 
     btnStartCam.addEventListener('click', startLiveCamera);
     btnCaptureBurst.addEventListener('click', captureFiveFrameBurst);
@@ -1146,6 +1465,7 @@
     document.getElementById('dirSlider').addEventListener('input', e => setDir(parseInt(e.target.value, 10)));
     document.querySelectorAll('.dir-btn').forEach(b => b.addEventListener('click', () => setDir(parseInt(b.dataset.dir, 10))));
 
+    drawFocusReticle(null);
     initAdaptGL();
     setMyPreset('aquatic');
     requestAnimationFrame(adaptLoop);
