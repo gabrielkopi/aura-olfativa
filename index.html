@@ -1386,6 +1386,7 @@
     };
 
     const spectral = {
+      isEmpty: false,
       myVec15: new Float32Array(N_FAM),
       displayVec15: new Float32Array(N_FAM),
       coreOklab: Array.from({ length: 8 }, () => [0.78, -0.1, 0.0]),
@@ -1458,22 +1459,23 @@
 
       const totalWeight = activeVec.reduce((a, b) => a + b, 0);
       if (totalWeight <= 0.001) {
-        const neutral = ['#DDF4FF', '#FFF6DA', '#E2E9F2', '#CBECE6', '#F4E8F5', '#B9E2F5', '#F7EFDF', '#D2DCEB'];
+        spectral.isEmpty = true;
+        const blank = [0.97, 0.0, 0.0];
         for (let i = 0; i < 8; i++) {
-          const lab = hexToOklab(neutral[i]);
-          spectral.coreOklab[i] = lab;
-          spectral.lightOklab[i] = mixOklab(lab, [0.97, 0, 0], 0.35);
-          spectral.deepOklab[i] = mixOklab(lab, [0.76, lab[1], lab[2]], 0.35);
-          spectral.polesHex[i] = neutral[i];
-          spectral.weights[i] = 1 / 8;
-          spectral.bounds[i] = (i + 1) / 8;
+          spectral.coreOklab[i] = blank;
+          spectral.lightOklab[i] = [0.99, 0.0, 0.0];
+          spectral.deepOklab[i] = [0.92, 0.0, 0.0];
+          spectral.polesHex[i] = '#FFFFFF';
+          spectral.weights[i] = i === 0 ? 1.0 : 0.0;
+          spectral.bounds[i] = 1.0;
         }
-        spectral.volatility = 0.85;
+        spectral.volatility = 0.72;
         spectral.familyBreakdown = [];
-        spectral.signatureCode = 'AURA·PUR';
-        spectral.poeticName = 'Tela em Branco · Névoa Opalina';
+        spectral.signatureCode = 'AURA·0000';
+        spectral.poeticName = 'Essência em Branco';
         return;
       }
+      spectral.isEmpty = false;
 
       const byWeight = FAMILIES
         .map(f => ({ id: f.id, family: f, weight: activeVec[f.idx] }))
@@ -1821,6 +1823,7 @@
       uniform vec2 uRes;
       uniform float uTime;
       uniform float uDarkMode;
+      uniform float uEmpty;
       uniform float uSmoke;
       uniform float uSpread;
       uniform float uGlow;
@@ -2041,8 +2044,24 @@
           float g = (hash12(gl_FragCoord.xy + fract(uTime * 11.3)) - 0.5) * (0.026 * uGrain);
           orbRgb = clamp(orbRgb + g, 0.0, 1.0);
 
-          finalRgb = mix(haloRgb, orbRgb, orbMask);
-          finalAlpha = max(haloAlpha, orbMask);
+          // Pure transparent crystal/white-vapor state when NO notes or perfumes are selected (uEmpty -> 1.0)
+          float rim = pow(1.0 - z, 3.0);
+          float hairline = smoothstep(0.955, 0.996, rSafe) * (1.0 - smoothstep(0.996, 1.004, r));
+          float softMist = 0.5 + 0.5 * snoise(vec3(pIn * 1.15, uTime * 0.14));
+          vec3 emptyRgbLight = mix(vec3(0.985, 0.988, 0.994), vec3(0.76, 0.78, 0.82), rim * 0.55 + hairline * 0.55);
+          vec3 emptyRgbDark  = mix(vec3(0.92, 0.94, 0.98), vec3(1.0), rim * 0.6 + hairline * 0.7);
+          vec3 emptyRgb = mix(emptyRgbLight, emptyRgbDark, uDarkMode);
+          float emptyAlphaLight = clamp(0.10 + softMist * 0.10 + rim * 0.36 + hairline * 0.34, 0.0, 0.82);
+          float emptyAlphaDark  = clamp(0.05 + softMist * 0.08 + rim * 0.34 + hairline * 0.42, 0.0, 0.82);
+          float emptyAlpha = mix(emptyAlphaLight, emptyAlphaDark, uDarkMode) * orbMask;
+
+          vec3 activeRgb = mix(haloRgb, orbRgb, orbMask);
+          float activeAlpha = max(haloAlpha * (1.0 - uEmpty), orbMask);
+
+          finalRgb = mix(activeRgb, emptyRgb, uEmpty);
+          finalAlpha = mix(activeAlpha, emptyAlpha, uEmpty);
+        } else {
+          finalAlpha = haloAlpha * (1.0 - uEmpty);
         }
 
         gl_FragColor = vec4(finalRgb * finalAlpha, finalAlpha);
@@ -2082,6 +2101,7 @@
         uRes: gl.getUniformLocation(program, 'uRes'),
         uTime: gl.getUniformLocation(program, 'uTime'),
         uDarkMode: gl.getUniformLocation(program, 'uDarkMode'),
+        uEmpty: gl.getUniformLocation(program, 'uEmpty'),
         uSmoke: gl.getUniformLocation(program, 'uSmoke'),
         uSpread: gl.getUniformLocation(program, 'uSpread'),
         uGlow: gl.getUniformLocation(program, 'uGlow'),
@@ -2099,6 +2119,7 @@
       time: 8.5,
       lastTs: 0,
       darkMode: 0,
+      empty: 0,
       smoke: state.smoke,
       spread: state.spread,
       glow: state.glow,
@@ -2122,6 +2143,7 @@
         anim.weightsFlat[i] = spectral.weights[i];
       }
       anim.darkMode = state.theme === 'dark' ? 1 : 0;
+      anim.empty = spectral.isEmpty ? 1 : 0;
       anim.volatility = spectral.volatility;
     }
 
@@ -2147,6 +2169,7 @@
       anim.volatility += (spectral.volatility - anim.volatility) * colorLerp;
       anim.time += dt * state.speed * anim.volatility;
       anim.darkMode += ((state.theme === 'dark' ? 1 : 0) - anim.darkMode) * (1 - Math.exp(-dt * 3.4));
+      anim.empty += ((spectral.isEmpty ? 1 : 0) - anim.empty) * colorLerp;
       anim.smoke += (state.smoke - anim.smoke) * fastLerp;
       anim.spread += (state.spread - anim.spread) * fastLerp;
       anim.glow += (state.glow - anim.glow) * fastLerp;
@@ -2171,6 +2194,7 @@
         gl.uniform2f(uniforms.uRes, canvas.width, canvas.height);
         gl.uniform1f(uniforms.uTime, anim.time);
         gl.uniform1f(uniforms.uDarkMode, anim.darkMode);
+        gl.uniform1f(uniforms.uEmpty, anim.empty);
         gl.uniform1f(uniforms.uSmoke, anim.smoke);
         gl.uniform1f(uniforms.uSpread, anim.spread);
         gl.uniform1f(uniforms.uGlow, anim.glow);
@@ -2509,14 +2533,16 @@
       }
 
       elDnaBar.innerHTML = '';
-      spectral.weights.forEach((w, idx) => {
-        if (w <= 0.002) return;
-        const seg = document.createElement('div');
-        seg.className = 'dna-segment';
-        seg.style.width = `${(w * 100).toFixed(2)}%`;
-        seg.style.backgroundColor = spectral.polesHex[idx];
-        elDnaBar.appendChild(seg);
-      });
+      if (!spectral.isEmpty) {
+        spectral.weights.forEach((w, idx) => {
+          if (w <= 0.002) return;
+          const seg = document.createElement('div');
+          seg.className = 'dna-segment';
+          seg.style.width = `${(w * 100).toFixed(2)}%`;
+          seg.style.backgroundColor = spectral.polesHex[idx];
+          elDnaBar.appendChild(seg);
+        });
+      }
 
       elSpectrumChips.innerHTML = '';
       spectral.familyBreakdown.slice(0, 5).forEach(item => {
@@ -2527,18 +2553,20 @@
       });
 
       elSwatchGrid.innerHTML = '';
-      spectral.weights.forEach((w, idx) => {
-        if (w <= 0.005) return;
-        const hex = spectral.polesHex[idx];
-        const card = document.createElement('div');
-        card.className = 'swatch-card';
-        card.innerHTML = `
-          <div class="swatch-color" style="background:${hex}"></div>
-          <span class="swatch-hex">${hex}</span>
-          <span class="swatch-pct">${Math.round(w * 100)}% área</span>
-        `;
-        elSwatchGrid.appendChild(card);
-      });
+      if (!spectral.isEmpty) {
+        spectral.weights.forEach((w, idx) => {
+          if (w <= 0.005) return;
+          const hex = spectral.polesHex[idx];
+          const card = document.createElement('div');
+          card.className = 'swatch-card';
+          card.innerHTML = `
+            <div class="swatch-color" style="background:${hex}"></div>
+            <span class="swatch-hex">${hex}</span>
+            <span class="swatch-pct">${Math.round(w * 100)}% área</span>
+          `;
+          elSwatchGrid.appendChild(card);
+        });
+      }
 
       const topSet = new Set(), heartSet = new Set(), baseSet = new Set();
       state.selectedPerfumes.forEach((_, pid) => {
