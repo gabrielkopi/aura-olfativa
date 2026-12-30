@@ -853,7 +853,8 @@
                 <button type="button" class="sample-pill" data-sim="greenBotanical"><span class="note-dot" style="background:#24D48C"></span>Verde Botânico</button>
                 <button type="button" class="sample-pill" data-sim="leatherOud"><span class="note-dot" style="background:#783E27"></span>Couro & Oud</button>
                 <button type="button" class="sample-pill" data-sim="roseVanilla"><span class="note-dot" style="background:#F47FB3"></span>Rosa & Baunilha</button>
-                <button type="button" class="sample-pill" data-sim="metallicBlood"><span class="note-dot" style="background:linear-gradient(135deg,#E2E7F2,#6E1826)"></span>Metálico & Sangue</button>
+                <button type="button" class="sample-pill" data-sim="metallicOnly"><span class="note-dot" style="background:linear-gradient(135deg,#EEF2F7,#6A7382)"></span>Metálico</button>
+                <button type="button" class="sample-pill" data-sim="sanguineOnly"><span class="note-dot" style="background:#7A0E1B"></span>Sanguíneo</button>
               </div>
             </div>
           </div>
@@ -1120,12 +1121,20 @@
         poeticAdj: ['Defumado', 'Nocturno', 'Intenso']
       },
       {
-        id: 'metallic', idx: 15, name: 'Metálicos & Sanguíneos', short: 'Metálico',
-        desc: 'Ferro quente, aço líquido, acorde sanguíneo, óxido, sclarene',
-        colors: ['#8C94A2', '#E2E7F2', '#6E1826'],
-        volatility: 1.08, wheelAngle: 350, vec: [0.28, -0.72, -0.32], mat: 6,
-        poeticNoun: ['Mercúrio & Ferro', 'Aço Sanguíneo', 'Cromo Líquido'],
-        poeticAdj: ['Metálico', 'Sanguíneo', 'Cromado']
+        id: 'metallic', idx: 15, name: 'Metálicos & Minerais', short: 'Metálico',
+        desc: 'Platina fria, aço escovado, ferro quente, sclarene mineral',
+        colors: ['#B8C0CC', '#EEF2F7', '#6A7382'],
+        volatility: 0.84, wheelAngle: 346, vec: [0.42, -0.68, 0.15], mat: 6,
+        poeticNoun: ['Platina Serena', 'Aço Líquido', 'Prata Mineral'],
+        poeticAdj: ['Metálico', 'Platinado', 'Cromado']
+      },
+      {
+        id: 'sanguine', idx: 16, name: 'Sanguíneos & Ferrosos', short: 'Sanguíneo',
+        desc: 'Acorde sanguíneo, hemoglobina, óxido ferroso, rubi arterial',
+        colors: ['#7A0E1B', '#B81F32', '#38040B'],
+        volatility: 0.70, wheelAngle: 355, vec: [-0.45, -0.74, -0.72], mat: 7,
+        poeticNoun: ['Rubi Arterial', 'Pulso Carmesim', 'Véu Sanguíneo'],
+        poeticAdj: ['Sanguíneo', 'Arterial', 'Ferroso']
       }
     ];
 
@@ -1158,9 +1167,11 @@
         ['roseFloral', 'fruity', 0.78], ['amber', 'gourmand', 0.85], ['amber', 'warmSpice', 0.82],
         ['amber', 'oud', 0.76], ['woody', 'oud', 0.82], ['woody', 'leather', 0.78],
         ['oud', 'leather', 0.86], ['gourmand', 'roseFloral', 0.58],
-        ['metallic', 'leather', 0.72], ['metallic', 'oud', 0.64], ['metallic', 'freshSpice', 0.66],
-        ['metallic', 'aromatic', 0.62], ['metallic', 'aquatic', 0.58], ['metallic', 'musk', 0.54],
-        ['metallic', 'gourmand', 0.08], ['metallic', 'fruity', 0.14]
+        ['metallic', 'leather', 0.64], ['metallic', 'oud', 0.58], ['metallic', 'freshSpice', 0.66],
+        ['metallic', 'aromatic', 0.64], ['metallic', 'aquatic', 0.60], ['metallic', 'musk', 0.58],
+        ['metallic', 'gourmand', 0.08], ['metallic', 'fruity', 0.14], ['metallic', 'sanguine', 0.68],
+        ['sanguine', 'leather', 0.70], ['sanguine', 'oud', 0.66], ['sanguine', 'warmSpice', 0.62],
+        ['sanguine', 'aquatic', 0.42], ['sanguine', 'citrus', 0.12], ['sanguine', 'gourmand', 0.09]
       ];
       pairs.forEach(([id1, id2, val]) => {
         const i = FAMILY_MAP[id1].idx, j = FAMILY_MAP[id2].idx;
@@ -1288,10 +1299,11 @@
       { id: 'whiteMusk', name: 'Almíscar Branco', family: 'musk', tier: 'base', color: '#EAEFF5' },
       { id: 'leather', name: 'Couro Toscano', family: 'leather', tier: 'base', color: '#6E3422' },
       { id: 'tobacco', name: 'Tabaco em Folha', family: 'leather', tier: 'base', color: '#8A4B24' },
-      { id: 'hotIron', name: 'Ferro Quente / Óxido', family: 'metallic', tier: 'heart', color: '#8E97A6' },
-      { id: 'bloodAccord', name: 'Acorde Sanguíneo', family: 'metallic', tier: 'heart', color: '#7C1926' },
-      { id: 'coldSteel', name: 'Aço Frio / Mercúrio', family: 'metallic', tier: 'top', color: '#C5CEDD' },
-      { id: 'sclarene', name: 'Sclarene Metálico', family: 'metallic', tier: 'top', color: '#9DA9BC' }
+      { id: 'hotIron', name: 'Ferro Quente / Mineral', family: 'metallic', tier: 'heart', color: '#8E97A6' },
+      { id: 'coldSteel', name: 'Aço Frio / Platina', family: 'metallic', tier: 'top', color: '#C5CEDD' },
+      { id: 'sclarene', name: 'Sclarene Metálico', family: 'metallic', tier: 'top', color: '#9DA9BC' },
+      { id: 'bloodAccord', name: 'Acorde Sanguíneo', family: 'sanguine', tier: 'heart', color: '#7A0E1B' },
+      { id: 'ironOxide', name: 'Óxido Ferroso / Hemoglobina', family: 'sanguine', tier: 'base', color: '#580812' }
     ];
     const NOTE_MAP = Object.fromEntries(FINE_NOTES.map(n => [n.id, n]));
 
@@ -1345,11 +1357,13 @@
       { id: 'jazz-club', name: 'Jazz Club', house: 'Maison Margiela', accords: { leather: 0.36, gourmand: 0.28, freshSpice: 0.18, woody: 0.18 }, notes: ['tobacco', 'vanilla', 'pinkPepper', 'vetiver', 'neroli'], top: ['Pimenta Rosa', 'Limão', 'Néroli'], heart: ['Rum', 'Óleo de Vetiver', 'Sálvia'], base: ['Folha de Tabaco', 'Fava de Baunilha', 'Estoraque'] },
       { id: 'essencial-oud', name: 'Essencial Oud', house: 'Natura', accords: { oud: 0.40, woody: 0.28, gourmand: 0.16, freshSpice: 0.16 }, notes: ['oudWood', 'cedar', 'cardamom', 'vanilla', 'goldenAmber'], top: ['Cardamomo', 'Bergamota', 'Açafrão'], heart: ['Copaíba', 'Gerânio', 'Canela'], base: ['Oud', 'Pralinê', 'Cedro', 'Âmbar'] },
       { id: 'malbec', name: 'Malbec', house: 'O Boticário', accords: { woody: 0.42, warmSpice: 0.20, leather: 0.18, fruity: 0.12, amber: 0.08 }, notes: ['cedar', 'cinnamon', 'leather', 'cassis', 'goldenAmber'], top: ['Lima da Pérsia', 'Cassis', 'Cardamomo', 'Pimenta'], heart: ['Cedro', 'Patchouli', 'Acorde de Vinho Malbec'], base: ['Musgo de Carvalho', 'Âmbar', 'Benjoim', 'Couro'] },
-      { id: 'ganymede', name: 'Ganymede', house: 'Marc-Antoine Barrois', accords: { metallic: 0.44, leather: 0.22, freshSpice: 0.18, citrus: 0.16 }, notes: ['coldSteel', 'hotIron', 'mandarin', 'leather'], top: ['Mandarina Italiana', 'Açafrão', 'Folha de Violeta'], heart: ['Akigalawood', 'Imortelle', 'Acorde Mineral-Metálico'], base: ['Camurça', 'Sclarene', 'Aço Quente'] },
+      { id: 'ganymede', name: 'Ganymede', house: 'Marc-Antoine Barrois', accords: { metallic: 0.44, leather: 0.22, freshSpice: 0.18, citrus: 0.16 }, notes: ['coldSteel', 'hotIron', 'mandarin', 'leather'], top: ['Mandarina Italiana', 'Açafrão', 'Folha de Violeta'], heart: ['Akigalawood', 'Imortelle', 'Acorde Mineral-Metálico'], base: ['Camurça', 'Sclarene', 'Aço Frio'] },
       { id: 'h24', name: 'H24', house: 'Hermès', accords: { metallic: 0.42, green: 0.30, aromatic: 0.28 }, notes: ['sclarene', 'hotIron', 'sage', 'galbanum'], top: ['Sálvia Esclareia', 'Narciso'], heart: ['Sclarene (Ferro Quente)', 'Pau-Rosa'], base: ['Acorde Metálico Vaporoso', 'Musgo Mineral'] },
-      { id: 'secretions-magnifiques', name: 'Sécrétions Magnifiques', house: 'Etat Libre d’Orange', accords: { metallic: 0.56, aquatic: 0.26, musk: 0.18 }, notes: ['bloodAccord', 'hotIron', 'seaSalt', 'whiteMusk'], top: ['Acorde Sanguíneo', 'Iodo', 'Adrenalina'], heart: ['Ferro Metálico', 'Íris', 'Leite Frio'], base: ['Sândalo', 'Almíscar', 'Opoponax'] },
-      { id: 'dent-de-lait', name: 'Dent de Lait', house: 'Serge Lutens', accords: { metallic: 0.52, musk: 0.26, oud: 0.22 }, notes: ['coldSteel', 'bloodAccord', 'whiteMusk', 'incense'], top: ['Aldeídos Frios', 'Metal Polido'], heart: ['Acorde Sanguíneo Sutil', 'Heliotrópio', 'Leite'], base: ['Incenso Olíbano', 'Almíscar Branco', 'Amêndoa'] },
-      { id: 'inexcusable-evil', name: 'Inexcusable Evil', house: 'Toskovat’', accords: { metallic: 0.48, warmSpice: 0.22, oud: 0.18, leather: 0.12 }, notes: ['bloodAccord', 'hotIron', 'saffron', 'incense', 'leather'], top: ['Pólvora', 'Ozônio Metálico'], heart: ['Acorde Sanguíneo', 'Iodo', 'Flores Escuras'], base: ['Incenso', 'Couro', 'Concreto Úmido', 'Sândalo'] }
+      { id: 'metallique', name: 'Métallique', house: 'Tom Ford', accords: { metallic: 0.48, musk: 0.26, gourmand: 0.26 }, notes: ['coldSteel', 'whiteMusk', 'vanilla'], top: ['Aldeídos Metálicos', 'Bergamota', 'Pimenta Rosa'], heart: ['Flor de Espinheiro', 'Lírio-do-Vale', 'Heliotrópio'], base: ['Ambreta', 'Baunilha', 'Sândalo'] },
+      { id: 'dent-de-lait', name: 'Dent de Lait', house: 'Serge Lutens', accords: { metallic: 0.50, musk: 0.28, oud: 0.22 }, notes: ['coldSteel', 'whiteMusk', 'incense'], top: ['Aldeídos Frios', 'Metal Polido'], heart: ['Heliotrópio', 'Leite Frio'], base: ['Incenso Olíbano', 'Almíscar Branco', 'Amêndoa'] },
+      { id: 'secretions-magnifiques', name: 'Sécrétions Magnifiques', house: 'Etat Libre d’Orange', accords: { sanguine: 0.46, metallic: 0.22, aquatic: 0.18, musk: 0.14 }, notes: ['bloodAccord', 'ironOxide', 'hotIron', 'seaSalt', 'whiteMusk'], top: ['Acorde Sanguíneo', 'Iodo', 'Adrenalina'], heart: ['Ferro Metálico', 'Íris', 'Leite Frio'], base: ['Sândalo', 'Almíscar', 'Opoponax'] },
+      { id: 'inexcusable-evil', name: 'Inexcusable Evil', house: 'Toskovat’', accords: { sanguine: 0.48, metallic: 0.20, oud: 0.20, leather: 0.12 }, notes: ['bloodAccord', 'ironOxide', 'hotIron', 'incense', 'leather'], top: ['Pólvora', 'Ozônio Metálico'], heart: ['Acorde Sanguíneo', 'Iodo', 'Flores Escuras'], base: ['Incenso', 'Couro', 'Concreto Úmido', 'Sândalo'] },
+      { id: 'blood-concept-ab', name: 'Blood Concept AB', house: 'Blood Concept', accords: { sanguine: 0.52, metallic: 0.24, woody: 0.24 }, notes: ['bloodAccord', 'ironOxide', 'coldSteel', 'cedar'], top: ['Aldeídos Frios', 'Alumínio'], heart: ['Acorde Sanguíneo', 'Seixos Minerais'], base: ['Cedro', 'Notas Ferrosas'] }
     ];
     PERFUMES.forEach(p => { p.vec15 = perfumeToVec15(p); });
     const PERFUME_MAP = Object.fromEntries(PERFUMES.map(p => [p.id, p]));
@@ -1656,10 +1670,10 @@
         let id = 0, q = 0;
         if (k < top4.length) {
           id = top4[k][0];
-          q = k === 0 ? 31 : Math.max(1, Math.min(31, Math.round((top4[k][1] / maxW) * 31)));
+          q = k === 0 ? 15 : Math.max(1, Math.min(15, Math.round((top4[k][1] / maxW) * 15)));
         }
-        for (let b = 3; b >= 0; b--) bits.push((id >> b) & 1);
-        for (let b = 4; b >= 0; b--) bits.push((q >> b) & 1);
+        for (let b = 4; b >= 0; b--) bits.push((id >> b) & 1);
+        for (let b = 3; b >= 0; b--) bits.push((q >> b) & 1);
       }
       const c = crc12(bits);
       for (let b = 11; b >= 0; b--) bits.push((c >> b) & 1);
@@ -1710,14 +1724,14 @@
       const seenIds = new Set();
       for (let k = 0; k < 4; k++) {
         let id = 0, q = 0;
-        for (let b = 0; b < 4; b++) id = (id << 1) | raw[8 + k * 9 + b];
-        for (let b = 0; b < 5; b++) q  = (q  << 1) | raw[8 + k * 9 + 4 + b];
+        for (let b = 0; b < 5; b++) id = (id << 1) | raw[8 + k * 9 + b];
+        for (let b = 0; b < 4; b++) q  = (q  << 1) | raw[8 + k * 9 + 5 + b];
         if (q === 0) {
           if (id !== 0) return null;
           sawEmpty = true;
         } else {
           if (sawEmpty || seenIds.has(id) || id >= N_FAM) return null;
-          if (k === 0 && q !== 31) return null;
+          if (k === 0 && q !== 15) return null;
           if (k > 0 && q > slots[k - 1][1]) return null;
           seenIds.add(id);
           slots.push([id, q]);
@@ -2332,7 +2346,7 @@
         return p;
       }
 
-      vec3 sampleAreaConservedAura(vec2 p, float t, out float veilField, out vec3 mA, out vec3 mB, out vec2 qOut) {
+      vec3 sampleAreaConservedAura(vec2 p, float t, out float veilField, out vec3 mA, out vec4 mB, out vec2 qOut) {
         vec2 q = advectIncompressible(p, t, uSmoke);
         qOut = q;
 
@@ -2353,7 +2367,7 @@
         vec3 sumLab = vec3(0.0);
         float sumW = 0.0;
         vec3 accA = vec3(0.0); // x:water(1), y:sparkle(2), z:pearl(3)
-        vec3 accB = vec3(0.0); // x:amber(4), y:darkVelvet(5), z:metal(6)
+        vec4 accB = vec4(0.0); // x:amber(4), y:darkVelvet(5), z:metal(6), w:sanguine(7)
         float cPrev = 0.0;
 
         for (int i = 0; i < 8; i++) {
@@ -2377,6 +2391,7 @@
           accB.x += segW * (1.0 - step(0.4, abs(mt - 4.0)));
           accB.y += segW * (1.0 - step(0.4, abs(mt - 5.0)));
           accB.z += segW * (1.0 - step(0.4, abs(mt - 6.0)));
+          accB.w += segW * (1.0 - step(0.4, abs(mt - 7.0)));
           sumW += segW;
           cPrev = cCurr;
         }
@@ -2387,51 +2402,37 @@
         return sumLab * invW;
       }
 
-      float metalHeight(vec2 q, float t) {
-        float s1 = snoise(vec3(q * 1.75, t * 0.14));
-        float s2 = snoise(vec3(q * 3.25 + vec2(-2.1, 3.8), t * 0.18));
-        float br = snoise(vec3(q * vec2(11.0, 2.2) + vec2(t * 0.04, -t * 0.03), t * 0.07));
-        return s1 * 0.68 + s2 * 0.24 + br * 0.08;
-      }
-
-      vec3 shadeLiquidMetal(vec2 pIn, float z, vec2 q, float t) {
+      // Serene, architectural liquid platinum / brushed silver (minimal motion, ZERO frantic morph!)
+      vec3 shadeCalmMetal(vec2 pIn, float z, float t) {
         vec3 N0 = normalize(vec3(pIn, z));
-        float e = 0.026;
-        float h0 = metalHeight(q, t);
-        float hx = (metalHeight(q + vec2(e, 0.0), t) - h0) / e;
-        float hy = (metalHeight(q + vec2(0.0, e), t) - h0) / e;
-        vec3 Nm = normalize(N0 + vec3(-hx, -hy, 0.0) * 0.20);
+        float d1 = snoise(vec3(pIn * 0.92 + vec2(t * 0.022, -t * 0.016), t * 0.028));
+        float d2 = snoise(vec3(pIn * 1.55 - vec2(t * 0.014, t * 0.020), t * 0.024 + 3.7));
+        vec3 Nm = normalize(N0 + vec3(d1 * 0.058, d2 * 0.058, 0.0));
         vec3 V = vec3(0.0, 0.0, 1.0);
         vec3 R = reflect(-V, Nm);
 
-        float horiz = R.y * 0.72 + R.x * 0.36 + h0 * 0.22;
-        float skyBand = smoothstep(0.04, 0.44, horiz);
-        float darkCut = exp(-pow((horiz + 0.05) * 5.4, 2.0));
-        float lowRib = smoothstep(-0.80, -0.34, horiz) * (1.0 - smoothstep(-0.34, -0.06, horiz));
+        float horiz = R.y * 0.78 + R.x * 0.28 + d1 * 0.07;
+        float upperSilver = smoothstep(-0.28, 0.68, horiz);
+        float horizonShade = exp(-pow((horiz + 0.14) * 2.35, 2.0));
+        float lowerSheen = smoothstep(-0.85, -0.35, horiz) * (1.0 - smoothstep(-0.35, -0.05, horiz));
 
-        vec3 L1 = normalize(vec3(0.48, 0.62, 0.62));
-        vec3 L2 = normalize(vec3(-0.62, -0.26, 0.74));
-        float spec1 = pow(max(0.0, dot(Nm, normalize(L1 + V))), 42.0);
-        float spec2 = pow(max(0.0, dot(Nm, normalize(L2 + V))), 16.0);
-        float brushed = 0.5 + 0.5 * snoise(vec3(q * vec2(22.0, 3.6), t * 0.09));
-        float glint = pow(max(0.0, 0.5 + 0.5 * snoise(vec3(q * 15.0 + Nm.xy * 2.4, t * 0.26))), 16.0) * 0.52;
+        vec3 L1 = normalize(vec3(0.42 + sin(t * 0.05) * 0.07, 0.58 + cos(t * 0.04) * 0.05, 0.69));
+        vec3 L2 = normalize(vec3(-0.55, -0.32, 0.77));
+        float spec1 = pow(max(0.0, dot(Nm, normalize(L1 + V))), 26.0);
+        float spec2 = pow(max(0.0, dot(Nm, normalize(L2 + V))), 12.0);
+        float fres = pow(1.0 - max(0.0, dot(Nm, V)), 2.6);
+        float brushed = snoise(vec3(pIn * vec2(18.0, 2.4), t * 0.018));
 
-        float vein = smoothstep(0.24, 0.78, 0.5 + 0.5 * snoise(vec3(q * 2.25 + vec2(1.7, -3.1), t * 0.12)));
-        float fres = pow(1.0 - max(0.0, dot(Nm, V)), 2.5);
-
-        vec3 chrome = mix(vec3(0.16, 0.17, 0.21), vec3(0.90, 0.93, 0.97), skyBand);
-        chrome = mix(chrome, vec3(0.07, 0.08, 0.10), darkCut * 0.74);
-        chrome += vec3(0.30, 0.34, 0.41) * lowRib;
-
-        vec3 bloodAlloy = mix(vec3(0.32, 0.04, 0.08), vec3(0.80, 0.14, 0.22), clamp(skyBand * 0.70 + spec2 * 0.85, 0.0, 1.0));
-        chrome = mix(chrome, bloodAlloy, vein * 0.50 + fres * 0.26);
-        chrome *= (0.90 + 0.18 * brushed);
-        chrome += vec3(1.0, 0.97, 0.97) * (spec1 * 1.05 + glint);
-        chrome += vec3(0.96, 0.58, 0.64) * (spec2 * 0.38);
-        return clamp(chrome, 0.0, 1.0);
+        vec3 metal = mix(vec3(0.36, 0.39, 0.45), vec3(0.90, 0.92, 0.96), upperSilver);
+        metal = mix(metal, vec3(0.20, 0.22, 0.27), horizonShade * 0.46);
+        metal += vec3(0.18, 0.20, 0.25) * lowerSheen;
+        metal *= (0.965 + 0.042 * brushed);
+        metal += vec3(0.97, 0.98, 1.0) * (spec1 * 0.52 + fres * 0.28);
+        metal += vec3(0.76, 0.80, 0.88) * (spec2 * 0.18);
+        return clamp(metal, 0.0, 1.0);
       }
 
-      vec3 applyOlfactoryMaterial(vec3 baseRgb, vec2 pIn, float z, vec2 q, float t, vec3 mA, vec3 mB) {
+      vec3 applyOlfactoryMaterial(vec3 baseRgb, vec2 pIn, float z, vec2 q, float t, vec3 mA, vec4 mB) {
         vec3 rgb = baseRgb;
         vec3 N0 = normalize(vec3(pIn, z));
         vec3 V = vec3(0.0, 0.0, 1.0);
@@ -2480,7 +2481,16 @@
           rgb = mix(rgb, clamp(darkRgb, 0.0, 1.0), smoothstep(0.02, 0.85, mB.y));
         }
         if (mB.z > 0.005) {
-          rgb = mix(rgb, shadeLiquidMetal(pIn, z, q, t), smoothstep(0.04, 0.88, mB.z));
+          rgb = mix(rgb, shadeCalmMetal(pIn, z, t), smoothstep(0.04, 0.88, mB.z));
+        }
+        if (mB.w > 0.005) {
+          float pulse = 0.5 + 0.5 * snoise(vec3(q * 1.40, t * 0.055 + 1.8));
+          float coreDepth = pow(clamp(z, 0.0, 1.0), 1.30) * (0.76 + 0.24 * pulse);
+          float wet1 = pow(max(0.0, dot(N0, normalize(normalize(vec3(0.46, 0.62, 0.64)) + V))), 46.0);
+          float wet2 = pow(max(0.0, dot(N0, normalize(normalize(vec3(-0.54, -0.30, 0.78)) + V))), 16.0);
+          vec3 sangRgb = mix(vec3(0.20, 0.02, 0.05), vec3(0.70, 0.07, 0.14), coreDepth) * (1.0 - fres * 0.34);
+          sangRgb += vec3(1.0, 0.76, 0.80) * (wet1 * 0.60) + vec3(0.88, 0.22, 0.30) * (wet2 * 0.24 + fres * 0.10);
+          rgb = mix(rgb, clamp(sangRgb, 0.0, 1.0), smoothstep(0.03, 0.86, mB.w));
         }
         return rgb;
       }
@@ -2501,7 +2511,7 @@
         float haloAlpha = 0.0;
         if (r < 1.25) {
           vec2 pEdge = p / max(r, 1.0) * 0.96;
-          float hVeil; vec3 hmA, hmB; vec2 hQ;
+          float hVeil; vec3 hmA; vec4 hmB; vec2 hQ;
           vec3 haloLab = sampleAreaConservedAura(pEdge, uTime * 0.9, hVeil, hmA, hmB, hQ);
           haloRgb = linearToSrgb(oklabToLinear(haloLab));
 
@@ -2521,7 +2531,7 @@
           float z = sqrt(max(0.0, 1.0 - rSafe * rSafe));
           vec3 normal = vec3(pIn, z);
 
-          float veil; vec3 mA, mB; vec2 qFlow;
+          float veil; vec3 mA; vec4 mB; vec2 qFlow;
           vec3 lab = sampleAreaConservedAura(pIn, uTime, veil, mA, mB, qFlow);
 
           lab.x += veil * (0.008 + uSmoke * 0.008);
@@ -3143,7 +3153,8 @@
         { id: 'fruity', label: 'Frutados' }, { id: 'woody', label: 'Amadeirados' },
         { id: 'amber', label: 'Âmbar' }, { id: 'gourmand', label: 'Baunilha' },
         { id: 'oud', label: 'Oud & Resinas' }, { id: 'musk', label: 'Almíscar' },
-        { id: 'leather', label: 'Couro & Tabaco' }, { id: 'metallic', label: 'Metálicos & Sangue' }
+        { id: 'leather', label: 'Couro & Tabaco' }, { id: 'metallic', label: 'Metálicos' },
+        { id: 'sanguine', label: 'Sanguíneos' }
       ];
       elFamilyFilters.innerHTML = '';
       filters.forEach(f => {
@@ -3456,7 +3467,8 @@
       greenBotanical: { label: 'Bolha Verde', map: { green: 0.78, aromatic: 0.22 } },
       leatherOud: { label: 'Bolha Couro & Oud', map: { leather: 0.55, oud: 0.45 } },
       roseVanilla: { label: 'Bolha Rosa & Baunilha', map: { roseFloral: 0.54, gourmand: 0.46 } },
-      metallicBlood: { label: 'Bolha Metálico & Sangue', map: { metallic: 1.0 } }
+      metallicOnly: { label: 'Bolha Metálica', map: { metallic: 1.0 } },
+      sanguineOnly: { label: 'Bolha Sanguínea', map: { sanguine: 1.0 } }
     };
     document.querySelectorAll('[data-sim]').forEach(btn => {
       btn.addEventListener('click', () => {

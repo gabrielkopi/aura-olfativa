@@ -416,7 +416,8 @@
       { id: 'woody',       idx: 12, name: 'Amadeirados Nobres',     short: 'Amadeirado',       colors: ['#B37A4B', '#CFA076', '#85532C'], wheelAngle: 288, vec: [-0.48, -0.58, -0.45], mat: 5 },
       { id: 'oud',         idx: 13, name: 'Oud & Resinas Místicas', short: 'Oud & Incenso',    colors: ['#5E3A78', '#8660A0', '#3C2152'], wheelAngle: 312, vec: [-0.90, -0.35, -0.90], mat: 5 },
       { id: 'leather',     idx: 14, name: 'Couro & Defumados',      short: 'Couro & Fumaça',   colors: ['#6E3A2A', '#945D4C', '#472117'], wheelAngle: 336, vec: [-0.92, -0.78, -0.92], mat: 5 },
-      { id: 'metallic',    idx: 15, name: 'Metálicos & Sanguíneos', short: 'Metálico',         colors: ['#8C94A2', '#E2E7F2', '#6E1826'], wheelAngle: 350, vec: [ 0.28, -0.72, -0.32], mat: 6 }
+      { id: 'metallic',    idx: 15, name: 'Metálicos & Minerais',   short: 'Metálico',         colors: ['#B8C0CC', '#EEF2F7', '#6A7382'], wheelAngle: 346, vec: [ 0.42, -0.68,  0.15], mat: 6 },
+      { id: 'sanguine',    idx: 16, name: 'Sanguíneos & Ferrosos',  short: 'Sanguíneo',        colors: ['#7A0E1B', '#B81F32', '#38040B'], wheelAngle: 355, vec: [-0.45, -0.74, -0.72], mat: 7 }
     ];
     const FAMILY_MAP = Object.fromEntries(FAMILIES.map(f => [f.id, f]));
     const N_FAM = FAMILIES.length;
@@ -438,9 +439,11 @@
         ['aquatic','oud',0.05], ['citrus','leather',0.12], ['citrus','oud',0.09],
         ['whiteFloral','roseFloral',0.84], ['roseFloral','fruity',0.78], ['amber','gourmand',0.85],
         ['amber','warmSpice',0.82], ['woody','oud',0.82], ['woody','leather',0.78], ['oud','leather',0.86],
-        ['metallic','leather',0.72], ['metallic','oud',0.64], ['metallic','freshSpice',0.66],
-        ['metallic','aromatic',0.62], ['metallic','aquatic',0.58], ['metallic','musk',0.54],
-        ['metallic','gourmand',0.08], ['metallic','fruity',0.14]
+        ['metallic','leather',0.64], ['metallic','oud',0.58], ['metallic','freshSpice',0.66],
+        ['metallic','aromatic',0.64], ['metallic','aquatic',0.60], ['metallic','musk',0.58],
+        ['metallic','gourmand',0.08], ['metallic','fruity',0.14], ['metallic','sanguine',0.68],
+        ['sanguine','leather',0.70], ['sanguine','oud',0.66], ['sanguine','warmSpice',0.62],
+        ['sanguine','aquatic',0.42], ['sanguine','citrus',0.12], ['sanguine','gourmand',0.09]
       ].forEach(([a, b, v]) => {
         const i = FAMILY_MAP[a].idx, j = FAMILY_MAP[b].idx; M[i][j] = v; M[j][i] = v;
       });
@@ -519,9 +522,11 @@
       { name: 'Malbec', house: 'O Boticário', accords: { woody: 0.42, warmSpice: 0.20, leather: 0.18, fruity: 0.12, amber: 0.08 } },
       { name: 'Ganymede', house: 'Marc-Antoine Barrois', accords: { metallic: 0.44, leather: 0.22, freshSpice: 0.18, citrus: 0.16 } },
       { name: 'H24', house: 'Hermès', accords: { metallic: 0.42, green: 0.30, aromatic: 0.28 } },
-      { name: 'Sécrétions Magnifiques', house: 'Etat Libre d’Orange', accords: { metallic: 0.56, aquatic: 0.26, musk: 0.18 } },
-      { name: 'Dent de Lait', house: 'Serge Lutens', accords: { metallic: 0.52, musk: 0.26, oud: 0.22 } },
-      { name: 'Inexcusable Evil', house: 'Toskovat’', accords: { metallic: 0.48, warmSpice: 0.22, oud: 0.18, leather: 0.12 } }
+      { name: 'Métallique', house: 'Tom Ford', accords: { metallic: 0.48, musk: 0.26, gourmand: 0.26 } },
+      { name: 'Dent de Lait', house: 'Serge Lutens', accords: { metallic: 0.50, musk: 0.28, oud: 0.22 } },
+      { name: 'Sécrétions Magnifiques', house: 'Etat Libre d’Orange', accords: { sanguine: 0.46, metallic: 0.22, aquatic: 0.18, musk: 0.14 } },
+      { name: 'Inexcusable Evil', house: 'Toskovat’', accords: { sanguine: 0.48, metallic: 0.20, oud: 0.20, leather: 0.12 } },
+      { name: 'Blood Concept AB', house: 'Blood Concept', accords: { sanguine: 0.52, metallic: 0.24, woody: 0.24 } }
     ].map(p => {
       const v = new Float32Array(N_FAM);
       Object.entries(p.accords).forEach(([k, w]) => { v[FAMILY_MAP[k].idx] = w; });
@@ -784,14 +789,14 @@
       const seenIds = new Set();
       for (let k = 0; k < 4; k++) {
         let id = 0, q = 0;
-        for (let b = 0; b < 4; b++) id = (id << 1) | raw[8 + k * 9 + b];
-        for (let b = 0; b < 5; b++) q  = (q  << 1) | raw[8 + k * 9 + 4 + b];
+        for (let b = 0; b < 5; b++) id = (id << 1) | raw[8 + k * 9 + b];
+        for (let b = 0; b < 4; b++) q  = (q  << 1) | raw[8 + k * 9 + 5 + b];
         if (q === 0) {
           if (id !== 0) return null;
           sawEmpty = true;
         } else {
           if (sawEmpty || seenIds.has(id) || id >= N_FAM) return null;
-          if (k === 0 && q !== 31) return null;
+          if (k === 0 && q !== 15) return null;
           if (k > 0 && q > slots[k - 1][1]) return null;
           seenIds.add(id);
           slots.push([id, q]);
@@ -1307,27 +1312,22 @@
       vec3 linearToSrgb(vec3 c){ c=clamp(c,0.0,1.0); return mix(12.92*c, 1.055*pow(c,vec3(1.0/2.4))-0.055, step(vec3(0.0031308),c)); }
       float psi(vec2 p, float t){ float env=max(0.0,1.0-dot(p,p)); env*=env; return env*snoise(vec3(p*0.82,t*0.12))*0.42; }
       vec2 curlV(vec2 p, float t){ float e=0.016; return vec2((psi(p+vec2(0.0,e),t)-psi(p-vec2(0.0,e),t))/(2.0*e), -(psi(p+vec2(e,0.0),t)-psi(p-vec2(e,0.0),t))/(2.0*e)); }
-      float mH(vec2 q, float t){ return snoise(vec3(q*1.75,t*0.14))*0.68 + snoise(vec3(q*3.25+vec2(-2.1,3.8),t*0.18))*0.24 + snoise(vec3(q*vec2(11.0,2.2),t*0.07))*0.08; }
-      vec3 shadeM(vec2 pIn, float z, vec2 q, float t){
-        vec3 N0=normalize(vec3(pIn,z)); float e=0.026, h0=mH(q,t);
-        vec3 Nm=normalize(N0+vec3(-(mH(q+vec2(e,0.0),t)-h0)/e, -(mH(q+vec2(0.0,e),t)-h0)/e, 0.0)*0.20);
-        vec3 V=vec3(0.0,0.0,1.0), R=reflect(-V,Nm);
-        float horiz=R.y*0.72+R.x*0.36+h0*0.22;
-        float sky=smoothstep(0.04,0.44,horiz), cut=exp(-pow((horiz+0.05)*5.4,2.0));
-        float low=smoothstep(-0.80,-0.34,horiz)*(1.0-smoothstep(-0.34,-0.06,horiz));
-        float sp1=pow(max(0.0,dot(Nm,normalize(normalize(vec3(0.48,0.62,0.62))+V))),42.0);
-        float sp2=pow(max(0.0,dot(Nm,normalize(normalize(vec3(-0.62,-0.26,0.74))+V))),16.0);
-        float br=0.5+0.5*snoise(vec3(q*vec2(22.0,3.6),t*0.09));
-        float gl=pow(max(0.0,0.5+0.5*snoise(vec3(q*15.0+Nm.xy*2.4,t*0.26))),16.0)*0.52;
-        float vn=smoothstep(0.24,0.78,0.5+0.5*snoise(vec3(q*2.25+vec2(1.7,-3.1),t*0.12)));
-        float fr=pow(1.0-max(0.0,dot(Nm,V)),2.5);
-        vec3 ch=mix(vec3(0.16,0.17,0.21),vec3(0.90,0.93,0.97),sky);
-        ch=mix(ch,vec3(0.07,0.08,0.10),cut*0.74)+vec3(0.30,0.34,0.41)*low;
-        vec3 bl=mix(vec3(0.32,0.04,0.08),vec3(0.80,0.14,0.22),clamp(sky*0.7+sp2*0.85,0.0,1.0));
-        ch=mix(ch,bl,vn*0.50+fr*0.26)*(0.90+0.18*br)+vec3(1.0,0.97,0.97)*(sp1*1.05+gl)+vec3(0.96,0.58,0.64)*(sp2*0.38);
-        return clamp(ch,0.0,1.0);
+      vec3 shadeM(vec2 pIn, float z, float t){
+        vec3 N0=normalize(vec3(pIn,z));
+        float d1=snoise(vec3(pIn*0.92+vec2(t*0.022,-t*0.016),t*0.028)), d2=snoise(vec3(pIn*1.55-vec2(t*0.014,t*0.020),t*0.024+3.7));
+        vec3 Nm=normalize(N0+vec3(d1*0.058,d2*0.058,0.0)), V=vec3(0.0,0.0,1.0), R=reflect(-V,Nm);
+        float horiz=R.y*0.78+R.x*0.28+d1*0.07;
+        float up=smoothstep(-0.28,0.68,horiz), hs=exp(-pow((horiz+0.14)*2.35,2.0));
+        float lo=smoothstep(-0.85,-0.35,horiz)*(1.0-smoothstep(-0.35,-0.05,horiz));
+        float sp1=pow(max(0.0,dot(Nm,normalize(normalize(vec3(0.42+sin(t*0.05)*0.07,0.58+cos(t*0.04)*0.05,0.69))+V))),26.0);
+        float sp2=pow(max(0.0,dot(Nm,normalize(normalize(vec3(-0.55,-0.32,0.77))+V))),12.0);
+        float fr=pow(1.0-max(0.0,dot(Nm,V)),2.6), br=snoise(vec3(pIn*vec2(18.0,2.4),t*0.018));
+        vec3 m=mix(vec3(0.36,0.39,0.45),vec3(0.90,0.92,0.96),up);
+        m=mix(m,vec3(0.20,0.22,0.27),hs*0.46)+vec3(0.18,0.20,0.25)*lo;
+        m=m*(0.965+0.042*br)+vec3(0.97,0.98,1.0)*(sp1*0.52+fr*0.28)+vec3(0.76,0.80,0.88)*(sp2*0.18);
+        return clamp(m,0.0,1.0);
       }
-      vec3 applyMat(vec3 rgb, vec2 pIn, float z, vec2 q, float t, vec3 mA, vec3 mB){
+      vec3 applyMat(vec3 rgb, vec2 pIn, float z, vec2 q, float t, vec3 mA, vec4 mB){
         vec3 N0=normalize(vec3(pIn,z)), V=vec3(0.0,0.0,1.0);
         float fr=pow(1.0-max(0.0,dot(N0,V)),2.5);
         if(mA.x>0.005){
@@ -1359,7 +1359,14 @@
           vec3 dk=(rgb*(0.89+0.08*fg+0.18*z)+(rgb*0.55+vec3(0.18,0.14,0.20))*(sk*0.26+bu*0.22))*(1.0-fr*0.24);
           rgb=mix(rgb, clamp(dk,0.0,1.0), smoothstep(0.02,0.85,mB.y));
         }
-        if(mB.z>0.005){ rgb=mix(rgb, shadeM(pIn, z, q, t), smoothstep(0.04,0.88,mB.z)); }
+        if(mB.z>0.005){ rgb=mix(rgb, shadeM(pIn, z, t), smoothstep(0.04,0.88,mB.z)); }
+        if(mB.w>0.005){
+          float pl=0.5+0.5*snoise(vec3(q*1.40,t*0.055+1.8)), cd=pow(clamp(z,0.0,1.0),1.30)*(0.76+0.24*pl);
+          float w1=pow(max(0.0,dot(N0,normalize(normalize(vec3(0.46,0.62,0.64))+V))),46.0);
+          float w2=pow(max(0.0,dot(N0,normalize(normalize(vec3(-0.54,-0.30,0.78))+V))),16.0);
+          vec3 sg=mix(vec3(0.20,0.02,0.05),vec3(0.70,0.07,0.14),cd)*(1.0-fr*0.34)+vec3(1.0,0.76,0.80)*(w1*0.60)+vec3(0.88,0.22,0.30)*(w2*0.24+fr*0.10);
+          rgb=mix(rgb, clamp(sg,0.0,1.0), smoothstep(0.03,0.86,mB.w));
+        }
         return rgb;
       }
       void main(){
@@ -1375,7 +1382,7 @@
         float x=clamp(pr.x,-0.9998,0.9998); float ch=sqrt(max(0.0004,1.0-x*x));
         float uu=(x*ch+asin(x)+1.57079632)/3.14159265;
         float sp=clamp(0.5+(pr.y/max(0.22,ch))*0.28, 0.0, 1.0);
-        float blur=0.092; vec3 sumLab=vec3(0.0); float sumW=0.0; vec3 accA=vec3(0.0), accB=vec3(0.0); float cPrev=0.0;
+        float blur=0.092; vec3 sumLab=vec3(0.0); float sumW=0.0; vec3 accA=vec3(0.0); vec4 accB=vec4(0.0); float cPrev=0.0;
         for(int i=0;i<8;i++){
           float cCurr=uBounds[i]; float isAct=step(0.0005,uWeights[i]);
           float lf=(i==0||cPrev<=0.0005)?1.0:smoothstep(cPrev-blur,cPrev+blur,uu);
@@ -1385,7 +1392,7 @@
           sumLab+=col*sw;
           float mt=uMatType[i];
           accA.x+=sw*(1.0-step(0.4,abs(mt-1.0))); accA.y+=sw*(1.0-step(0.4,abs(mt-2.0))); accA.z+=sw*(1.0-step(0.4,abs(mt-3.0)));
-          accB.x+=sw*(1.0-step(0.4,abs(mt-4.0))); accB.y+=sw*(1.0-step(0.4,abs(mt-5.0))); accB.z+=sw*(1.0-step(0.4,abs(mt-6.0)));
+          accB.x+=sw*(1.0-step(0.4,abs(mt-4.0))); accB.y+=sw*(1.0-step(0.4,abs(mt-5.0))); accB.z+=sw*(1.0-step(0.4,abs(mt-6.0))); accB.w+=sw*(1.0-step(0.4,abs(mt-7.0)));
           sumW+=sw; cPrev=cCurr;
         }
         float invW=1.0/max(sumW,0.0001);
@@ -1480,7 +1487,8 @@
       { id: 'white',   label: 'Floral Branco', color: '#F2E2BE', map: { whiteFloral: 0.70, musk: 0.30 } },
       { id: 'floral',  label: 'Rosa & Baunilha', color: '#F272B2', map: { roseFloral: 0.55, gourmand: 0.45 } },
       { id: 'oud',     label: 'Oud & Couro',   color: '#5E3A78', map: { oud: 0.55, leather: 0.45 } },
-      { id: 'metal',   label: 'Metálico & Sangue', color: '#8C94A2', map: { metallic: 1 } }
+      { id: 'metal',   label: 'Metálico',      color: '#B8C0CC', map: { metallic: 1 } },
+      { id: 'sang',    label: 'Sanguíneo',     color: '#7A0E1B', map: { sanguine: 1 } }
     ];
 
     const appState = {
