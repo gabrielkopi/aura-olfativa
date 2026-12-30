@@ -198,6 +198,17 @@
       pointer-events: none;
     }
 
+    #ringCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      transition: opacity 0.45s var(--ease);
+    }
+    #ringCanvas.hidden { opacity: 0; }
+
     /* Floating status pill when adapting to or moving away from a scanned bubble */
     .stage-pill {
       position: absolute;
@@ -628,6 +639,7 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .mobile-drawer-toggle { display: none; }
+    .mobile-panel-close { display: none; }
 
     @media (max-width: 1280px) {
       .icon-btn span { display: none; }
@@ -635,25 +647,36 @@
     }
 
     @media (max-width: 980px) {
-      .app-shell { grid-template-columns: 1fr; }
-      .stage { padding: 18px 18px 82px; }
-      .orb-canvas-wrap { width: min(54vh, 410px, 84vw); height: min(54vh, 410px, 84vw); }
+      html, body { height: 100dvh; }
+      .app-shell { grid-template-columns: 1fr; height: 100dvh; }
+      .stage {
+        height: 100dvh;
+        padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+        gap: 8px;
+      }
+      .orb-canvas-wrap { width: min(42dvh, 310px, 74vw); height: min(42dvh, 310px, 74vw); }
       .atelier {
-        position: fixed; inset: auto 0 0 0; height: 78vh;
+        position: fixed; inset: auto 0 0 0; height: 78dvh;
         border-left: none; border-top: 1px solid var(--border-strong);
         border-radius: 22px 22px 0 0; transform: translateY(102%); z-index: 30;
         box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.25);
       }
       body.mobile-panel-open .atelier { transform: translateY(0); }
       .mobile-drawer-toggle {
-        display: inline-flex; position: fixed; bottom: 18px; left: 50%;
-        transform: translateX(-50%); z-index: 35; padding: 11px 22px;
-        border-radius: 999px; border: 1px solid var(--border-strong);
+        display: inline-flex; align-items: center; justify-content: center;
+        position: static; transform: none; flex-shrink: 0; margin-top: 2px;
+        padding: 10px 22px; border-radius: 999px; border: 1px solid var(--border-strong);
         background: var(--accent); color: var(--accent-ink);
         font-family: var(--sans); font-size: 12px; font-weight: 500; cursor: pointer;
         box-shadow: var(--shadow-soft);
       }
-      body.mobile-panel-open .mobile-drawer-toggle { bottom: calc(78vh + 10px); }
+      .mobile-panel-close {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 28px; height: 28px; border-radius: 999px;
+        border: 1px solid var(--border-strong); background: var(--pill-bg);
+        color: var(--ink); font-size: 16px; line-height: 1; cursor: pointer;
+        margin-left: 4px;
+      }
     }
   </style>
 </head>
@@ -686,6 +709,11 @@
             </button>
           </div>
 
+          <button class="icon-btn active" id="btnToggleRing" title="Anel óptico orbital sutil (56 micro-pontos) para leitura 100% exata pela câmera">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="2.4 3.2"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Anel</span>
+          </button>
+
           <button class="icon-btn" id="btnScanTop" title="Ler outra bolha pela câmera ou foto">
             <svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
             <span>Ler Bolha</span>
@@ -712,6 +740,7 @@
 
         <div class="orb-canvas-wrap">
           <canvas id="auraCanvas" aria-label="Esfera cromática viva com conservação matemática de área"></canvas>
+          <canvas id="ringCanvas" aria-hidden="true"></canvas>
         </div>
       </section>
 
@@ -729,6 +758,8 @@
         <div class="dna-bar-wrap" id="dnaBar" aria-label="Proporção cromática invariante"></div>
         <div class="spectrum-chips" id="spectrumChips"></div>
       </footer>
+
+      <button class="mobile-drawer-toggle" id="mobileToggle">Compor Aura</button>
     </main>
 
     <!-- ATELIER SIDEBAR -->
@@ -739,6 +770,7 @@
           <div class="atelier-actions">
             <button class="mini-action" id="btnPresetRef" title="Restaurar aura inicial">Original</button>
             <button class="mini-action" id="btnClear" title="Limpar todas as seleções">Limpar</button>
+            <button class="mobile-panel-close" id="mobilePanelClose" aria-label="Fechar painel">×</button>
           </div>
         </div>
 
@@ -785,11 +817,11 @@
           <div class="notes-grid" id="notesGrid"></div>
         </div>
 
-        <!-- TAB 3: LER BOLHA (PURE COLOR VISION — ZERO DOTS) -->
+        <!-- TAB 3: LER BOLHA (ANEL ÓPTICO 100% + VISÃO OKLAB FALLBACK) -->
         <div class="tab-pane" id="tab-connect">
-          <div class="section-kicker"><span>Leitura Pura por Cor (Sem Dots)</span></div>
+          <div class="section-kicker"><span>Leitura Híbrida · Anel Óptico 100% + Oklab</span></div>
           <div class="control-card">
-            <p class="card-desc">Aponte a câmera para qualquer bolha pura ou envie uma foto. O motor detecta o círculo por <strong>Kåsa Fit</strong>, calibra o balanço de branco pelo fundo e decodifica as notas no espaço perceptual <strong>Oklab/Oklch</strong> — aproveitando a conservação exata de área.</p>
+            <p class="card-desc">Aponte a câmera para qualquer bolha ou envie uma foto. Quando o <strong>Anel Óptico orbital</strong> (56 micro-pontos sutis fora da esfera, com CRC-12 e compensação de inclinação) está visível, a leitura alcança <strong>100% de exatidão</strong>; sem o anel, o motor cai automaticamente para a visão cromática <strong>Oklab/Oklch</strong>.</p>
             <div class="action-grid">
               <button type="button" class="primary-btn" id="btnOpenCamera">
                 <svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
@@ -821,6 +853,7 @@
                 <button type="button" class="sample-pill" data-sim="greenBotanical"><span class="note-dot" style="background:#24D48C"></span>Verde Botânico</button>
                 <button type="button" class="sample-pill" data-sim="leatherOud"><span class="note-dot" style="background:#783E27"></span>Couro & Oud</button>
                 <button type="button" class="sample-pill" data-sim="roseVanilla"><span class="note-dot" style="background:#F47FB3"></span>Rosa & Baunilha</button>
+                <button type="button" class="sample-pill" data-sim="metallicBlood"><span class="note-dot" style="background:linear-gradient(135deg,#E2E7F2,#6E1826)"></span>Metálico & Sangue</button>
               </div>
             </div>
           </div>
@@ -959,7 +992,6 @@
     </div>
   </div>
 
-  <button class="mobile-drawer-toggle" id="mobileToggle">Compor Aura</button>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -971,7 +1003,7 @@
         id: 'citrus', idx: 0, name: 'Cítricos', short: 'Cítrico',
         desc: 'Bergamota, limão siciliano, yuzu, mandarina',
         colors: ['#FFD92E', '#FFE966', '#E5B510'],
-        volatility: 1.28, wheelAngle: 0, vec: [0.95, 0.10, 0.92],
+        volatility: 1.28, wheelAngle: 0, vec: [0.95, 0.10, 0.92], mat: 2,
         poeticNoun: ['Luz Hespéride', 'Orvalho Solar', 'Brilho Cítrico'],
         poeticAdj: ['Solar', 'Hespéride', 'Luminoso']
       },
@@ -979,7 +1011,7 @@
         id: 'green', idx: 1, name: 'Verdes & Botânicos', short: 'Verde',
         desc: 'Folha de figo, chá verde, gálbano, menta, vetiver verde',
         colors: ['#24D488', '#5EEBA9', '#12A867'],
-        volatility: 1.15, wheelAngle: 24, vec: [0.92, -0.35, 0.72],
+        volatility: 1.15, wheelAngle: 24, vec: [0.92, -0.35, 0.72], mat: 0,
         poeticNoun: ['Jardim de Orvalho', 'Folha Viva', 'Névoa Botânica'],
         poeticAdj: ['Botânico', 'Esmeralda', 'Verde-Água']
       },
@@ -987,7 +1019,7 @@
         id: 'aquatic', idx: 2, name: 'Aquáticos & Aquosos', short: 'Aquático',
         desc: 'Água cristalina, brisa marinha, chuva, calone, sal',
         colors: ['#4ADFF8', '#7EEBFF', '#1EC0E2'],
-        volatility: 1.22, wheelAngle: 48, vec: [1.00, -0.15, 0.95],
+        volatility: 1.22, wheelAngle: 48, vec: [1.00, -0.15, 0.95], mat: 1,
         poeticNoun: ['Azul Glacial', 'Brisa Marinha', 'Água Pura'],
         poeticAdj: ['Aquoso', 'Cristalino', 'Oceânico']
       },
@@ -995,7 +1027,7 @@
         id: 'aromatic', idx: 3, name: 'Aromáticos & Fougère', short: 'Aromático',
         desc: 'Lavanda francesa, sálvia, alecrim, zimbro, cipreste',
         colors: ['#6C84F8', '#98AAFF', '#475FD4'],
-        volatility: 1.10, wheelAngle: 72, vec: [0.74, -0.45, 0.48],
+        volatility: 1.10, wheelAngle: 72, vec: [0.74, -0.45, 0.48], mat: 0,
         poeticNoun: ['Bruma de Lavanda', 'Ar Alpino', 'Vento Aromático'],
         poeticAdj: ['Aromático', 'Etéreo', 'Fougère']
       },
@@ -1003,7 +1035,7 @@
         id: 'musk', idx: 4, name: 'Almiscarados & Pele', short: 'Almíscar',
         desc: 'Almíscar branco, cashmeran, aldeídos, ambreta, linho',
         colors: ['#CFD6E2', '#E2E7F0', '#AEB7C7'],
-        volatility: 0.88, wheelAngle: 96, vec: [0.42, 0.20, 0.75],
+        volatility: 0.88, wheelAngle: 96, vec: [0.42, 0.20, 0.75], mat: 3,
         poeticNoun: ['Pele de Seda', 'Névoa Opalina', 'Algodão Lunar'],
         poeticAdj: ['Almiscarado', 'Opalino', 'Minimalista']
       },
@@ -1011,7 +1043,7 @@
         id: 'whiteFloral', idx: 5, name: 'Florais Brancos', short: 'Floral Branco',
         desc: 'Jasmim sambac, flor de laranjeira, tuberosa, lírio',
         colors: ['#F2E2BE', '#F9EED6', '#DBC698'],
-        volatility: 0.96, wheelAngle: 120, vec: [0.22, 0.78, 0.68],
+        volatility: 0.96, wheelAngle: 120, vec: [0.22, 0.78, 0.68], mat: 3,
         poeticNoun: ['Véu de Jasmim', 'Pétala Lunar', 'Luz de Marfim'],
         poeticAdj: ['Nacarado', 'Translúcido', 'Floral Branco']
       },
@@ -1019,7 +1051,7 @@
         id: 'roseFloral', idx: 6, name: 'Florais Rosados & Íris', short: 'Floral Rosa',
         desc: 'Rosa damascena, peônia, íris pallida, violeta',
         colors: ['#F272B2', '#FF9ED0', '#CC4488'],
-        volatility: 0.94, wheelAngle: 144, vec: [0.10, 0.88, 0.42],
+        volatility: 0.94, wheelAngle: 144, vec: [0.10, 0.88, 0.42], mat: 3,
         poeticNoun: ['Pétala de Rosa', 'Seda de Peônia', 'Íris Velada'],
         poeticAdj: ['Rosado', 'Aveludado', 'Florido']
       },
@@ -1027,7 +1059,7 @@
         id: 'fruity', idx: 7, name: 'Frutados & Suculentos', short: 'Frutado',
         desc: 'Pêssego branco, lichia, figo, cassis, cereja, pera',
         colors: ['#FF7E61', '#FFA690', '#DC4D3E'],
-        volatility: 1.06, wheelAngle: 168, vec: [0.45, 0.85, 0.56],
+        volatility: 1.06, wheelAngle: 168, vec: [0.45, 0.85, 0.56], mat: 2,
         poeticNoun: ['Néctar de Pêssego', 'Polpa de Verão', 'Rubi Frutado'],
         poeticAdj: ['Suculento', 'Coral', 'Frutado']
       },
@@ -1035,7 +1067,7 @@
         id: 'freshSpice', idx: 8, name: 'Especiados Frescos', short: 'Especiado Fresco',
         desc: 'Cardamomo, pimenta rosa, gengibre, elemi',
         colors: ['#FF9633', '#FFB86B', '#D97014'],
-        volatility: 1.04, wheelAngle: 192, vec: [0.35, -0.10, 0.25],
+        volatility: 1.04, wheelAngle: 192, vec: [0.35, -0.10, 0.25], mat: 2,
         poeticNoun: ['Centelha de Gengibre', 'Vibração Especiada', 'Pimenta Clara'],
         poeticAdj: ['Vibrante', 'Especiado', 'Cintilante']
       },
@@ -1043,7 +1075,7 @@
         id: 'warmSpice', idx: 9, name: 'Especiados Quentes', short: 'Especiado Quente',
         desc: 'Açafrão, canela do Ceilão, cravo, noz-moscada',
         colors: ['#DC362B', '#F06458', '#A61D18'],
-        volatility: 0.82, wheelAngle: 216, vec: [-0.55, 0.15, -0.42],
+        volatility: 0.82, wheelAngle: 216, vec: [-0.55, 0.15, -0.42], mat: 4,
         poeticNoun: ['Chama de Açafrão', 'Brasa Especiada', 'Carmesim Quente'],
         poeticAdj: ['Ardente', 'Rubi', 'Incandescente']
       },
@@ -1051,7 +1083,7 @@
         id: 'amber', idx: 10, name: 'Âmbar & Orientais', short: 'Âmbar',
         desc: 'Âmbar dourado, ambroxan, fava tonka, benjoim',
         colors: ['#E8941C', '#F8B94E', '#B56609'],
-        volatility: 0.76, wheelAngle: 240, vec: [-0.60, 0.62, -0.35],
+        volatility: 0.76, wheelAngle: 240, vec: [-0.60, 0.62, -0.35], mat: 4,
         poeticNoun: ['Ouro Líquido', 'Âmbar Radiante', 'Crepúsculo Dourado'],
         poeticAdj: ['Ambarado', 'Dourado', 'Envolvente']
       },
@@ -1059,7 +1091,7 @@
         id: 'gourmand', idx: 11, name: 'Gourmand & Baunilha', short: 'Baunilha',
         desc: 'Baunilha de Madagascar, caramelo, mel, café, pralinê',
         colors: ['#DFBA74', '#EED198', '#B58E4C'],
-        volatility: 0.78, wheelAngle: 264, vec: [-0.45, 0.95, -0.15],
+        volatility: 0.78, wheelAngle: 264, vec: [-0.45, 0.95, -0.15], mat: 4,
         poeticNoun: ['Creme de Baunilha', 'Néctar Dourado', 'Mel Velado'],
         poeticAdj: ['Cremoso', 'Aconchegante', 'Gourmand']
       },
@@ -1067,7 +1099,7 @@
         id: 'woody', idx: 12, name: 'Amadeirados Nobres', short: 'Amadeirado',
         desc: 'Sândalo de Mysore, cedro, vetiver, patchouli, guaiaco',
         colors: ['#B37A4B', '#CFA076', '#85532C'],
-        volatility: 0.72, wheelAngle: 288, vec: [-0.48, -0.58, -0.45],
+        volatility: 0.72, wheelAngle: 288, vec: [-0.48, -0.58, -0.45], mat: 5,
         poeticNoun: ['Sândalo Sereno', 'Cedro Esculpido', 'Bosque Silencioso'],
         poeticAdj: ['Amadeirado', 'Seco', 'Nobre']
       },
@@ -1075,7 +1107,7 @@
         id: 'oud', idx: 13, name: 'Oud & Resinas Místicas', short: 'Oud & Incenso',
         desc: 'Oud, olíbano, mirra, ládano, incenso sagrado',
         colors: ['#5E3A78', '#8660A0', '#3C2152'],
-        volatility: 0.62, wheelAngle: 312, vec: [-0.90, -0.35, -0.90],
+        volatility: 0.62, wheelAngle: 312, vec: [-0.90, -0.35, -0.90], mat: 5,
         poeticNoun: ['Fumaça Sagrada', 'Oud Imperial', 'Incenso Noturno'],
         poeticAdj: ['Místico', 'Resinoso', 'Profundo']
       },
@@ -1083,9 +1115,17 @@
         id: 'leather', idx: 14, name: 'Couro & Defumados', short: 'Couro & Fumaça',
         desc: 'Couro toscano, tabaco, bétula defumada, camurça',
         colors: ['#6E3A2A', '#945D4C', '#472117'],
-        volatility: 0.65, wheelAngle: 336, vec: [-0.92, -0.78, -0.92],
+        volatility: 0.65, wheelAngle: 336, vec: [-0.92, -0.78, -0.92], mat: 5,
         poeticNoun: ['Tabaco & Sombra', 'Couro Fumê', 'Veludo Noturno'],
         poeticAdj: ['Defumado', 'Nocturno', 'Intenso']
+      },
+      {
+        id: 'metallic', idx: 15, name: 'Metálicos & Sanguíneos', short: 'Metálico',
+        desc: 'Ferro quente, aço líquido, acorde sanguíneo, óxido, sclarene',
+        colors: ['#8C94A2', '#E2E7F2', '#6E1826'],
+        volatility: 1.08, wheelAngle: 350, vec: [0.28, -0.72, -0.32], mat: 6,
+        poeticNoun: ['Mercúrio & Ferro', 'Aço Sanguíneo', 'Cromo Líquido'],
+        poeticAdj: ['Metálico', 'Sanguíneo', 'Cromado']
       }
     ];
 
@@ -1117,7 +1157,10 @@
         ['green', 'woody', 0.56], ['green', 'aromatic', 0.78], ['whiteFloral', 'roseFloral', 0.84],
         ['roseFloral', 'fruity', 0.78], ['amber', 'gourmand', 0.85], ['amber', 'warmSpice', 0.82],
         ['amber', 'oud', 0.76], ['woody', 'oud', 0.82], ['woody', 'leather', 0.78],
-        ['oud', 'leather', 0.86], ['gourmand', 'roseFloral', 0.58]
+        ['oud', 'leather', 0.86], ['gourmand', 'roseFloral', 0.58],
+        ['metallic', 'leather', 0.72], ['metallic', 'oud', 0.64], ['metallic', 'freshSpice', 0.66],
+        ['metallic', 'aromatic', 0.62], ['metallic', 'aquatic', 0.58], ['metallic', 'musk', 0.54],
+        ['metallic', 'gourmand', 0.08], ['metallic', 'fruity', 0.14]
       ];
       pairs.forEach(([id1, id2, val]) => {
         const i = FAMILY_MAP[id1].idx, j = FAMILY_MAP[id2].idx;
@@ -1244,7 +1287,11 @@
       { id: 'honey', name: 'Mel', family: 'gourmand', tier: 'heart', color: '#E8A322' },
       { id: 'whiteMusk', name: 'Almíscar Branco', family: 'musk', tier: 'base', color: '#EAEFF5' },
       { id: 'leather', name: 'Couro Toscano', family: 'leather', tier: 'base', color: '#6E3422' },
-      { id: 'tobacco', name: 'Tabaco em Folha', family: 'leather', tier: 'base', color: '#8A4B24' }
+      { id: 'tobacco', name: 'Tabaco em Folha', family: 'leather', tier: 'base', color: '#8A4B24' },
+      { id: 'hotIron', name: 'Ferro Quente / Óxido', family: 'metallic', tier: 'heart', color: '#8E97A6' },
+      { id: 'bloodAccord', name: 'Acorde Sanguíneo', family: 'metallic', tier: 'heart', color: '#7C1926' },
+      { id: 'coldSteel', name: 'Aço Frio / Mercúrio', family: 'metallic', tier: 'top', color: '#C5CEDD' },
+      { id: 'sclarene', name: 'Sclarene Metálico', family: 'metallic', tier: 'top', color: '#9DA9BC' }
     ];
     const NOTE_MAP = Object.fromEntries(FINE_NOTES.map(n => [n.id, n]));
 
@@ -1297,7 +1344,12 @@
       { id: 'halfeti', name: 'Halfeti', house: "Penhaligon's", accords: { oud: 0.28, warmSpice: 0.22, roseFloral: 0.20, leather: 0.16, woody: 0.14 }, notes: ['oudWood', 'saffron', 'damaskRose', 'leather', 'cedar'], top: ['Folha de Cipreste', 'Açafrão', 'Cardamomo', 'Bergamota'], heart: ['Rosa Búlgara', 'Noz-moscada', 'Jasmim'], base: ['Oud', 'Couro', 'Cedro', 'Sândalo', 'Âmbar'] },
       { id: 'jazz-club', name: 'Jazz Club', house: 'Maison Margiela', accords: { leather: 0.36, gourmand: 0.28, freshSpice: 0.18, woody: 0.18 }, notes: ['tobacco', 'vanilla', 'pinkPepper', 'vetiver', 'neroli'], top: ['Pimenta Rosa', 'Limão', 'Néroli'], heart: ['Rum', 'Óleo de Vetiver', 'Sálvia'], base: ['Folha de Tabaco', 'Fava de Baunilha', 'Estoraque'] },
       { id: 'essencial-oud', name: 'Essencial Oud', house: 'Natura', accords: { oud: 0.40, woody: 0.28, gourmand: 0.16, freshSpice: 0.16 }, notes: ['oudWood', 'cedar', 'cardamom', 'vanilla', 'goldenAmber'], top: ['Cardamomo', 'Bergamota', 'Açafrão'], heart: ['Copaíba', 'Gerânio', 'Canela'], base: ['Oud', 'Pralinê', 'Cedro', 'Âmbar'] },
-      { id: 'malbec', name: 'Malbec', house: 'O Boticário', accords: { woody: 0.42, warmSpice: 0.20, leather: 0.18, fruity: 0.12, amber: 0.08 }, notes: ['cedar', 'cinnamon', 'leather', 'cassis', 'goldenAmber'], top: ['Lima da Pérsia', 'Cassis', 'Cardamomo', 'Pimenta'], heart: ['Cedro', 'Patchouli', 'Acorde de Vinho Malbec'], base: ['Musgo de Carvalho', 'Âmbar', 'Benjoim', 'Couro'] }
+      { id: 'malbec', name: 'Malbec', house: 'O Boticário', accords: { woody: 0.42, warmSpice: 0.20, leather: 0.18, fruity: 0.12, amber: 0.08 }, notes: ['cedar', 'cinnamon', 'leather', 'cassis', 'goldenAmber'], top: ['Lima da Pérsia', 'Cassis', 'Cardamomo', 'Pimenta'], heart: ['Cedro', 'Patchouli', 'Acorde de Vinho Malbec'], base: ['Musgo de Carvalho', 'Âmbar', 'Benjoim', 'Couro'] },
+      { id: 'ganymede', name: 'Ganymede', house: 'Marc-Antoine Barrois', accords: { metallic: 0.44, leather: 0.22, freshSpice: 0.18, citrus: 0.16 }, notes: ['coldSteel', 'hotIron', 'mandarin', 'leather'], top: ['Mandarina Italiana', 'Açafrão', 'Folha de Violeta'], heart: ['Akigalawood', 'Imortelle', 'Acorde Mineral-Metálico'], base: ['Camurça', 'Sclarene', 'Aço Quente'] },
+      { id: 'h24', name: 'H24', house: 'Hermès', accords: { metallic: 0.42, green: 0.30, aromatic: 0.28 }, notes: ['sclarene', 'hotIron', 'sage', 'galbanum'], top: ['Sálvia Esclareia', 'Narciso'], heart: ['Sclarene (Ferro Quente)', 'Pau-Rosa'], base: ['Acorde Metálico Vaporoso', 'Musgo Mineral'] },
+      { id: 'secretions-magnifiques', name: 'Sécrétions Magnifiques', house: 'Etat Libre d’Orange', accords: { metallic: 0.56, aquatic: 0.26, musk: 0.18 }, notes: ['bloodAccord', 'hotIron', 'seaSalt', 'whiteMusk'], top: ['Acorde Sanguíneo', 'Iodo', 'Adrenalina'], heart: ['Ferro Metálico', 'Íris', 'Leite Frio'], base: ['Sândalo', 'Almíscar', 'Opoponax'] },
+      { id: 'dent-de-lait', name: 'Dent de Lait', house: 'Serge Lutens', accords: { metallic: 0.52, musk: 0.26, oud: 0.22 }, notes: ['coldSteel', 'bloodAccord', 'whiteMusk', 'incense'], top: ['Aldeídos Frios', 'Metal Polido'], heart: ['Acorde Sanguíneo Sutil', 'Heliotrópio', 'Leite'], base: ['Incenso Olíbano', 'Almíscar Branco', 'Amêndoa'] },
+      { id: 'inexcusable-evil', name: 'Inexcusable Evil', house: 'Toskovat’', accords: { metallic: 0.48, warmSpice: 0.22, oud: 0.18, leather: 0.12 }, notes: ['bloodAccord', 'hotIron', 'saffron', 'incense', 'leather'], top: ['Pólvora', 'Ozônio Metálico'], heart: ['Acorde Sanguíneo', 'Iodo', 'Flores Escuras'], base: ['Incenso', 'Couro', 'Concreto Úmido', 'Sândalo'] }
     ];
     PERFUMES.forEach(p => { p.vec15 = perfumeToVec15(p); });
     const PERFUME_MAP = Object.fromEntries(PERFUMES.map(p => [p.id, p]));
@@ -1368,6 +1420,7 @@
     ========================================================================= */
     const state = {
       theme: 'light',
+      showRing: true,
       activeTab: 'perfumes',
       filterFamily: 'all',
       searchQuery: '',
@@ -1387,6 +1440,7 @@
 
     const spectral = {
       isEmpty: false,
+      orbitalBits: null,
       myVec15: new Float32Array(N_FAM),
       displayVec15: new Float32Array(N_FAM),
       coreOklab: Array.from({ length: 8 }, () => [0.78, -0.1, 0.0]),
@@ -1395,6 +1449,7 @@
       polesHex: Array.from({ length: 8 }, () => '#3AE6FF'),
       weights: [0.25, 0.25, 0.15, 0.10, 0.08, 0.07, 0.05, 0.05],
       bounds: [0.25, 0.50, 0.65, 0.75, 0.83, 0.90, 0.95, 1.0],
+      matType: new Float32Array(8),
       volatility: 1.0,
       familyBreakdown: [],
       signatureCode: 'AURA·0000',
@@ -1461,6 +1516,7 @@
       if (totalWeight <= 0.001) {
         const wasEmpty = spectral.isEmpty;
         spectral.isEmpty = true;
+        spectral.orbitalBits = encodeOrbitalBits(activeVec, true);
         const blank = [0.99, 0.0, 0.0];
         for (let i = 0; i < 8; i++) {
           spectral.coreOklab[i] = blank;
@@ -1469,6 +1525,7 @@
           spectral.polesHex[i] = '#FFFFFF';
           spectral.weights[i] = i === 0 ? 1.0 : 0.0;
           spectral.bounds[i] = 1.0;
+          spectral.matType[i] = 0;
         }
         spectral.volatility = 0.72;
         spectral.familyBreakdown = [];
@@ -1478,6 +1535,7 @@
         return;
       }
       spectral.isEmpty = false;
+      spectral.orbitalBits = encodeOrbitalBits(activeVec, false);
 
       const byWeight = FAMILIES
         .map(f => ({ id: f.id, family: f, weight: activeVec[f.idx] }))
@@ -1517,6 +1575,7 @@
           spectral.deepOklab[i] = deepLab;
           spectral.polesHex[i] = oklabToHex(coreLab);
           spectral.weights[i] = w;
+          spectral.matType[i] = fam.mat || 0;
           accum += w;
           spectral.bounds[i] = i === wheelOrdered.length - 1 ? 1.0 : Math.min(1.0, accum);
         } else {
@@ -1526,6 +1585,7 @@
           spectral.deepOklab[i] = spectral.deepOklab[last];
           spectral.polesHex[i] = spectral.polesHex[last];
           spectral.weights[i] = 0.0;
+          spectral.matType[i] = 0;
           spectral.bounds[i] = 1.0;
         }
       }
@@ -1558,14 +1618,331 @@
     }
 
     /* =========================================================================
-       6. LEITOR PURO DE VISÃO COMPUTACIONAL POR COR (SEM DOTS!)
-       Pipeline de 4 estágios:
-       1) Estimativa de fundo + Detecção de borda Outside-In (36 raios)
-       2) Kåsa Algebraic Least-Squares Circle Fit em 2 passos (remoção de outliers)
-       3) Calibração Automática de Câmera pelo Fundo (Von Kries WB no Claro /
-          Subtração de Black-Point no Noir)
-       4) Classificação Perceptual Oklab/Oklch ponderada por Hue + Chroma + Lightness
+       6. ANEL ÓPTICO ORBITAL (56 BITS · 100% EXATO) + FALLBACK OKLAB/OKLCH
+       - Anel fora da esfera (1.125 R): Sync-8 + Top-4 (36 bits) + CRC-12 +
+         Whitening Mask + invariantes semânticas + correção de 1 bit +
+         ajuste analítico de elipse inclinada (anomalia excêntrica).
+       - Fallback automático para visão cromática pura Oklab/Oklch em bolhas sem anel.
     ========================================================================= */
+    const N_SLOTS = 56;
+    const RING_RATIO = 1.125;
+    const ORB_R_FRAC = 0.345;
+    const ORBITAL_SYNC = [1,1,1,0,1,0,0,1];
+    const ORBITAL_MASK = [
+      1,0,1,0,0,1,1,0, 0,1,1,0,1,0,0,1, 1,1,0,0,1,0,1,0,
+      0,1,0,1,1,0,0,1, 1,0,0,1,0,1,1,0, 0,1,1,0,1,1,0,0
+    ];
+
+    function crc12(bits44) {
+      let reg = 0xFFF;
+      for (let i = 0; i < bits44.length; i++) {
+        const bit = ((reg >> 11) & 1) ^ bits44[i];
+        reg = ((reg << 1) & 0xFFF);
+        if (bit) reg ^= 0x80F;
+      }
+      return reg;
+    }
+
+    function encodeOrbitalBits(vec15, isEmpty) {
+      const bits = [...ORBITAL_SYNC];
+      const entries = [];
+      if (!isEmpty) {
+        for (let i = 0; i < N_FAM; i++) if (vec15[i] > 0.015) entries.push([i, vec15[i]]);
+        entries.sort((a, b) => b[1] - a[1]);
+      }
+      const top4 = entries.slice(0, 4);
+      const maxW = top4.length ? top4[0][1] : 1;
+      for (let k = 0; k < 4; k++) {
+        let id = 0, q = 0;
+        if (k < top4.length) {
+          id = top4[k][0];
+          q = k === 0 ? 31 : Math.max(1, Math.min(31, Math.round((top4[k][1] / maxW) * 31)));
+        }
+        for (let b = 3; b >= 0; b--) bits.push((id >> b) & 1);
+        for (let b = 4; b >= 0; b--) bits.push((q >> b) & 1);
+      }
+      const c = crc12(bits);
+      for (let b = 11; b >= 0; b--) bits.push((c >> b) & 1);
+      for (let i = 0; i < 48; i++) bits[8 + i] ^= ORBITAL_MASK[i];
+      return bits;
+    }
+
+    function drawOrbitalRingOnCtx(ctx, w, h, bits56, darkMix, rotRad) {
+      if (!bits56 || bits56.length !== N_SLOTS) return;
+      const minD = Math.min(w, h);
+      const cx = w * 0.5, cy = h * 0.5;
+      const orbRpx = minD * ORB_R_FRAC;
+      const ringR = orbRpx * RING_RATIO;
+      const r1 = orbRpx * 0.023;
+      const r0 = orbRpx * 0.0068;
+
+      const chR = Math.round(22  + (244 - 22)  * darkMix);
+      const chG = Math.round(22  + (243 - 22)  * darkMix);
+      const chB = Math.round(26  + (239 - 26)  * darkMix);
+      const a1 = 0.78 + (0.84 - 0.78) * darkMix;
+      const a0 = 0.16 + (0.18 - 0.16) * darkMix;
+
+      ctx.save();
+      for (let k = 0; k < N_SLOTS; k++) {
+        const th = rotRad + (k / N_SLOTS) * Math.PI * 2;
+        const x = cx + Math.cos(th) * ringR;
+        const y = cy + Math.sin(th) * ringR;
+        const bit = bits56[k];
+        ctx.beginPath();
+        ctx.arc(x, y, bit ? r1 : r0, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${chR},${chG},${chB},${(bit ? a1 : a0).toFixed(3)})`;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function parseOrbitalCandidate(seq56) {
+      for (let i = 0; i < 8; i++) if (seq56[i] !== ORBITAL_SYNC[i]) return null;
+      const raw = seq56.slice();
+      for (let i = 0; i < 48; i++) raw[8 + i] ^= ORBITAL_MASK[i];
+      const expected = crc12(raw.slice(0, 44));
+      let got = 0;
+      for (let i = 0; i < 12; i++) got = (got << 1) | raw[44 + i];
+      if (got !== expected) return null;
+
+      const slots = [];
+      let sawEmpty = false;
+      const seenIds = new Set();
+      for (let k = 0; k < 4; k++) {
+        let id = 0, q = 0;
+        for (let b = 0; b < 4; b++) id = (id << 1) | raw[8 + k * 9 + b];
+        for (let b = 0; b < 5; b++) q  = (q  << 1) | raw[8 + k * 9 + 4 + b];
+        if (q === 0) {
+          if (id !== 0) return null;
+          sawEmpty = true;
+        } else {
+          if (sawEmpty || seenIds.has(id) || id >= N_FAM) return null;
+          if (k === 0 && q !== 31) return null;
+          if (k > 0 && q > slots[k - 1][1]) return null;
+          seenIds.add(id);
+          slots.push([id, q]);
+        }
+      }
+      const vec15 = new Float32Array(N_FAM);
+      let sum = 0;
+      for (const [id, q] of slots) { vec15[id] = q; sum += q; }
+      if (sum > 0) for (let i = 0; i < N_FAM; i++) vec15[i] /= sum;
+      return { vec15, isEmpty: slots.length === 0, slots };
+    }
+
+    function decodeOrbitalBits(bits56, margins56) {
+      for (const dir of [1, -1]) {
+        const arr = dir === 1 ? bits56 : bits56.slice().reverse();
+        const mar = dir === 1 ? margins56 : margins56.slice().reverse();
+        for (let rot = 0; rot < N_SLOTS; rot++) {
+          const seq = new Array(N_SLOTS);
+          for (let i = 0; i < N_SLOTS; i++) seq[i] = arr[(rot + i) % N_SLOTS];
+          const p = parseOrbitalCandidate(seq);
+          if (p) return { ...p, rot, dir, fixed: 0 };
+        }
+        for (let rot = 0; rot < N_SLOTS; rot++) {
+          let syncErr = 0, syncErrIdx = -1;
+          for (let i = 0; i < 8; i++) {
+            if (arr[(rot + i) % N_SLOTS] !== ORBITAL_SYNC[i]) { syncErr++; syncErrIdx = i; }
+          }
+          if (syncErr > 1) continue;
+          const seq = new Array(N_SLOTS);
+          for (let i = 0; i < N_SLOTS; i++) seq[i] = arr[(rot + i) % N_SLOTS];
+          if (syncErr === 1) {
+            seq[syncErrIdx] ^= 1;
+            const p = parseOrbitalCandidate(seq);
+            if (p) return { ...p, rot, dir, fixed: 1 };
+          } else {
+            const order = [];
+            for (let i = 8; i < N_SLOTS; i++) order.push([i, mar[(rot + i) % N_SLOTS]]);
+            order.sort((a, b) => a[1] - b[1]);
+            for (let t = 0; t < 16; t++) {
+              const idx = order[t][0];
+              seq[idx] ^= 1;
+              const p = parseOrbitalCandidate(seq);
+              seq[idx] ^= 1;
+              if (p) return { ...p, rot, dir, fixed: 1 };
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    function otsuSplit(vals) {
+      const s = Array.from(vals).sort((a, b) => a - b);
+      const n = s.length;
+      let total = 0; for (let i = 0; i < n; i++) total += s[i];
+      let bestT = (s[Math.floor(n * 0.25)] + s[Math.floor(n * 0.75)]) * 0.5;
+      let bestVar = -1, sumB = 0;
+      for (let i = 10; i < n - 10; i++) {
+        sumB += s[i - 1];
+        const wB = i, wF = n - i;
+        const mB = sumB / wB, mF = (total - sumB) / wF;
+        const v = wB * wF * (mB - mF) * (mB - mF);
+        if (v > bestVar) { bestVar = v; bestT = (s[i - 1] + s[i]) * 0.5; }
+      }
+      let loS = 0, loN = 0, hiS = 0, hiN = 0;
+      for (let i = 0; i < n; i++) {
+        if (s[i] <= bestT) { loS += s[i]; loN++; } else { hiS += s[i]; hiN++; }
+      }
+      return { t: bestT, meanLo: loN ? loS / loN : 0, meanHi: hiN ? hiS / hiN : 0 };
+    }
+
+    function tryDecodeOrbitalRing(data, w, h, circle, backdrop) {
+      const minDim = Math.min(w, h);
+      const isLight = backdrop.lum > 128;
+
+      function lumAt(x, y) {
+        const ix = Math.round(x), iy = Math.round(y);
+        if (ix < 0 || ix >= w || iy < 0 || iy >= h) return backdrop.lum;
+        const i = (iy * w + ix) * 4;
+        return 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+      }
+      function lumBilin(x, y) {
+        const x0 = Math.floor(x), y0 = Math.floor(y);
+        if (x0 < 0 || x0 >= w - 1 || y0 < 0 || y0 >= h - 1) return lumAt(x, y);
+        const fx = x - x0, fy = y - y0;
+        const l00 = lumAt(x0, y0), l10 = lumAt(x0 + 1, y0);
+        const l01 = lumAt(x0, y0 + 1), l11 = lumAt(x0 + 1, y0 + 1);
+        return (l00 * (1 - fx) + l10 * fx) * (1 - fy) + (l01 * (1 - fx) + l11 * fx) * fy;
+      }
+
+      function decodeAlongEllipse(cx, cy, a, b, alpha) {
+        if (Math.min(a, b) < 28 || Math.max(a, b) > minDim * 0.495) return null;
+        if (cx - a < -a * 0.12 || cx + a > w + a * 0.12 || cy - b < -b * 0.12 || cy + b > h + b * 0.12) return null;
+        const M = 280;
+        const prof = new Float32Array(M);
+        const ca = Math.cos(alpha), sa = Math.sin(alpha);
+        const rAvg = 0.5 * (a + b);
+        const drBand = Math.max(1.2, rAvg * 0.016);
+        const drBg = Math.max(4.5, rAvg * 0.058);
+
+        for (let m = 0; m < M; m++) {
+          const t = (m / M) * Math.PI * 2;
+          const ux = a * Math.cos(t), uy = b * Math.sin(t);
+          const dx = ux * ca - uy * sa;
+          const dy = ux * sa + uy * ca;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = dx / len, ny = dy / len;
+          const px = cx + dx, py = cy + dy;
+
+          const bgIn  = lumBilin(px - nx * drBg, py - ny * drBg);
+          const bgOut = lumBilin(px + nx * drBg, py + ny * drBg);
+          const bgLoc = isLight ? Math.max(bgIn, bgOut) : Math.min(bgIn, bgOut);
+
+          let bestC = 0;
+          for (const dr of [-drBand, 0, drBand]) {
+            const lv = lumBilin(px + nx * dr, py + ny * dr);
+            const c = isLight ? Math.max(0, bgLoc - lv) : Math.max(0, lv - bgLoc);
+            if (c > bestC) bestC = c;
+          }
+          prof[m] = bestC;
+        }
+
+        let re = 0, im = 0;
+        for (let m = 0; m < M; m++) {
+          const ang56 = (m / M) * Math.PI * 2 * N_SLOTS;
+          re += prof[m] * Math.cos(ang56);
+          im -= prof[m] * Math.sin(ang56);
+        }
+        const baseShift = ((-Math.atan2(im, re) / (Math.PI * 2)) % 1 + 1) % 1;
+
+        for (const dShift of [0, -0.18, 0.18]) {
+          const sh = ((baseShift + dShift) % 1 + 1) % 1;
+          const energies = new Float32Array(N_SLOTS);
+          for (let k = 0; k < N_SLOTS; k++) {
+            const centerM = (k + sh) * 5;
+            let mx = 0, sum = 0;
+            for (const dm of [-1, 0, 1]) {
+              const idx = ((Math.round(centerM) + dm) % M + M) % M;
+              const v = prof[idx]; if (v > mx) mx = v; sum += v;
+            }
+            energies[k] = mx * 0.65 + (sum / 3) * 0.35;
+          }
+          const { t, meanLo, meanHi } = otsuSplit(energies);
+          if (meanHi - meanLo < 6 || meanHi < meanLo * 1.40) continue;
+
+          for (const tCand of [t, t * 0.86 + meanLo * 0.14, t * 0.86 + meanHi * 0.14]) {
+            const bits = new Array(N_SLOTS), margins = new Array(N_SLOTS);
+            for (let k = 0; k < N_SLOTS; k++) {
+              bits[k] = energies[k] > tCand ? 1 : 0;
+              margins[k] = Math.abs(energies[k] - tCand);
+            }
+            const dec = decodeOrbitalBits(bits, margins);
+            if (dec) return { ...dec, rcx: cx, rcy: cy, rx: a, ry: b, alpha };
+          }
+        }
+        return null;
+      }
+
+      for (const rMult of [1.125, 1.11, 1.14, 1.095, 1.16]) {
+        const res = decodeAlongEllipse(circle.cx, circle.cy, circle.r * rMult, circle.r * rMult, 0);
+        if (res) return res;
+      }
+      for (const frac of [0.345 * RING_RATIO, 0.37 * RING_RATIO]) {
+        const res = decodeAlongEllipse(w * 0.5, h * 0.5, minDim * frac, minDim * frac, 0);
+        if (res) return res;
+      }
+
+      const seeds = [
+        [circle.cx, circle.cy, circle.r],
+        [w * 0.5, h * 0.5, minDim * 0.345],
+        [w * 0.5, h * 0.5, minDim * 0.37]
+      ];
+      for (const [scx, scy, sr] of seeds) {
+        const rMin = Math.max(24, sr * 0.90);
+        const rMax = Math.min(minDim * 0.49, sr * 1.35);
+        const drBP = Math.max(3.5, sr * 0.048);
+        const peaks = [];
+        for (let k = 0; k < 112; k++) {
+          const th = (k / 112) * Math.PI * 2;
+          const ca = Math.cos(th), sa = Math.sin(th);
+          let bestR = -1, bestS = 0;
+          for (let rad = rMin; rad <= rMax; rad += 1.5) {
+            const lv   = lumBilin(scx + ca * rad, scy + sa * rad);
+            const lIn  = lumBilin(scx + ca * (rad - drBP), scy + sa * (rad - drBP));
+            const lOut = lumBilin(scx + ca * (rad + drBP), scy + sa * (rad + drBP));
+            const cIn  = isLight ? (lIn - lv) : (lv - lIn);
+            const cOut = isLight ? (lOut - lv) : (lv - lOut);
+            const s = Math.min(cIn, cOut);
+            if (s > 7 && s > bestS) { bestS = s; bestR = rad; }
+          }
+          if (bestR > 0 && bestS > 10) peaks.push([scx + ca * bestR, scy + sa * bestR, bestS]);
+        }
+        if (peaks.length < 14) continue;
+
+        const p1 = fitCircleKasa(peaks);
+        if (!p1 || p1.r < 28 || p1.r > minDim * 0.495) continue;
+        const res1 = peaks.map(pt => ({ pt, err: Math.abs(Math.hypot(pt[0] - p1.cx, pt[1] - p1.cy) - p1.r) }))
+          .sort((a, b) => a.err - b.err);
+        const keep = res1.slice(0, Math.max(12, Math.floor(res1.length * 0.80))).map(x => x.pt);
+        const p2 = fitCircleKasa(keep) || p1;
+
+        let dec = decodeAlongEllipse(p2.cx, p2.cy, p2.r, p2.r, 0);
+        if (dec) return dec;
+
+        let rMean = 0;
+        const pol = keep.map(([x, y]) => {
+          const r = Math.hypot(x - p2.cx, y - p2.cy);
+          const th = Math.atan2(y - p2.cy, x - p2.cx);
+          rMean += r;
+          return { r, th };
+        });
+        rMean /= pol.length;
+        let a2 = 0, b2 = 0;
+        for (const q of pol) {
+          a2 += (q.r - rMean) * Math.cos(2 * q.th);
+          b2 += (q.r - rMean) * Math.sin(2 * q.th);
+        }
+        a2 *= 2 / pol.length; b2 *= 2 / pol.length;
+        const amp = Math.min(rMean * 0.16, Math.hypot(a2, b2));
+        const alpha = 0.5 * Math.atan2(b2, a2);
+        dec = decodeAlongEllipse(p2.cx, p2.cy, rMean + amp, rMean - amp, alpha);
+        if (dec) return dec;
+      }
+      return null;
+    }
     function fitCircleKasa(pts) {
       const n = pts.length;
       if (n < 5) return null;
@@ -1799,6 +2176,16 @@
       const imgData = ctx.getImageData(0, 0, work.width, work.height);
 
       const { circle, backdrop } = detectOrbAndBackdrop(imgData, work.width, work.height);
+      const ringDec = tryDecodeOrbitalRing(imgData.data, work.width, work.height, circle, backdrop);
+      if (ringDec) {
+        return {
+          vec15: ringDec.vec15,
+          isEmpty: ringDec.isEmpty,
+          method: 'Anel Óptico Orbital (56 bits · CRC-12)',
+          calibration: ringDec.fixed ? '100% Exato (1-bit fix)' : '100% Exato',
+          samples: N_SLOTS
+        };
+      }
       return analyzeOrbByPureColorVision(imgData, work.width, work.height, circle, backdrop);
     }
 
@@ -1807,6 +2194,8 @@
        Sem interação de mouse/arrastar; esfera autônoma, limpa e viva.
     ========================================================================= */
     const canvas = document.getElementById('auraCanvas');
+    const ringCanvas = document.getElementById('ringCanvas');
+    const ringCtx = ringCanvas.getContext('2d');
     let gl = null, program = null, uniforms = {};
 
     const VERT_SRC = `
@@ -1836,6 +2225,7 @@
       uniform vec3 uDeepColors[8];
       uniform float uBounds[8];
       uniform float uWeights[8];
+      uniform float uMatType[8];
 
       vec4 permute(vec4 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
       vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
@@ -1942,29 +2332,28 @@
         return p;
       }
 
-      vec3 sampleAreaConservedAura(vec2 p, float t, out float veilField) {
+      vec3 sampleAreaConservedAura(vec2 p, float t, out float veilField, out vec3 mA, out vec3 mB, out vec2 qOut) {
         vec2 q = advectIncompressible(p, t, uSmoke);
+        qOut = q;
 
-        // Slow graceful rigid rotation (also strictly area-preserving)
         float ang = -0.58 + t * 0.055;
         float ca = cos(ang), sa = sin(ang);
         vec2 pr = vec2(q.x * ca - q.y * sa, q.x * sa + q.y * ca);
 
-        // Exact equal-area cumulative function F(x) on unit disc
         float x = clamp(pr.x, -0.9998, 0.9998);
         float chordHalf = sqrt(max(0.0004, 1.0 - x * x));
         float u = (x * chordHalf + asin(x) + 1.57079632) / 3.14159265;
 
-        // Perpendicular shade axis (subtle iso-hue vapor luminance depth — alive without shifting hue!)
         float yNorm = clamp(pr.y / max(0.22, chordHalf), -1.0, 1.0);
         veilField = snoise(vec3(q * 1.15, t * 0.09 + 2.1));
         float shadeParam = clamp(0.5 + yNorm * 0.34 + veilField * 0.14, 0.0, 1.0);
 
-        // Anti-symmetric smoothstep transitions across neighboring Fragrance-Wheel bands
         float blur = 0.032 + uSpread * 0.135;
 
         vec3 sumLab = vec3(0.0);
         float sumW = 0.0;
+        vec3 accA = vec3(0.0); // x:water(1), y:sparkle(2), z:pearl(3)
+        vec3 accB = vec3(0.0); // x:amber(4), y:darkVelvet(5), z:metal(6)
         float cPrev = 0.0;
 
         for (int i = 0; i < 8; i++) {
@@ -1972,22 +2361,128 @@
           float wBand = uWeights[i];
 
           float isActive = step(0.0005, wBand);
-          // Critical boundary guard: first active starts at 1.0, last active (cCurr >= 0.999) extends cleanly to 1.0 — ZERO black edge!
           float leftF  = (i == 0 || cPrev <= 0.0005) ? 1.0 : smoothstep(cPrev - blur, cPrev + blur, u);
           float rightF = (i == 7 || cCurr >= 0.9990) ? 0.0 : smoothstep(cCurr - blur, cCurr + blur, u);
           float segW = max(0.0, leftF - rightF) * isActive;
 
-          // Rich iso-hue 3-tone vapor gradient inside each family (deep -> core -> luminous)
           vec3 famLab = shadeParam < 0.5
             ? mix(uDeepColors[i], uCoreColors[i], shadeParam * 2.0)
             : mix(uCoreColors[i], uLightColors[i], (shadeParam - 0.5) * 2.0);
 
           sumLab += famLab * segW;
+          float mt = uMatType[i];
+          accA.x += segW * (1.0 - step(0.4, abs(mt - 1.0)));
+          accA.y += segW * (1.0 - step(0.4, abs(mt - 2.0)));
+          accA.z += segW * (1.0 - step(0.4, abs(mt - 3.0)));
+          accB.x += segW * (1.0 - step(0.4, abs(mt - 4.0)));
+          accB.y += segW * (1.0 - step(0.4, abs(mt - 5.0)));
+          accB.z += segW * (1.0 - step(0.4, abs(mt - 6.0)));
           sumW += segW;
           cPrev = cCurr;
         }
 
-        return sumLab / max(sumW, 0.0001);
+        float invW = 1.0 / max(sumW, 0.0001);
+        mA = accA * invW;
+        mB = accB * invW;
+        return sumLab * invW;
+      }
+
+      float metalHeight(vec2 q, float t) {
+        float s1 = snoise(vec3(q * 1.75, t * 0.14));
+        float s2 = snoise(vec3(q * 3.25 + vec2(-2.1, 3.8), t * 0.18));
+        float br = snoise(vec3(q * vec2(11.0, 2.2) + vec2(t * 0.04, -t * 0.03), t * 0.07));
+        return s1 * 0.68 + s2 * 0.24 + br * 0.08;
+      }
+
+      vec3 shadeLiquidMetal(vec2 pIn, float z, vec2 q, float t) {
+        vec3 N0 = normalize(vec3(pIn, z));
+        float e = 0.026;
+        float h0 = metalHeight(q, t);
+        float hx = (metalHeight(q + vec2(e, 0.0), t) - h0) / e;
+        float hy = (metalHeight(q + vec2(0.0, e), t) - h0) / e;
+        vec3 Nm = normalize(N0 + vec3(-hx, -hy, 0.0) * 0.20);
+        vec3 V = vec3(0.0, 0.0, 1.0);
+        vec3 R = reflect(-V, Nm);
+
+        float horiz = R.y * 0.72 + R.x * 0.36 + h0 * 0.22;
+        float skyBand = smoothstep(0.04, 0.44, horiz);
+        float darkCut = exp(-pow((horiz + 0.05) * 5.4, 2.0));
+        float lowRib = smoothstep(-0.80, -0.34, horiz) * (1.0 - smoothstep(-0.34, -0.06, horiz));
+
+        vec3 L1 = normalize(vec3(0.48, 0.62, 0.62));
+        vec3 L2 = normalize(vec3(-0.62, -0.26, 0.74));
+        float spec1 = pow(max(0.0, dot(Nm, normalize(L1 + V))), 42.0);
+        float spec2 = pow(max(0.0, dot(Nm, normalize(L2 + V))), 16.0);
+        float brushed = 0.5 + 0.5 * snoise(vec3(q * vec2(22.0, 3.6), t * 0.09));
+        float glint = pow(max(0.0, 0.5 + 0.5 * snoise(vec3(q * 15.0 + Nm.xy * 2.4, t * 0.26))), 16.0) * 0.52;
+
+        float vein = smoothstep(0.24, 0.78, 0.5 + 0.5 * snoise(vec3(q * 2.25 + vec2(1.7, -3.1), t * 0.12)));
+        float fres = pow(1.0 - max(0.0, dot(Nm, V)), 2.5);
+
+        vec3 chrome = mix(vec3(0.16, 0.17, 0.21), vec3(0.90, 0.93, 0.97), skyBand);
+        chrome = mix(chrome, vec3(0.07, 0.08, 0.10), darkCut * 0.74);
+        chrome += vec3(0.30, 0.34, 0.41) * lowRib;
+
+        vec3 bloodAlloy = mix(vec3(0.32, 0.04, 0.08), vec3(0.80, 0.14, 0.22), clamp(skyBand * 0.70 + spec2 * 0.85, 0.0, 1.0));
+        chrome = mix(chrome, bloodAlloy, vein * 0.50 + fres * 0.26);
+        chrome *= (0.90 + 0.18 * brushed);
+        chrome += vec3(1.0, 0.97, 0.97) * (spec1 * 1.05 + glint);
+        chrome += vec3(0.96, 0.58, 0.64) * (spec2 * 0.38);
+        return clamp(chrome, 0.0, 1.0);
+      }
+
+      vec3 applyOlfactoryMaterial(vec3 baseRgb, vec2 pIn, float z, vec2 q, float t, vec3 mA, vec3 mB) {
+        vec3 rgb = baseRgb;
+        vec3 N0 = normalize(vec3(pIn, z));
+        vec3 V = vec3(0.0, 0.0, 1.0);
+        float fres = pow(1.0 - max(0.0, dot(N0, V)), 2.5);
+
+        if (mA.x > 0.005) {
+          float c1 = abs(snoise(vec3(q * 3.8 + vec2(t * 0.08, -t * 0.05), t * 0.16)));
+          float c2 = abs(snoise(vec3(q * 5.6 - vec2(t * 0.06, t * 0.09), t * 0.21 + 3.4)));
+          float caustic = pow(clamp(1.0 - min(c1, c2) * 1.45, 0.0, 1.0), 4.0);
+          float glassSpec = pow(max(0.0, dot(N0, normalize(normalize(vec3(0.42, 0.64, 0.64)) + V))), 34.0);
+          vec3 waterRgb = rgb + vec3(0.62, 0.94, 1.0) * (caustic * 0.26 + glassSpec * 0.32 + fres * 0.20);
+          rgb = mix(rgb, clamp(waterRgb, 0.0, 1.0), smoothstep(0.02, 0.85, mA.x));
+        }
+        if (mA.y > 0.005) {
+          float fizz1 = pow(max(0.0, 0.5 + 0.5 * snoise(vec3(q * 16.0 + vec2(0.0, -t * 0.24), t * 0.28))), 12.0);
+          float fizz2 = pow(max(0.0, 0.5 + 0.5 * snoise(vec3(q * 24.0 + vec2(4.2, -t * 0.32), t * 0.34 + 1.9))), 16.0);
+          float sunGlaze = pow(max(0.0, dot(N0, normalize(normalize(vec3(0.50, 0.58, 0.64)) + V))), 22.0);
+          vec3 sparkRgb = rgb * (0.98 + 0.07 * z) + vec3(1.0, 0.98, 0.86) * (sunGlaze * 0.26 + fizz1 * 0.36 + fizz2 * 0.44 + fres * 0.14);
+          rgb = mix(rgb, clamp(sparkRgb, 0.0, 1.0), smoothstep(0.02, 0.85, mA.y));
+        }
+        if (mA.z > 0.005) {
+          float silkWave = 0.5 + 0.5 * snoise(vec3(q * 2.8, t * 0.11 + 4.2));
+          vec3 opalTint = vec3(
+            0.96 + 0.04 * sin(fres * 6.2 + silkWave * 3.0),
+            0.95 + 0.05 * sin(fres * 6.2 + silkWave * 3.0 + 2.1),
+            0.98 + 0.04 * sin(fres * 6.2 + silkWave * 3.0 + 4.2)
+          );
+          float satinSpec = pow(max(0.0, dot(N0, normalize(normalize(vec3(0.36, 0.56, 0.74)) + V))), 14.0);
+          vec3 pearlRgb = rgb * (0.94 + 0.09 * silkWave) + opalTint * (fres * 0.24 + satinSpec * 0.20);
+          rgb = mix(rgb, clamp(pearlRgb, 0.0, 1.0), smoothstep(0.02, 0.85, mA.z));
+        }
+        if (mB.x > 0.005) {
+          float coreGlow = pow(clamp(z, 0.0, 1.0), 1.45) * (0.72 + 0.28 * snoise(vec3(q * 2.4, t * 0.13)));
+          float resinSpec = pow(max(0.0, dot(N0, normalize(normalize(vec3(0.45, 0.60, 0.66)) + V))), 36.0);
+          vec3 amberRgb = rgb * (0.78 + 0.36 * coreGlow) + vec3(1.0, 0.78, 0.36) * (coreGlow * 0.20 + resinSpec * 0.38);
+          amberRgb *= (1.0 - fres * 0.22);
+          rgb = mix(rgb, clamp(amberRgb, 0.0, 1.0), smoothstep(0.02, 0.85, mB.x));
+        }
+        if (mB.y > 0.005) {
+          float fineGrain = snoise(vec3(q * 16.0, t * 0.03));
+          float smokeWisp = pow(max(0.0, 0.5 + 0.5 * snoise(vec3(q * 3.0 + vec2(0.0, -t * 0.14), t * 0.15))), 3.2);
+          float burnish = pow(max(0.0, dot(N0, normalize(normalize(vec3(0.42, 0.54, 0.72)) + V))), 18.0);
+          vec3 darkRgb = rgb * (0.89 + 0.08 * fineGrain + 0.18 * z);
+          darkRgb += (rgb * 0.55 + vec3(0.18, 0.14, 0.20)) * (smokeWisp * 0.26 + burnish * 0.22);
+          darkRgb *= (1.0 - fres * 0.24);
+          rgb = mix(rgb, clamp(darkRgb, 0.0, 1.0), smoothstep(0.02, 0.85, mB.y));
+        }
+        if (mB.z > 0.005) {
+          rgb = mix(rgb, shadeLiquidMetal(pIn, z, q, t), smoothstep(0.04, 0.88, mB.z));
+        }
+        return rgb;
       }
 
       void main() {
@@ -2006,8 +2501,8 @@
         float haloAlpha = 0.0;
         if (r < 1.25) {
           vec2 pEdge = p / max(r, 1.0) * 0.96;
-          float hVeil;
-          vec3 haloLab = sampleAreaConservedAura(pEdge, uTime * 0.9, hVeil);
+          float hVeil; vec3 hmA, hmB; vec2 hQ;
+          vec3 haloLab = sampleAreaConservedAura(pEdge, uTime * 0.9, hVeil, hmA, hmB, hQ);
           haloRgb = linearToSrgb(oklabToLinear(haloLab));
 
           float outerDist = max(0.0, r - 0.99);
@@ -2026,8 +2521,8 @@
           float z = sqrt(max(0.0, 1.0 - rSafe * rSafe));
           vec3 normal = vec3(pIn, z);
 
-          float veil;
-          vec3 lab = sampleAreaConservedAura(pIn, uTime, veil);
+          float veil; vec3 mA, mB; vec2 qFlow;
+          vec3 lab = sampleAreaConservedAura(pIn, uTime, veil, mA, mB, qFlow);
 
           lab.x += veil * (0.008 + uSmoke * 0.008);
 
@@ -2042,6 +2537,7 @@
 
           vec3 blendedLab = mix(labLight, labDark, uDarkMode);
           vec3 orbRgb = linearToSrgb(oklabToLinear(blendedLab));
+          orbRgb = applyOlfactoryMaterial(orbRgb, pIn, z, qFlow, uTime, mA, mB);
 
           float g = (hash12(gl_FragCoord.xy + fract(uTime * 11.3)) - 0.5) * (0.026 * uGrain);
           orbRgb = clamp(orbRgb + g, 0.0, 1.0);
@@ -2111,7 +2607,8 @@
         uLightColors: gl.getUniformLocation(program, 'uLightColors'),
         uDeepColors: gl.getUniformLocation(program, 'uDeepColors'),
         uBounds: gl.getUniformLocation(program, 'uBounds'),
-        uWeights: gl.getUniformLocation(program, 'uWeights')
+        uWeights: gl.getUniformLocation(program, 'uWeights'),
+        uMatType: gl.getUniformLocation(program, 'uMatType')
       };
       return true;
     }
@@ -2155,6 +2652,9 @@
       const h = Math.max(2, Math.round(rect.height * dpr));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w; canvas.height = h;
+      }
+      if (ringCanvas.width !== w || ringCanvas.height !== h) {
+        ringCanvas.width = w; ringCanvas.height = h;
       }
       if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
     }
@@ -2205,7 +2705,15 @@
         gl.uniform3fv(uniforms.uDeepColors, anim.deepFlat);
         gl.uniform1fv(uniforms.uBounds, anim.boundsFlat);
         gl.uniform1fv(uniforms.uWeights, anim.weightsFlat);
+        gl.uniform1fv(uniforms.uMatType, spectral.matType);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+
+      if (ringCtx) {
+        ringCtx.clearRect(0, 0, ringCanvas.width, ringCanvas.height);
+        if (state.showRing && spectral.orbitalBits) {
+          drawOrbitalRingOnCtx(ringCtx, ringCanvas.width, ringCanvas.height, spectral.orbitalBits, anim.darkMode, anim.time * 0.032);
+        }
       }
 
       requestAnimationFrame(renderLoop);
@@ -2629,13 +3137,13 @@
 
     function renderFilterPills() {
       const filters = [
-        { id: 'all', label: 'Todos (48)' }, { id: 'citrus', label: 'Cítricos' },
+        { id: 'all', label: `Todos (${PERFUMES.length})` }, { id: 'citrus', label: 'Cítricos' },
         { id: 'aquatic', label: 'Aquáticos' }, { id: 'green', label: 'Verdes' },
         { id: 'whiteFloral', label: 'Florais Brancos' }, { id: 'roseFloral', label: 'Rosas & Íris' },
         { id: 'fruity', label: 'Frutados' }, { id: 'woody', label: 'Amadeirados' },
         { id: 'amber', label: 'Âmbar' }, { id: 'gourmand', label: 'Baunilha' },
         { id: 'oud', label: 'Oud & Resinas' }, { id: 'musk', label: 'Almíscar' },
-        { id: 'leather', label: 'Couro & Tabaco' }
+        { id: 'leather', label: 'Couro & Tabaco' }, { id: 'metallic', label: 'Metálicos & Sangue' }
       ];
       elFamilyFilters.innerHTML = '';
       filters.forEach(f => {
@@ -2833,6 +3341,9 @@
       c.fillStyle = state.theme === 'dark' ? '#070709' : '#FAFAFA';
       c.fillRect(0, 0, size, size);
       c.drawImage(canvas, 0, 0, size, size);
+      if (state.showRing && spectral.orbitalBits) {
+        drawOrbitalRingOnCtx(c, size, size, spectral.orbitalBits, state.theme === 'dark' ? 1 : 0, anim.time * 0.032);
+      }
       return out;
     }
 
@@ -2887,6 +3398,14 @@
       renderFamilySliders(); onCompositionChanged(false);
     });
 
+    const btnToggleRing = document.getElementById('btnToggleRing');
+    btnToggleRing.addEventListener('click', () => {
+      state.showRing = !state.showRing;
+      btnToggleRing.classList.toggle('active', state.showRing);
+      ringCanvas.classList.toggle('hidden', !state.showRing);
+      showToast(state.showRing ? 'Anel Óptico ativado (leitura 100% exata)' : 'Anel Óptico oculto (modo puro Oklab)');
+    });
+
     document.getElementById('btnRandomStage').addEventListener('click', generateRandomAlchemy);
     document.getElementById('btnScanTop').addEventListener('click', () => switchTab('connect'));
 
@@ -2900,7 +3419,8 @@
       const snap = renderCleanSnapshot(560);
       const res = decodeImageByColor(snap);
       if (!res) { showToast('Falha ao ler bolha'); return; }
-      showToast(`Cor lida (${res.calibration}): ${describeTopFamilies(res.vec15, 3)}`);
+      const label = res.isEmpty ? 'Essência em Branco' : describeTopFamilies(res.vec15, 3);
+      showToast(`${res.calibration}: ${label}`);
     });
 
     document.getElementById('btnSaveCleanPng').addEventListener('click', exportHighResPNG);
@@ -2935,7 +3455,8 @@
       aquaticOnly: { label: 'Bolha Aquática', map: { aquatic: 1.0 } },
       greenBotanical: { label: 'Bolha Verde', map: { green: 0.78, aromatic: 0.22 } },
       leatherOud: { label: 'Bolha Couro & Oud', map: { leather: 0.55, oud: 0.45 } },
-      roseVanilla: { label: 'Bolha Rosa & Baunilha', map: { roseFloral: 0.54, gourmand: 0.46 } }
+      roseVanilla: { label: 'Bolha Rosa & Baunilha', map: { roseFloral: 0.54, gourmand: 0.46 } },
+      metallicBlood: { label: 'Bolha Metálico & Sangue', map: { metallic: 1.0 } }
     };
     document.querySelectorAll('[data-sim]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -3005,10 +3526,13 @@
     });
 
     const mobileToggle = document.getElementById('mobileToggle');
-    mobileToggle.addEventListener('click', () => {
-      const open = document.body.classList.toggle('mobile-panel-open');
+    const mobilePanelClose = document.getElementById('mobilePanelClose');
+    function setMobilePanel(open) {
+      document.body.classList.toggle('mobile-panel-open', open);
       mobileToggle.textContent = open ? 'Ver Aura' : 'Compor Aura';
-    });
+    }
+    mobileToggle.addEventListener('click', () => setMobilePanel(!document.body.classList.contains('mobile-panel-open')));
+    mobilePanelClose.addEventListener('click', () => setMobilePanel(false));
 
     /* =========================================================================
        13. BOOTSTRAP

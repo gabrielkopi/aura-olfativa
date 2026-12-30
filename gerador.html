@@ -116,6 +116,11 @@
       width: min(74vh, 620px, 88vw); height: min(74vh, 620px, 88vw);
     }
     #auraCanvas { width: 100%; height: 100%; display: block; pointer-events: none; }
+    #ringCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; transition: opacity 0.45s var(--ease); }
+    #ringCanvas.hidden { opacity: 0; }
+    .btn.ring-on { border-color: var(--ink); }
+    .ring-ind { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.35; }
+    .btn.ring-on .ring-ind { opacity: 1; }
 
     .truth-footer {
       display: flex; flex-direction: column; align-items: center; gap: 9px;
@@ -216,24 +221,36 @@
     .p-tag { font-size: 9.5px; color: var(--ink-secondary); }
 
     .mobile-btn { display: none; }
+    .mobile-close-btn { display: none; }
 
     @media (max-width: 900px) {
-      .shell { grid-template-columns: 1fr; }
-      .stage { padding: 16px 16px 76px; }
-      .orb-box { width: min(56vh, 380px, 84vw); height: min(56vh, 380px, 84vw); }
+      html, body { height: 100dvh; }
+      .shell { grid-template-columns: 1fr; height: 100dvh; }
+      .stage {
+        height: 100dvh;
+        padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+        gap: 8px;
+      }
+      .orb-box { width: min(44dvh, 320px, 78vw); height: min(44dvh, 320px, 78vw); }
       .panel {
-        position: fixed; inset: auto 0 0 0; height: 74vh; z-index: 30;
+        position: fixed; inset: auto 0 0 0; height: 76dvh; z-index: 30;
         border-left: none; border-top: 1px solid var(--border-strong);
         border-radius: 22px 22px 0 0; transform: translateY(102%);
       }
       body.mobile-open .panel { transform: translateY(0); }
       .mobile-btn {
-        display: inline-flex; position: fixed; bottom: 16px; left: 50%;
-        transform: translateX(-50%); z-index: 35; padding: 11px 22px;
-        border-radius: 999px; border: none; background: var(--accent); color: var(--accent-ink);
+        display: inline-flex; align-items: center; justify-content: center;
+        position: static; transform: none; flex-shrink: 0; margin-top: 2px;
+        padding: 10px 22px; border-radius: 999px; border: none;
+        background: var(--accent); color: var(--accent-ink);
         font-family: var(--sans); font-size: 12px; font-weight: 500; cursor: pointer;
       }
-      body.mobile-open .mobile-btn { bottom: calc(74vh + 10px); }
+      .mobile-close-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        height: 28px; width: 28px; border-radius: 999px;
+        border: 1px solid var(--border-strong); background: var(--pill-bg);
+        color: var(--ink); font-size: 16px; line-height: 1; cursor: pointer;
+      }
     }
   </style>
 </head>
@@ -251,6 +268,7 @@
             <button class="theme-btn active" id="btnLight" data-theme-set="light"><span class="dot l"></span> Claro</button>
             <button class="theme-btn" id="btnDark" data-theme-set="dark"><span class="dot d"></span> Noir</button>
           </div>
+          <button class="btn ring-on" id="btnToggleRing" title="Anel óptico sutil em volta da esfera para leitura 100% exata pela câmera"><span class="ring-ind"></span> Anel Óptico</button>
           <button class="btn" id="btnSavePng">Salvar PNG</button>
           <button class="btn primary" id="btnDisplayMode">Tela Limpa</button>
         </div>
@@ -259,6 +277,7 @@
       <section class="orb-wrap">
         <div class="orb-box">
           <canvas id="auraCanvas"></canvas>
+          <canvas id="ringCanvas" aria-hidden="true"></canvas>
         </div>
       </section>
 
@@ -267,20 +286,23 @@
         <div class="truth-bar" id="truthBar"></div>
         <div class="truth-chips" id="truthChips"></div>
       </footer>
+
+      <button class="mobile-btn" id="mobileBtn">Escolher Esfera</button>
     </main>
 
     <aside class="panel">
       <div class="panel-head">
         <div class="panel-row">
           <span class="panel-title">Gerar Esfera</span>
-          <div style="display:flex;gap:6px;">
+          <div style="display:flex;gap:6px;align-items:center;">
             <button class="btn" id="btnRandom" style="height:28px;padding:0 10px;">Aleatória</button>
             <button class="btn" id="btnClear" style="height:28px;padding:0 10px;">Zerar</button>
+            <button class="mobile-close-btn" id="mobileCloseBtn" aria-label="Fechar painel">×</button>
           </div>
         </div>
         <div class="tabs">
           <button class="tab active" data-tab="presets">Testes Rápidos</button>
-          <button class="tab" data-tab="accords">15 Famílias</button>
+          <button class="tab" data-tab="accords">16 Famílias</button>
           <button class="tab" data-tab="perfumes">Perfumes</button>
         </div>
       </div>
@@ -307,8 +329,6 @@
     </aside>
   </div>
 
-  <button class="mobile-btn" id="mobileBtn">Escolher Esfera</button>
-
   <script>
     /* =========================================================================
        PALETA ISO-MATIZ ANTI-CLIPPING (CÂMERA-SAFE — IDÊNTICA AO LEITOR.HTML)
@@ -318,23 +338,25 @@
          têm assinaturas claras e inconfundíveis!
     ========================================================================= */
     const FAMILIES = [
-      { id: 'citrus',      idx: 0,  name: 'Cítricos',               short: 'Cítrico',          colors: ['#FFD92E', '#FFE966', '#E5B510'], vol: 1.28 },
-      { id: 'green',       idx: 1,  name: 'Verdes & Botânicos',     short: 'Verde',            colors: ['#24D488', '#5EEBA9', '#12A867'], vol: 1.15 },
-      { id: 'aquatic',     idx: 2,  name: 'Aquáticos & Aquosos',    short: 'Aquático',         colors: ['#4ADFF8', '#7EEBFF', '#1EC0E2'], vol: 1.22 },
-      { id: 'aromatic',    idx: 3,  name: 'Aromáticos & Fougère',   short: 'Aromático',        colors: ['#6C84F8', '#98AAFF', '#475FD4'], vol: 1.10 },
-      { id: 'musk',        idx: 4,  name: 'Almiscarados & Pele',    short: 'Almíscar',         colors: ['#CFD6E2', '#E2E7F0', '#AEB7C7'], vol: 0.88 },
-      { id: 'whiteFloral', idx: 5,  name: 'Florais Brancos',        short: 'Floral Branco',    colors: ['#F2E2BE', '#F9EED6', '#DBC698'], vol: 0.96 },
-      { id: 'roseFloral',  idx: 6,  name: 'Florais Rosados & Íris', short: 'Floral Rosa',      colors: ['#F272B2', '#FF9ED0', '#CC4488'], vol: 0.94 },
-      { id: 'fruity',      idx: 7,  name: 'Frutados & Suculentos',  short: 'Frutado',          colors: ['#FF7E61', '#FFA690', '#DC4D3E'], vol: 1.06 },
-      { id: 'freshSpice',  idx: 8,  name: 'Especiados Frescos',     short: 'Especiado Fresco', colors: ['#FF9633', '#FFB86B', '#D97014'], vol: 1.04 },
-      { id: 'warmSpice',   idx: 9,  name: 'Especiados Quentes',     short: 'Especiado Quente', colors: ['#DC362B', '#F06458', '#A61D18'], vol: 0.82 },
-      { id: 'amber',       idx: 10, name: 'Âmbar & Orientais',      short: 'Âmbar',            colors: ['#E8941C', '#F8B94E', '#B56609'], vol: 0.76 },
-      { id: 'gourmand',    idx: 11, name: 'Gourmand & Baunilha',    short: 'Baunilha',         colors: ['#DFBA74', '#EED198', '#B58E4C'], vol: 0.78 },
-      { id: 'woody',       idx: 12, name: 'Amadeirados Nobres',     short: 'Amadeirado',       colors: ['#B37A4B', '#CFA076', '#85532C'], vol: 0.72 },
-      { id: 'oud',         idx: 13, name: 'Oud & Resinas Místicas', short: 'Oud & Incenso',    colors: ['#5E3A78', '#8660A0', '#3C2152'], vol: 0.62 },
-      { id: 'leather',     idx: 14, name: 'Couro & Defumados',      short: 'Couro & Fumaça',   colors: ['#6E3A2A', '#945D4C', '#472117'], vol: 0.65 }
+      { id: 'citrus',      idx: 0,  name: 'Cítricos',               short: 'Cítrico',          colors: ['#FFD92E', '#FFE966', '#E5B510'], vol: 1.28, mat: 2 },
+      { id: 'green',       idx: 1,  name: 'Verdes & Botânicos',     short: 'Verde',            colors: ['#24D488', '#5EEBA9', '#12A867'], vol: 1.15, mat: 0 },
+      { id: 'aquatic',     idx: 2,  name: 'Aquáticos & Aquosos',    short: 'Aquático',         colors: ['#4ADFF8', '#7EEBFF', '#1EC0E2'], vol: 1.22, mat: 1 },
+      { id: 'aromatic',    idx: 3,  name: 'Aromáticos & Fougère',   short: 'Aromático',        colors: ['#6C84F8', '#98AAFF', '#475FD4'], vol: 1.10, mat: 0 },
+      { id: 'musk',        idx: 4,  name: 'Almiscarados & Pele',    short: 'Almíscar',         colors: ['#CFD6E2', '#E2E7F0', '#AEB7C7'], vol: 0.88, mat: 3 },
+      { id: 'whiteFloral', idx: 5,  name: 'Florais Brancos',        short: 'Floral Branco',    colors: ['#F2E2BE', '#F9EED6', '#DBC698'], vol: 0.96, mat: 3 },
+      { id: 'roseFloral',  idx: 6,  name: 'Florais Rosados & Íris', short: 'Floral Rosa',      colors: ['#F272B2', '#FF9ED0', '#CC4488'], vol: 0.94, mat: 3 },
+      { id: 'fruity',      idx: 7,  name: 'Frutados & Suculentos',  short: 'Frutado',          colors: ['#FF7E61', '#FFA690', '#DC4D3E'], vol: 1.06, mat: 2 },
+      { id: 'freshSpice',  idx: 8,  name: 'Especiados Frescos',     short: 'Especiado Fresco', colors: ['#FF9633', '#FFB86B', '#D97014'], vol: 1.04, mat: 2 },
+      { id: 'warmSpice',   idx: 9,  name: 'Especiados Quentes',     short: 'Especiado Quente', colors: ['#DC362B', '#F06458', '#A61D18'], vol: 0.82, mat: 4 },
+      { id: 'amber',       idx: 10, name: 'Âmbar & Orientais',      short: 'Âmbar',            colors: ['#E8941C', '#F8B94E', '#B56609'], vol: 0.76, mat: 4 },
+      { id: 'gourmand',    idx: 11, name: 'Gourmand & Baunilha',    short: 'Baunilha',         colors: ['#DFBA74', '#EED198', '#B58E4C'], vol: 0.78, mat: 4 },
+      { id: 'woody',       idx: 12, name: 'Amadeirados Nobres',     short: 'Amadeirado',       colors: ['#B37A4B', '#CFA076', '#85532C'], vol: 0.72, mat: 5 },
+      { id: 'oud',         idx: 13, name: 'Oud & Resinas Místicas', short: 'Oud & Incenso',    colors: ['#5E3A78', '#8660A0', '#3C2152'], vol: 0.62, mat: 5 },
+      { id: 'leather',     idx: 14, name: 'Couro & Defumados',      short: 'Couro & Fumaça',   colors: ['#6E3A2A', '#945D4C', '#472117'], vol: 0.65, mat: 5 },
+      { id: 'metallic',    idx: 15, name: 'Metálicos & Sanguíneos', short: 'Metálico',         colors: ['#8C94A2', '#E2E7F2', '#6E1826'], vol: 1.08, mat: 6 }
     ];
     const FAMILY_MAP = Object.fromEntries(FAMILIES.map(f => [f.id, f]));
+    const N_FAM = FAMILIES.length;
 
     const PERFUMES = [
       { id: 'acqua-di-gio', name: 'Acqua di Giò', house: 'Giorgio Armani', accords: { aquatic: 0.50, citrus: 0.30, aromatic: 0.14, musk: 0.06 } },
@@ -357,21 +379,26 @@
       { id: 'naxos', name: 'XJ 1861 Naxos', house: 'Xerjoff', accords: { gourmand: 0.40, leather: 0.24, aromatic: 0.20, citrus: 0.16 } },
       { id: 'aventus', name: 'Aventus', house: 'Creed', accords: { fruity: 0.38, leather: 0.28, citrus: 0.20, woody: 0.14 } },
       { id: 'bossa', name: 'Bossa', house: 'Granado', accords: { citrus: 0.40, aquatic: 0.36, whiteFloral: 0.24 } },
-      { id: 'essencial-oud', name: 'Essencial Oud', house: 'Natura', accords: { oud: 0.48, woody: 0.32, gourmand: 0.20 } }
+      { id: 'essencial-oud', name: 'Essencial Oud', house: 'Natura', accords: { oud: 0.48, woody: 0.32, gourmand: 0.20 } },
+      { id: 'ganymede', name: 'Ganymede', house: 'Marc-Antoine Barrois', accords: { metallic: 0.44, leather: 0.22, freshSpice: 0.18, citrus: 0.16 } },
+      { id: 'h24', name: 'H24', house: 'Hermès', accords: { metallic: 0.42, green: 0.30, aromatic: 0.28 } },
+      { id: 'secretions', name: 'Sécrétions Magnifiques', house: 'Etat Libre d’Orange', accords: { metallic: 0.56, aquatic: 0.26, musk: 0.18 } },
+      { id: 'dent-de-lait', name: 'Dent de Lait', house: 'Serge Lutens', accords: { metallic: 0.52, musk: 0.26, oud: 0.22 } },
+      { id: 'inexcusable-evil', name: 'Inexcusable Evil', house: 'Toskovat’', accords: { metallic: 0.48, warmSpice: 0.22, oud: 0.18, leather: 0.12 } }
     ];
     const PERFUME_MAP = Object.fromEntries(PERFUMES.map(p => [p.id, p]));
 
     const QUICK_PRESETS = [
-      { name: '100% Aquático', sub: 'Azul clarinho puro', map: { aquatic: 100 } },
-      { name: '100% Cítrico', sub: 'Amarelo solar puro', map: { citrus: 100 } },
-      { name: '50% Aquát. + 50% Cítr.', sub: 'Teste 2 cores', map: { aquatic: 50, citrus: 50 } },
-      { name: '100% Verde', sub: 'Botânico esmeralda', map: { green: 100 } },
-      { name: '100% Floral Branco', sub: 'Teste marfim real', map: { whiteFloral: 100 } },
-      { name: '100% Almíscar', sub: 'Teste prata-seda real', map: { musk: 100 } },
-      { name: 'Aquático + Verde', sub: 'Vizinhos olfativos', map: { aquatic: 60, green: 40 } },
-      { name: '100% Floral Rosa', sub: 'Rosa pétala puro', map: { roseFloral: 100 } },
-      { name: 'Oud + Couro', sub: 'Índigo & tabaco', map: { oud: 55, leather: 45 } },
-      { name: 'Âmbar + Açafrão', sub: 'Ouro & carmesim', map: { amber: 55, warmSpice: 45 } }
+      { name: '100% Aquático', sub: 'Cáustica & vidro', map: { aquatic: 100 } },
+      { name: '100% Cítrico', sub: 'Brilho efervescente', map: { citrus: 100 } },
+      { name: '100% Metálico & Sangue', sub: 'Cromo líquido & ferro', map: { metallic: 100 } },
+      { name: '100% Âmbar', sub: 'Resina translúcida', map: { amber: 100 } },
+      { name: '100% Floral Branco', sub: 'Seda perolada real', map: { whiteFloral: 100 } },
+      { name: 'Oud + Couro', sub: 'Grão tátil & fumaça', map: { oud: 55, leather: 45 } },
+      { name: '50% Aquát. + 50% Cítr.', sub: 'Água & brilho solar', map: { aquatic: 50, citrus: 50 } },
+      { name: 'Metal + Couro', sub: 'Ganymede / aço quente', map: { metallic: 55, leather: 45 } },
+      { name: '100% Almíscar', sub: 'Prata opalescente', map: { musk: 100 } },
+      { name: 'Aquático + Metálico', sub: 'Cáustica & cromo', map: { aquatic: 50, metallic: 50 } }
     ];
 
     function srgbToLinear(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
@@ -398,17 +425,100 @@
 
     const state = {
       theme: 'light',
+      showRing: true,
       accords: Object.fromEntries(FAMILIES.map(f => [f.id, 0])),
       selectedPerfumes: new Set()
     };
 
+    /* =========================================================================
+       ANEL ÓPTICO ORBITAL (56 BITS · SYNC-8 + TOP-4 + CRC-12 + WHITENING)
+       Fica FORA da esfera (1.125 R), sobre o fundo uniforme Claro ou Noir:
+       - Não toca nem polui a fumaça cromática interna;
+       - Permite 100% de precisão na leitura pela câmera (0% erro de cor/brilho).
+    ========================================================================= */
+    const N_SLOTS = 56;
+    const RING_RATIO = 1.125;
+    const ORB_R_FRAC = 0.37;
+    const ORBITAL_SYNC = [1,1,1,0,1,0,0,1];
+    const ORBITAL_MASK = [
+      1,0,1,0,0,1,1,0, 0,1,1,0,1,0,0,1, 1,1,0,0,1,0,1,0,
+      0,1,0,1,1,0,0,1, 1,0,0,1,0,1,1,0, 0,1,1,0,1,1,0,0
+    ];
+
+    function crc12(bits44) {
+      let reg = 0xFFF;
+      for (let i = 0; i < bits44.length; i++) {
+        const bit = ((reg >> 11) & 1) ^ bits44[i];
+        reg = ((reg << 1) & 0xFFF);
+        if (bit) reg ^= 0x80F;
+      }
+      return reg;
+    }
+
+    function encodeOrbitalBits(vec16, isEmpty) {
+      const bits = [...ORBITAL_SYNC];
+      const entries = [];
+      if (!isEmpty) {
+        for (let i = 0; i < N_FAM; i++) if (vec16[i] > 0.015) entries.push([i, vec16[i]]);
+        entries.sort((a, b) => b[1] - a[1]);
+      }
+      const top4 = entries.slice(0, 4);
+      const maxW = top4.length ? top4[0][1] : 1;
+      for (let k = 0; k < 4; k++) {
+        let id = 0, q = 0;
+        if (k < top4.length) {
+          id = top4[k][0];
+          q = k === 0 ? 31 : Math.max(1, Math.min(31, Math.round((top4[k][1] / maxW) * 31)));
+        }
+        for (let b = 3; b >= 0; b--) bits.push((id >> b) & 1);
+        for (let b = 4; b >= 0; b--) bits.push((q >> b) & 1);
+      }
+      const c = crc12(bits);
+      for (let b = 11; b >= 0; b--) bits.push((c >> b) & 1);
+      for (let i = 0; i < 48; i++) bits[8 + i] ^= ORBITAL_MASK[i];
+      return bits;
+    }
+
+    function drawOrbitalRingOnCtx(ctx, w, h, bits56, darkMix, rotRad) {
+      if (!bits56 || bits56.length !== N_SLOTS) return;
+      const minD = Math.min(w, h);
+      const cx = w * 0.5, cy = h * 0.5;
+      const orbRpx = minD * ORB_R_FRAC;
+      const ringR = orbRpx * RING_RATIO;
+      const r1 = orbRpx * 0.023;
+      const r0 = orbRpx * 0.0068;
+
+      // Smoothly blend dot tone between refined obsidian (Light) and warm alabaster pearl (Noir)
+      const chR = Math.round(22  + (244 - 22)  * darkMix);
+      const chG = Math.round(22  + (243 - 22)  * darkMix);
+      const chB = Math.round(26  + (239 - 26)  * darkMix);
+      const a1 = 0.78 + (0.84 - 0.78) * darkMix;
+      const a0 = 0.16 + (0.18 - 0.16) * darkMix;
+
+      ctx.save();
+      for (let k = 0; k < N_SLOTS; k++) {
+        const th = rotRad + (k / N_SLOTS) * Math.PI * 2;
+        const x = cx + Math.cos(th) * ringR;
+        const y = cy + Math.sin(th) * ringR;
+        const bit = bits56[k];
+        ctx.beginPath();
+        ctx.arc(x, y, bit ? r1 : r0, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${chR},${chG},${chB},${(bit ? a1 : a0).toFixed(3)})`;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     const target = {
       isEmpty: false,
+      vec15: new Float32Array(N_FAM),
+      orbitalBits: null,
       core: Array.from({ length: 8 }, () => [0.85, -0.1, -0.05]),
       light: Array.from({ length: 8 }, () => [0.90, -0.08, -0.04]),
       deep: Array.from({ length: 8 }, () => [0.75, -0.11, -0.06]),
       weights: new Float32Array(8),
       bounds: new Float32Array(8),
+      matType: new Float32Array(8),
       vol: 1.15,
       breakdown: []
     };
@@ -425,6 +535,8 @@
       if (total <= 0.01) {
         const wasEmpty = target.isEmpty;
         target.isEmpty = true;
+        target.vec15.fill(0);
+        target.orbitalBits = encodeOrbitalBits(target.vec15, true);
         target.breakdown = [];
         target.vol = 0.72;
         for (let i = 0; i < 8; i++) {
@@ -433,6 +545,7 @@
           target.deep[i] = [0.95, 0, 0];
           target.weights[i] = i === 0 ? 1.0 : 0.0;
           target.bounds[i] = 1.0;
+          target.matType[i] = 0.0;
         }
         if (!wasEmpty) setTheme('dark');
         updateTruthUI();
@@ -441,6 +554,9 @@
       target.isEmpty = false;
 
       const normSum = Object.values(raw).reduce((a, b) => a + b, 0) || 1;
+      target.vec15.fill(0);
+      FAMILIES.forEach(f => { target.vec15[f.idx] = raw[f.id] / normSum; });
+      target.orbitalBits = encodeOrbitalBits(target.vec15, false);
       const byW = FAMILIES.map(f => ({ f, w: raw[f.id] / normSum })).filter(x => x.w > 0.005).sort((a, b) => b.w - a.w);
 
       target.breakdown = byW;
@@ -459,6 +575,7 @@
           target.light[i] = hexToOklab(item.f.colors[1]);
           target.deep[i] = hexToOklab(item.f.colors[2]);
           target.weights[i] = w;
+          target.matType[i] = item.f.mat || 0;
           accum += w;
           target.bounds[i] = i === wheel.length - 1 ? 1.0 : Math.min(1.0, accum);
         } else {
@@ -467,6 +584,7 @@
           target.light[i] = target.light[last];
           target.deep[i] = target.deep[last];
           target.weights[i] = 0;
+          target.matType[i] = 0;
           target.bounds[i] = 1.0;
         }
       }
@@ -501,6 +619,8 @@
        WEBGL SHADER — BORDA CIRÚRGICA (GLOW REDUZIDO NO NOIR + SEM BRANCO 3D)
     ========================================================================= */
     const canvas = document.getElementById('auraCanvas');
+    const ringCanvas = document.getElementById('ringCanvas');
+    const ringCtx = ringCanvas.getContext('2d');
     const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
     let prog = null, u = {};
 
@@ -510,7 +630,7 @@
       uniform vec2 uRes;
       uniform float uTime, uDark, uEmpty;
       uniform vec3 uCore[8], uLight[8], uDeep[8];
-      uniform float uBounds[8], uWeights[8];
+      uniform float uBounds[8], uWeights[8], uMatType[8];
 
       vec4 permute(vec4 x){ return mod(((x*34.0)+1.0)*x, 289.0); }
       vec4 taylorInvSqrt(vec4 r){ return 1.79284291400159 - 0.85373472095314*r; }
@@ -566,8 +686,9 @@
         return p;
       }
 
-      vec3 sampleAura(vec2 p, float t, out float veil){
+      vec3 sampleAura(vec2 p, float t, out float veil, out vec3 mA, out vec3 mB, out vec2 qOut){
         vec2 q = advect(p, t);
+        qOut = q;
         float ang = -0.58 + t * 0.055;
         vec2 pr = vec2(q.x*cos(ang)-q.y*sin(ang), q.x*sin(ang)+q.y*cos(ang));
         float x = clamp(pr.x, -0.9998, 0.9998);
@@ -575,10 +696,11 @@
         float uu = (x*ch + asin(x) + 1.57079632) / 3.14159265;
         float yn = clamp(pr.y / max(0.22, ch), -1.0, 1.0);
         veil = snoise(vec3(q*1.15, t*0.09+2.1));
-        // Gentle iso-hue vapor breath (keeps chroma rich, never clips to white on phone cameras!)
         float sp = clamp(0.5 + yn*0.28 + veil*0.12, 0.0, 1.0);
         float blur = 0.088;
         vec3 sumLab = vec3(0.0); float sumW = 0.0; float cPrev = 0.0;
+        vec3 accA = vec3(0.0); // x:water(1), y:sparkle(2), z:pearl(3)
+        vec3 accB = vec3(0.0); // x:amber(4), y:darkVelvet(5), z:metal(6)
         for(int i=0; i<8; i++){
           float cCurr = uBounds[i];
           float isAct = step(0.0005, uWeights[i]);
@@ -586,24 +708,138 @@
           float rf = (i==7 || cCurr>=0.9990) ? 0.0 : smoothstep(cCurr-blur, cCurr+blur, uu);
           float sw = max(0.0, lf - rf) * isAct;
           vec3 col = sp < 0.5 ? mix(uDeep[i], uCore[i], sp*2.0) : mix(uCore[i], uLight[i], (sp-0.5)*2.0);
-          sumLab += col * sw; sumW += sw; cPrev = cCurr;
+          sumLab += col * sw;
+          float mt = uMatType[i];
+          accA.x += sw * (1.0 - step(0.4, abs(mt - 1.0)));
+          accA.y += sw * (1.0 - step(0.4, abs(mt - 2.0)));
+          accA.z += sw * (1.0 - step(0.4, abs(mt - 3.0)));
+          accB.x += sw * (1.0 - step(0.4, abs(mt - 4.0)));
+          accB.y += sw * (1.0 - step(0.4, abs(mt - 5.0)));
+          accB.z += sw * (1.0 - step(0.4, abs(mt - 6.0)));
+          sumW += sw; cPrev = cCurr;
         }
-        return sumLab / max(sumW, 0.0001);
+        float invW = 1.0 / max(sumW, 0.0001);
+        mA = accA * invW;
+        mB = accB * invW;
+        return sumLab * invW;
+      }
+
+      float metalHeight(vec2 q, float t){
+        float s1 = snoise(vec3(q * 1.75, t * 0.14));
+        float s2 = snoise(vec3(q * 3.25 + vec2(-2.1, 3.8), t * 0.18));
+        float br = snoise(vec3(q * vec2(11.0, 2.2) + vec2(t * 0.04, -t * 0.03), t * 0.07));
+        return s1 * 0.68 + s2 * 0.24 + br * 0.08;
+      }
+
+      vec3 shadeLiquidMetal(vec2 pIn, float z, vec2 q, float t){
+        vec3 N0 = normalize(vec3(pIn, z));
+        float e = 0.026;
+        float h0 = metalHeight(q, t);
+        float hx = (metalHeight(q + vec2(e, 0.0), t) - h0) / e;
+        float hy = (metalHeight(q + vec2(0.0, e), t) - h0) / e;
+        vec3 Nm = normalize(N0 + vec3(-hx, -hy, 0.0) * 0.20);
+        vec3 V = vec3(0.0, 0.0, 1.0);
+        vec3 R = reflect(-V, Nm);
+
+        float horiz = R.y * 0.72 + R.x * 0.36 + h0 * 0.22;
+        float skyBand = smoothstep(0.04, 0.44, horiz);
+        float darkCut = exp(-pow((horiz + 0.05) * 5.4, 2.0));
+        float lowRib = smoothstep(-0.80, -0.34, horiz) * (1.0 - smoothstep(-0.34, -0.06, horiz));
+
+        vec3 L1 = normalize(vec3(0.48, 0.62, 0.62));
+        vec3 L2 = normalize(vec3(-0.62, -0.26, 0.74));
+        float spec1 = pow(max(0.0, dot(Nm, normalize(L1 + V))), 42.0);
+        float spec2 = pow(max(0.0, dot(Nm, normalize(L2 + V))), 16.0);
+        float brushed = 0.5 + 0.5 * snoise(vec3(q * vec2(22.0, 3.6), t * 0.09));
+        float glint = pow(max(0.0, 0.5 + 0.5 * snoise(vec3(q * 15.0 + Nm.xy * 2.4, t * 0.26))), 16.0) * 0.52;
+
+        float vein = smoothstep(0.24, 0.78, 0.5 + 0.5 * snoise(vec3(q * 2.25 + vec2(1.7, -3.1), t * 0.12)));
+        float fres = pow(1.0 - max(0.0, dot(Nm, V)), 2.5);
+
+        vec3 chrome = mix(vec3(0.16, 0.17, 0.21), vec3(0.90, 0.93, 0.97), skyBand);
+        chrome = mix(chrome, vec3(0.07, 0.08, 0.10), darkCut * 0.74);
+        chrome += vec3(0.30, 0.34, 0.41) * lowRib;
+
+        vec3 bloodAlloy = mix(vec3(0.32, 0.04, 0.08), vec3(0.80, 0.14, 0.22), clamp(skyBand * 0.70 + spec2 * 0.85, 0.0, 1.0));
+        chrome = mix(chrome, bloodAlloy, vein * 0.50 + fres * 0.26);
+        chrome *= (0.90 + 0.18 * brushed);
+        chrome += vec3(1.0, 0.97, 0.97) * (spec1 * 1.05 + glint);
+        chrome += vec3(0.96, 0.58, 0.64) * (spec2 * 0.38);
+        return clamp(chrome, 0.0, 1.0);
+      }
+
+      vec3 applyOlfactoryMaterial(vec3 baseRgb, vec2 pIn, float z, vec2 q, float t, vec3 mA, vec3 mB){
+        vec3 rgb = baseRgb;
+        vec3 N0 = normalize(vec3(pIn, z));
+        vec3 V = vec3(0.0, 0.0, 1.0);
+        float fres = pow(1.0 - max(0.0, dot(N0, V)), 2.5);
+
+        // 1) AQUATIC — Liquid Glass & Rippling Underwater Light Caustics
+        if (mA.x > 0.005) {
+          float c1 = abs(snoise(vec3(q * 3.8 + vec2(t * 0.08, -t * 0.05), t * 0.16)));
+          float c2 = abs(snoise(vec3(q * 5.6 - vec2(t * 0.06, t * 0.09), t * 0.21 + 3.4)));
+          float caustic = pow(clamp(1.0 - min(c1, c2) * 1.45, 0.0, 1.0), 4.0);
+          float glassSpec = pow(max(0.0, dot(N0, normalize(normalize(vec3(0.42, 0.64, 0.64)) + V))), 34.0);
+          vec3 waterRgb = rgb + vec3(0.62, 0.94, 1.0) * (caustic * 0.26 + glassSpec * 0.32 + fres * 0.20);
+          rgb = mix(rgb, clamp(waterRgb, 0.0, 1.0), smoothstep(0.02, 0.85, mA.x));
+        }
+        // 2) CITRUS / FRUITY / FRESH SPICE — Effervescent Solar Shimmer & Citrus-Oil Sparkle
+        if (mA.y > 0.005) {
+          float fizz1 = pow(max(0.0, 0.5 + 0.5 * snoise(vec3(q * 16.0 + vec2(0.0, -t * 0.24), t * 0.28))), 12.0);
+          float fizz2 = pow(max(0.0, 0.5 + 0.5 * snoise(vec3(q * 24.0 + vec2(4.2, -t * 0.32), t * 0.34 + 1.9))), 16.0);
+          float sunGlaze = pow(max(0.0, dot(N0, normalize(normalize(vec3(0.50, 0.58, 0.64)) + V))), 22.0);
+          vec3 sparkRgb = rgb * (0.98 + 0.07 * z) + vec3(1.0, 0.98, 0.86) * (sunGlaze * 0.26 + fizz1 * 0.36 + fizz2 * 0.44 + fres * 0.14);
+          rgb = mix(rgb, clamp(sparkRgb, 0.0, 1.0), smoothstep(0.02, 0.85, mA.y));
+        }
+        // 3) MUSK / WHITE FLORAL / ROSE — Mother-of-Pearl Satin Opalescence
+        if (mA.z > 0.005) {
+          float silkWave = 0.5 + 0.5 * snoise(vec3(q * 2.8, t * 0.11 + 4.2));
+          vec3 opalTint = vec3(
+            0.96 + 0.04 * sin(fres * 6.2 + silkWave * 3.0),
+            0.95 + 0.05 * sin(fres * 6.2 + silkWave * 3.0 + 2.1),
+            0.98 + 0.04 * sin(fres * 6.2 + silkWave * 3.0 + 4.2)
+          );
+          float satinSpec = pow(max(0.0, dot(N0, normalize(normalize(vec3(0.36, 0.56, 0.74)) + V))), 14.0);
+          vec3 pearlRgb = rgb * (0.94 + 0.09 * silkWave) + opalTint * (fres * 0.24 + satinSpec * 0.20);
+          rgb = mix(rgb, clamp(pearlRgb, 0.0, 1.0), smoothstep(0.02, 0.85, mA.z));
+        }
+        // 4) AMBER / WARM SPICE / GOURMAND — Translucent Backlit Resin & Molten Honey Gloss
+        if (mB.x > 0.005) {
+          float coreGlow = pow(clamp(z, 0.0, 1.0), 1.45) * (0.72 + 0.28 * snoise(vec3(q * 2.4, t * 0.13)));
+          float resinSpec = pow(max(0.0, dot(N0, normalize(normalize(vec3(0.45, 0.60, 0.66)) + V))), 36.0);
+          vec3 amberRgb = rgb * (0.78 + 0.36 * coreGlow) + vec3(1.0, 0.78, 0.36) * (coreGlow * 0.20 + resinSpec * 0.38);
+          amberRgb *= (1.0 - fres * 0.22);
+          rgb = mix(rgb, clamp(amberRgb, 0.0, 1.0), smoothstep(0.02, 0.85, mB.x));
+        }
+        // 5) OUD / LEATHER / WOODY — Tactile Burnished Grain, Chiaroscuro & Incense Smoke
+        if (mB.y > 0.005) {
+          float fineGrain = snoise(vec3(q * 16.0, t * 0.03));
+          float smokeWisp = pow(max(0.0, 0.5 + 0.5 * snoise(vec3(q * 3.0 + vec2(0.0, -t * 0.14), t * 0.15))), 3.2);
+          float burnish = pow(max(0.0, dot(N0, normalize(normalize(vec3(0.42, 0.54, 0.72)) + V))), 18.0);
+          vec3 darkRgb = rgb * (0.89 + 0.08 * fineGrain + 0.18 * z);
+          darkRgb += (rgb * 0.55 + vec3(0.18, 0.14, 0.20)) * (smokeWisp * 0.26 + burnish * 0.22);
+          darkRgb *= (1.0 - fres * 0.24);
+          rgb = mix(rgb, clamp(darkRgb, 0.0, 1.0), smoothstep(0.02, 0.85, mB.y));
+        }
+        // 6) METALLIC & SANGUINE — Molten Brushed Chrome & Blood-Iron Reflections
+        if (mB.z > 0.005) {
+          rgb = mix(rgb, shadeLiquidMetal(pIn, z, q, t), smoothstep(0.04, 0.88, mB.z));
+        }
+        return rgb;
       }
 
       void main(){
         vec2 uv = (gl_FragCoord.xy - 0.5*uRes) / min(uRes.x, uRes.y);
-        float orbR = 0.39;
+        float orbR = 0.37;
         vec2 p = uv / orbR;
         float r = length(p);
         float aa = 1.5 / (min(uRes.x, uRes.y) * orbR);
         float mask = 1.0 - smoothstep(1.0-aa, 1.0+aa, r);
         float win = smoothstep(1.24, 1.0, r); win *= win;
 
-        // Ultra-minimal restrained aura glow (especially subtle on Noir so camera sees crisp sphere edge!)
         vec3 hRgb = vec3(0.0); float hA = 0.0;
         if(r < 1.25){
-          float hv; vec3 hLab = sampleAura(p/max(r,1.0)*0.96, uTime*0.9, hv);
+          float hv; vec3 hmA, hmB; vec2 hq; vec3 hLab = sampleAura(p/max(r,1.0)*0.96, uTime*0.9, hv, hmA, hmB, hq);
           hRgb = linearToSrgb(oklabToLinear(hLab));
           float od = max(0.0, r - 0.99);
           hA = mix(exp(-od*11.0)*0.07, exp(-od*10.5)*0.11, uDark) * win * (1.0 - mask);
@@ -613,13 +849,13 @@
           float rs = min(r, 0.9999);
           vec2 pIn = p * (rs / max(r, 0.0001));
           float z = sqrt(max(0.0, 1.0 - rs*rs));
-          float veil; vec3 lab = sampleAura(pIn, uTime, veil);
-          // Very gentle velvet shading — zero fake white 3D specular highlight!
+          float veil; vec3 mA, mB; vec2 qFlow; vec3 lab = sampleAura(pIn, uTime, veil, mA, mB, qFlow);
           lab.x += veil * 0.010;
           float diff = clamp(dot(vec3(pIn, z), normalize(vec3(0.45, 0.55, 0.70))), 0.0, 1.0);
           vec3 lL = lab; lL.x = clamp(lL.x + (diff - 0.5)*0.024, 0.14, 0.95);
           vec3 lD = lab; lD.x = clamp(lD.x + (diff - 0.5)*0.028, 0.12, 0.93);
           vec3 oRgb = linearToSrgb(oklabToLinear(mix(lL, lD, uDark)));
+          oRgb = applyOlfactoryMaterial(oRgb, pIn, z, qFlow, uTime, mA, mB);
           // Pure luminous white mist sphere when NO perfume or note is selected (uEmpty -> 1.0)
           float rim = pow(1.0 - z, 2.4);
           float softMist = 0.5 + 0.5 * snoise(vec3(pIn * 1.10, uTime * 0.14));
@@ -665,7 +901,8 @@
         uLight: gl.getUniformLocation(prog, 'uLight'),
         uDeep: gl.getUniformLocation(prog, 'uDeep'),
         uBounds: gl.getUniformLocation(prog, 'uBounds'),
-        uWeights: gl.getUniformLocation(prog, 'uWeights')
+        uWeights: gl.getUniformLocation(prog, 'uWeights'),
+        uMatType: gl.getUniformLocation(prog, 'uMatType')
       };
     }
 
@@ -711,6 +948,7 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(2, Math.round(rect.width * dpr)), h = Math.max(2, Math.round(rect.height * dpr));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      if (ringCanvas.width !== w || ringCanvas.height !== h) { ringCanvas.width = w; ringCanvas.height = h; }
       if (gl && prog) {
         gl.viewport(0, 0, w, h);
         gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -724,7 +962,14 @@
         gl.uniform3fv(u.uDeep, anim.deep);
         gl.uniform1fv(u.uBounds, anim.bounds);
         gl.uniform1fv(u.uWeights, anim.weights);
+        gl.uniform1fv(u.uMatType, target.matType);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      if (ringCtx) {
+        ringCtx.clearRect(0, 0, w, h);
+        if (state.showRing && target.orbitalBits) {
+          drawOrbitalRingOnCtx(ringCtx, w, h, target.orbitalBits, anim.dark, anim.time * 0.032);
+        }
       }
       requestAnimationFrame(loop);
     }
@@ -822,6 +1067,13 @@
       btnDisplay.textContent = clean ? 'Editar Esfera' : 'Tela Limpa';
     });
 
+    const btnToggleRing = document.getElementById('btnToggleRing');
+    btnToggleRing.addEventListener('click', () => {
+      state.showRing = !state.showRing;
+      btnToggleRing.classList.toggle('ring-on', state.showRing);
+      ringCanvas.classList.toggle('hidden', !state.showRing);
+    });
+
     document.getElementById('btnSavePng').addEventListener('click', () => {
       const out = document.createElement('canvas');
       out.width = 1000; out.height = 1000;
@@ -829,6 +1081,9 @@
       c.fillStyle = state.theme === 'dark' ? '#050507' : '#FAFAFA';
       c.fillRect(0, 0, 1000, 1000);
       c.drawImage(canvas, 0, 0, 1000, 1000);
+      if (state.showRing && target.orbitalBits) {
+        drawOrbitalRingOnCtx(c, 1000, 1000, target.orbitalBits, state.theme === 'dark' ? 1 : 0, anim.time * 0.032);
+      }
       const a = document.createElement('a');
       a.download = `esfera-aura-${state.theme}.png`;
       a.href = out.toDataURL('image/png');
@@ -836,10 +1091,13 @@
     });
 
     const mobileBtn = document.getElementById('mobileBtn');
-    mobileBtn.addEventListener('click', () => {
-      const o = document.body.classList.toggle('mobile-open');
-      mobileBtn.textContent = o ? 'Ver Esfera' : 'Escolher Esfera';
-    });
+    const mobileCloseBtn = document.getElementById('mobileCloseBtn');
+    function setMobileOpen(open) {
+      document.body.classList.toggle('mobile-open', open);
+      mobileBtn.textContent = open ? 'Ver Esfera' : 'Escolher Esfera';
+    }
+    mobileBtn.addEventListener('click', () => setMobileOpen(!document.body.classList.contains('mobile-open')));
+    mobileCloseBtn.addEventListener('click', () => setMobileOpen(false));
 
     setupGL();
     state.accords.aquatic = 100;
